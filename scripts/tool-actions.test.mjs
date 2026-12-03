@@ -1,24 +1,24 @@
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
-import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 
 const workspace = mkdtempSync(join(tmpdir(), 'nice-tools-actions-'))
-const outfile = join(workspace, 'tool-actions.mjs')
+const outfile = join(workspace, 'tool-actions.cjs')
 after(() => rmSync(workspace, { recursive: true, force: true }))
 await build({
   entryPoints: ['src/lib/tool-actions.ts'],
   bundle: true,
   platform: 'node',
-  format: 'esm',
+  format: 'cjs',
   outfile,
 })
 
-const { runToolAction } = await import(pathToFileURL(outfile).href)
+const { runToolAction } = createRequire(import.meta.url)(outfile)
 
 const run = (slug, values, files = {}) => runToolAction(slug, { values, files })
 

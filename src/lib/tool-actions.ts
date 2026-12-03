@@ -1,13 +1,25 @@
 import { colorActions } from './color-tool-actions'
+import { calculatorActions } from './calculator-tool-actions'
+import { csvActions } from './csv-tool-actions'
+import { dateActions } from './date-tool-actions'
+import { encodingActions } from './encoding-tool-actions'
+import { formatActions } from './format-tool-actions'
 import { jsonActions } from './json-tool-actions'
+import { markdownActions } from './markdown-tool-actions'
 import { regexActions } from './regex-tool-actions'
 import { securityActions } from './security-tool-actions'
 import { textActions } from './text-tool-actions'
+import { textExtractionActions } from './text-extraction-actions'
+import { unitActions } from './unit-tool-actions'
 import type { ToolField, ToolInput, ToolOutput } from './tool-action-types'
 
 export type { ToolField, ToolInput, ToolOutput } from './tool-action-types'
 
-const actions = { ...colorActions, ...jsonActions, ...regexActions, ...securityActions, ...textActions }
+const actions = {
+  ...calculatorActions, ...colorActions, ...csvActions, ...dateActions,
+  ...encodingActions, ...formatActions, ...jsonActions, ...markdownActions,
+  ...regexActions, ...securityActions, ...textActions, ...textExtractionActions, ...unitActions,
+}
 
 export function getActionFields(slug: string): readonly ToolField[] {
   if (!Object.hasOwn(actions, slug)) return []
