@@ -6,6 +6,11 @@ export type Redaction = { page: number; x: number; y: number; width: number; hei
 export async function redactPdf(source: PDFDocumentProxy, masks: readonly Redaction[]) {
   if (!masks.length) throw new Error('Draw at least one redaction rectangle.');
   if (source.numPages > 50) throw new Error('Redaction supports up to 50 pages per file.');
+  if (masks.some(mask => !Number.isInteger(mask.page) || mask.page < 1 || mask.page > source.numPages ||
+      !(mask.x >= 0 && mask.y >= 0 && mask.width > 0 && mask.height > 0 &&
+        mask.x + mask.width <= 1.0000001 && mask.y + mask.height <= 1.0000001))) {
+    throw new Error('Each redaction must cover part of an existing page and fit inside it.');
+  }
 
   const { PDFDocument } = await import('pdf-lib');
   const output = await PDFDocument.create({ updateMetadata: false });
