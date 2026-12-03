@@ -3,6 +3,7 @@
 
 import { WAVE_2_CATALOG } from "./catalog-wave-2";
 import { WAVE_3_CATALOG } from "./catalog-wave-3";
+import { WAVE_4_CATALOG } from "./catalog-wave-4";
 
 export const CATEGORIES = [
     { id: "images", label: "Images" },
@@ -14,6 +15,8 @@ export const CATEGORIES = [
     { id: "text", label: "Text" },
     { id: "security", label: "Security" },
     { id: "media", label: "Video & Audio" },
+    { id: "business", label: "Business" },
+    { id: "social", label: "Social" },
     { id: "utilities", label: "Utilities" },
 ] as const;
 
@@ -26,7 +29,8 @@ export type CategoryId = (typeof CATEGORIES)[number]["id"];
  * - recipe: saved batch recipe page
  */
 export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "markdown" |
-    "image-composition" | "image-sharing" | "pdf-editor" | "pdf-conversion" | "pdf-redaction" | "encryption" | "files" | "codes" | "media";
+    "image-composition" | "image-sharing" | "pdf-editor" | "pdf-conversion" | "pdf-redaction" | "encryption" | "files" | "codes" | "media" |
+    "business-document" | "photo" | "icon" | "screenshot" | "social-image" | "design" | "clip";
 
 export type CatalogSection = {
     category: CategoryId;
@@ -213,7 +217,7 @@ export const TOOLS: readonly Tool[] = [
     ...group("utilities", "route", [
         { slug: "unit-converter", title: "Unit Converter", description: "Convert CSS units and data sizes.", keywords: "px, rem, em, bytes, kb, mb" },
     ]),
-    ...[...WAVE_2_CATALOG, ...WAVE_3_CATALOG].flatMap(({ category, engine, entries }) =>
+    ...[...WAVE_2_CATALOG, ...WAVE_3_CATALOG, ...WAVE_4_CATALOG].flatMap(({ category, engine, entries }) =>
         group(category, engine, entries.map(([slug, title, description, covers]) => ({ slug, title, description, covers }))),
     ),
 ];

@@ -1,3 +1,4 @@
+import type { ClipWorkerRequest, ClipWorkerResult } from '@/lib/clip-types';
 import type { MediaAudioFormat, MediaEncoderSupport } from '@/lib/media-formats';
 
 export type VideoFormat = 'webm' | 'mp4' | 'gif' | 'gifv' | 'webp';
@@ -64,13 +65,15 @@ export type VideoConversionResult =
 
 export type VideoWorkerMessage =
   | { type: 'init'; payload: { multiThreaded: boolean } }
-  | { type: 'convert'; payload: VideoConversionRequest };
+  | { type: 'convert'; payload: VideoConversionRequest }
+  | { type: 'clip'; payload: ClipWorkerRequest };
 
 export type VideoWorkerResponse =
   | { type: 'ready'; payload: MediaEncoderSupport }
   | { type: 'init-error'; payload: { message: string } }
   | { type: 'progress'; payload: VideoConversionProgress }
-  | { type: 'result'; payload: VideoConversionResult };
+  | { type: 'result'; payload: VideoConversionResult }
+  | { type: 'clip-result'; payload: ClipWorkerResult };
 
 // Supported video MIME types
 export const SUPPORTED_VIDEO_TYPES = [

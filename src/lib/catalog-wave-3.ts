@@ -35,7 +35,7 @@ export const WAVE_3_CATALOG = [
         ['pdf-flatten', 'Flatten a PDF', 'Save form fields and annotation appearances as page content.'],
     ] },
     { category: 'pdf', engine: 'pdf-conversion', entries: [
-        ['pdf-compress', 'Compress a PDF', 'Recompress PDF streams while retaining selectable text.'],
+        ['pdf-compress', 'Compress a PDF', 'Make this PDF smaller while keeping its text selectable.'],
         ['images-to-pdf', 'Images to PDF', 'Put a collection of images into one PDF.'],
         ['pdf-to-images', 'PDF to images', 'Export selected pages as PNG, JPEG, or WebP files.'],
         ['pdf-to-text', 'PDF to text', 'Extract available text from selected pages.'],

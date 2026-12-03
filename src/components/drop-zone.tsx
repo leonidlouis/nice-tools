@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { Upload, ImageIcon } from 'lucide-react';
 import { isValidImageFile, SUPPORTED_EXTENSIONS } from '@/lib/compression';
+import { useToolFile } from '@/lib/tool-file-input';
 
 interface DropZoneProps {
     onFilesAdded: (files: File[]) => void;
@@ -28,6 +29,7 @@ export function DropZone({
     className = "min-h-[180px] sm:min-h-[240px] md:min-h-[280px]",
 }: DropZoneProps) {
     const [isDragActive, setIsDragActive] = useState(false);
+    useToolFile(file => { if (validator(file)) onFilesAdded([file]); }, !disabled);
 
     const handleDragEnter = useCallback((e: React.DragEvent) => {
         e.preventDefault();

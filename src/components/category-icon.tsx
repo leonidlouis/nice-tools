@@ -1,4 +1,4 @@
-import { Braces, Clapperboard, Code2, Files, FileText, ImageIcon, Palette, Ruler, ShieldCheck, Type, type LucideIcon } from "lucide-react";
+import { Braces, Clapperboard, Code2, Files, FileText, ImageIcon, Palette, ReceiptText, Ruler, Share2, ShieldCheck, Type, type LucideIcon } from "lucide-react";
 import type { CategoryId } from "@/lib/catalog";
 
 export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
@@ -11,5 +11,7 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
     text: Type,
     security: ShieldCheck,
     media: Clapperboard,
+    business: ReceiptText,
+    social: Share2,
     utilities: Ruler,
 };

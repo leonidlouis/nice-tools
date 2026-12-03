@@ -3,6 +3,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SearchButton, ToolSearchProvider } from "@/components/tool-search";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CurrentToolPin } from "@/components/tool-library";
+import { OfflineTool } from "@/components/offline-tool";
 
 export default function AppLayout({
     children,
@@ -18,7 +20,9 @@ export default function AppLayout({
                         <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
                             <SidebarTrigger className="-ml-1" />
                             <SearchButton className="min-w-0 flex-1 sm:w-72 sm:flex-none" />
-                            <div className="ml-auto shrink-0">
+                            <div className="ml-auto flex shrink-0 items-center">
+                                <CurrentToolPin />
+                                <OfflineTool />
                                 <ThemeToggle />
                             </div>
                         </header>
