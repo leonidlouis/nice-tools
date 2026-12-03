@@ -1,6 +1,6 @@
-// Video conversion types for the Video Converter tool
+import type { MediaAudioFormat, MediaEncoderSupport } from '@/lib/media-formats';
 
-export type VideoFormat = 'webm' | 'gif' | 'gifv' | 'webp';
+export type VideoFormat = 'webm' | 'mp4' | 'gif' | 'gifv' | 'webp';
 export type GifOptimizationLevel = 'size' | 'balanced' | 'quality';
 export type ConversionMode = 'convert';
 export type VideoQuality = 'high' | 'medium' | 'low';
@@ -13,6 +13,7 @@ export type ProcessingEngine = 'webcodecs' | 'ffmpeg';
 
 export interface VideoConversionSettings {
   mode: ConversionMode;
+  resize?: { width: number; height: number };
   outputFormat: VideoFormat;
   quality: VideoQuality;
   resolution: VideoResolution;
@@ -41,12 +42,13 @@ export interface VideoFile {
 }
 
 // Worker messages
-export interface VideoConversionRequest {
+export type VideoConversionRequest = {
   id: string;
   videoData: ArrayBuffer;
-  fileName: string;
-  settings: VideoConversionSettings;
-}
+} & (
+  | { kind: 'video'; settings: VideoConversionSettings }
+  | { kind: 'audio'; format: MediaAudioFormat }
+);
 
 export interface VideoConversionProgress {
   id: string;
@@ -55,28 +57,20 @@ export interface VideoConversionProgress {
   estimatedTimeRemaining?: number;
 }
 
-export interface VideoConversionResult {
-  id: string;
-  status: 'success' | 'error' | 'cancelled';
-  outputData?: ArrayBuffer;
-  outputSize?: number;
-  error?: string;
-}
+export type VideoConversionResult =
+  | { id: string; status: 'success'; outputData: ArrayBuffer }
+  | { id: string; status: 'error'; error: string }
+  | { id: string; status: 'cancelled' };
 
 export type VideoWorkerMessage =
-  | { type: 'init'; payload?: { multiThreaded?: boolean } }
-  | { type: 'convert'; payload: VideoConversionRequest }
-  | { type: 'cancel'; payload: { id: string } }
-  | { type: 'get-metadata'; payload: { id: string; videoData: ArrayBuffer } }
-  | { type: 'reset' };
+  | { type: 'init'; payload: { multiThreaded: boolean } }
+  | { type: 'convert'; payload: VideoConversionRequest };
 
 export type VideoWorkerResponse =
-  | { type: 'ready' }
+  | { type: 'ready'; payload: MediaEncoderSupport }
   | { type: 'init-error'; payload: { message: string } }
   | { type: 'progress'; payload: VideoConversionProgress }
-  | { type: 'result'; payload: VideoConversionResult }
-  | { type: 'metadata'; payload: { id: string; duration: number; width: number; height: number } }
-  | { type: 'log'; payload: string };
+  | { type: 'result'; payload: VideoConversionResult };
 
 // Supported video MIME types
 export const SUPPORTED_VIDEO_TYPES = [
@@ -108,7 +102,8 @@ export const SUPPORTED_VIDEO_EXTENSIONS = [
 
 // Format display names
 export const FORMAT_DISPLAY_NAMES: Record<VideoFormat, string> = {
-  webm: 'WebM Video - standard web video format with good compression',
+  webm: 'WebM video with VP9 or VP8 and Opus, or VP8 and Vorbis with the FFmpeg fallback.',
+  mp4: 'MP4 video with H.264 (8-bit 4:2:0) and stereo AAC at 128 kbps, encoded by FFmpeg.',
   gif: "GIF Animation - legacy format, 10-100x larger file size, honestly you shouldn't use this it's old and bad.",
   gifv: 'GIFV - modern, better GIFs, 60-80% smaller',
   webp: 'WebP Animation - modern format, works in <img> tags (25-35% smaller than GIF) - this will use software encoding, so it will be much slower.',
@@ -117,6 +112,7 @@ export const FORMAT_DISPLAY_NAMES: Record<VideoFormat, string> = {
 // Format short names for UI
 export const FORMAT_SHORT_NAMES: Record<VideoFormat, string> = {
   webm: 'WebM',
+  mp4: 'MP4',
   gif: 'GIF',
   gifv: 'GIFV',
   webp: 'WebP',

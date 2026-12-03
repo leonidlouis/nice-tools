@@ -9,21 +9,31 @@ import type {
   VideoConversionProgress,
   VideoConversionResult,
   BrowserCapabilities,
-  VideoCodecSupport,
   ProcessingEngine,
 } from '@/types/video-conversion';
 import {
   SUPPORTED_VIDEO_TYPES,
   SUPPORTED_VIDEO_EXTENSIONS,
-  MAX_FILE_SIZE_MB,
-  MAX_FILE_SIZE_BYTES,
 } from '@/types/video-conversion';
 
-// Track worker instance
-let workerInstance: Worker | null = null;
-let workerReady = false;
-const pendingResolvers: Map<string, (value: unknown) => void> = new Map();
-const progressCallbacks: Map<string, (progress: VideoConversionProgress) => void> = new Map();
+import { MEDIA_OUTPUTS, validateMediaFile, type MediaAudioFormat, type MediaEncoderSupport } from './media-formats';
+
+type ActiveJob = {
+  id: string;
+  onProgress: (progress: VideoConversionProgress) => void;
+  finish: (result: VideoConversionResult) => void;
+};
+
+type WorkerSession = {
+  worker: Worker;
+  multiThreaded: boolean;
+  ready: Promise<MediaEncoderSupport>;
+  close: (error?: string) => void;
+  active?: ActiveJob;
+};
+
+let session: WorkerSession | undefined;
+let batchGeneration = 0;
 
 /**
  * Generates a unique ID for file tracking.
@@ -76,352 +86,180 @@ export function isValidVideoFile(file: File): boolean {
   return false;
 }
 
-/**
- * Gets the video worker instance (singleton).
- */
-function getWorker(): Worker {
-  if (!workerInstance) {
-    workerInstance = new Worker('/workers/video-converter.worker.js', {
-      type: 'module',
-    });
+function getWorkerSession(multiThreaded: boolean): WorkerSession {
+  if (session?.multiThreaded === multiThreaded) return session;
+  if (session?.active) throw new Error('A media conversion is already running.');
+  session?.close();
 
-    workerInstance.onmessage = (event: MessageEvent<VideoWorkerResponse>) => {
-      const message = event.data;
+  const worker = new Worker('/workers/video-converter.worker.js', { type: 'module' });
+  let resolve: (support: MediaEncoderSupport) => void = () => {};
+  let reject: (error: Error) => void = () => {};
+  const ready = new Promise<MediaEncoderSupport>((onReady, onError) => {
+    resolve = onReady;
+    reject = onError;
+  });
+  const next: WorkerSession = {
+    worker,
+    multiThreaded,
+    ready,
+    close(error) {
+      clearTimeout(timeout);
+      worker.terminate();
+      next.active?.finish(error
+        ? { id: next.active.id, status: 'error', error }
+        : { id: next.active.id, status: 'cancelled' });
+      reject(error ? new Error(error) : new DOMException('Conversion cancelled.', 'AbortError'));
+      if (session === next) session = undefined;
+    },
+  };
 
-      if (message.type === 'ready') {
-        workerReady = true;
-        console.log('[VideoConversion] Worker ready');
-        return;
-      }
-
-      if (message.type === 'init-error') {
-        console.error('[VideoConversion] Worker init error:', message.payload.message);
-        // Reject any pending promises
-        pendingResolvers.forEach((resolver, id) => {
-          resolver({
-            id,
-            status: 'error',
-            error: message.payload.message,
-          });
-        });
-        pendingResolvers.clear();
-        return;
-      }
-
-  if (message.type === 'progress') {
-    const callback = progressCallbacks.get(message.payload.id);
-    if (callback) {
-      callback(message.payload);
+  const timeout = setTimeout(() => next.close('The bundled media encoder did not respond.'), 60_000);
+  worker.onmessage = ({ data }: MessageEvent<VideoWorkerResponse>) => {
+    if (data.type === 'ready') {
+      clearTimeout(timeout);
+      resolve(data.payload);
+    } else if (data.type === 'init-error') {
+      next.close(data.payload.message);
+    } else if (data.type === 'progress' && next.active?.id === data.payload.id) {
+      next.active.onProgress(data.payload);
+    } else if (data.type === 'result' && next.active?.id === data.payload.id) {
+      next.active.finish(data.payload);
+      if (data.payload.status === 'error') next.close();
     }
-    // Silently ignore if no callback (job was cancelled)
-    return;
-  }
-
-      if (message.type === 'result') {
-        const resolver = pendingResolvers.get(message.payload.id);
-        if (resolver) {
-          resolver(message.payload);
-          pendingResolvers.delete(message.payload.id);
-          progressCallbacks.delete(message.payload.id);
-        }
-        return;
-      }
-
-      if (message.type === 'log') {
-        // Log FFmpeg output for debugging
-        console.log('[FFmpeg]', message.payload);
-      }
-    };
-
-    workerInstance.onerror = (error) => {
-      console.error('[VideoConversion] Worker error:', error);
-    };
-  }
-
-  return workerInstance;
+  };
+  worker.onerror = () => next.close('The bundled media encoder could not start or stopped unexpectedly.');
+  const message: VideoWorkerMessage = { type: 'init', payload: { multiThreaded } };
+  session = next;
+  worker.postMessage(message);
+  return next;
 }
 
-/**
- * Initializes the video converter worker.
- */
-export async function initVideoWorker(multiThreaded: boolean = false): Promise<void> {
-  const worker = getWorker();
-  
-  if (workerReady) {
-    return;
+export function initVideoWorker(multiThreaded = false): Promise<MediaEncoderSupport> {
+  return getWorkerSession(multiThreaded).ready;
+}
+
+export function terminateVideoWorker(): void {
+  batchGeneration++;
+  session?.close();
+}
+
+export function cancelConversion(id: string): void {
+  if (session?.active?.id === id) session.close();
+}
+
+type MediaJob = {
+  file: File;
+  id: string;
+  onProgress?: (progress: VideoConversionProgress) => void;
+  signal?: AbortSignal;
+} & (
+  | { kind: 'video'; settings: VideoConversionSettings }
+  | { kind: 'audio'; format: MediaAudioFormat }
+);
+
+export async function requestMediaConversion(job: MediaJob): Promise<VideoConversionResult> {
+  const { file, id, signal, onProgress } = job;
+  const cancelled: VideoConversionResult = { id, status: 'cancelled' };
+  if (signal?.aborted) return cancelled;
+  validateMediaFile(file);
+  const multiThreaded = job.kind === 'video' && job.settings.outputFormat !== 'gif' && job.settings.multiThreaded;
+  const current = getWorkerSession(multiThreaded);
+  if (current.active) return { id, status: 'error', error: 'A media conversion is already running.' };
+  const format = job.kind === 'video' ? job.settings.outputFormat : job.format;
+  const abort = () => current.close();
+  let finished = false;
+
+  async function sendRequest() {
+    const support = await current.ready;
+    if (finished) return;
+    if (!support[format]) throw new Error(`${MEDIA_OUTPUTS[format].label} export is unavailable in the bundled encoder.`);
+    const videoData = await file.arrayBuffer();
+    if (finished) return;
+    const payload: VideoConversionRequest = job.kind === 'video'
+      ? { id, videoData, kind: 'video', settings: job.settings }
+      : { id, videoData, kind: 'audio', format: job.format };
+    const message: VideoWorkerMessage = { type: 'convert', payload };
+    current.worker.postMessage(message, [videoData]);
   }
 
-  return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      reject(new Error('Worker initialization timeout'));
-    }, 60000); // 60 second timeout for large WASM files
-
-    const checkReady = () => {
-      if (workerReady) {
-        clearTimeout(timeout);
-        resolve();
-      } else {
-        setTimeout(checkReady, 100);
-      }
+  return new Promise<VideoConversionResult>((resolve) => {
+    const finish = (result: VideoConversionResult) => {
+      finished = true;
+      signal?.removeEventListener('abort', abort);
+      current.active = undefined;
+      resolve(result);
     };
-
-    // Send init message with multi-threading preference
-    const message: VideoWorkerMessage = { 
-      type: 'init',
-      payload: { multiThreaded }
-    };
-    worker.postMessage(message);
-
-    checkReady();
+    current.active = { id, finish, onProgress: progress => onProgress?.(progress) };
+    signal?.addEventListener('abort', abort, { once: true });
+    void sendRequest().catch((error: unknown) => {
+      if (!finished) finish({ id, status: 'error', error: error instanceof Error ? error.message : String(error) });
+    });
   });
 }
 
-/**
- * Terminates the video worker to free resources.
- */
-export function terminateVideoWorker(): void {
-  if (workerInstance) {
-    workerInstance.terminate();
-    workerInstance = null;
-    workerReady = false;
-    pendingResolvers.clear();
-    progressCallbacks.clear();
-  }
-}
-
-/**
- * Converts a single video file.
- */
 export async function convertVideoFile(
   videoFile: VideoFile,
   settings: VideoConversionSettings,
   onProgress: (progress: VideoConversionProgress) => void
 ): Promise<VideoFile> {
-  const worker = getWorker();
-  
-  // Ensure worker is initialized with appropriate threading mode
-  if (!workerReady) {
-    await initVideoWorker(settings.multiThreaded);
-  }
-
-  // Update status to processing
-  const processingFile: VideoFile = { 
-    ...videoFile, 
-    status: 'processing',
-    progress: 0,
-    phase: 'reading',
+  const { file, id } = videoFile;
+  const source: VideoFile = {
+    ...videoFile, name: file.name, outputBlob: undefined, outputSize: undefined,
+    error: undefined, estimatedTimeRemaining: undefined, phase: undefined, progress: 0,
   };
-
   try {
-    // Check file size against hardcoded limit
-    if (videoFile.file.size > MAX_FILE_SIZE_BYTES) {
-      throw new Error(
-        `File size (${formatBytes(videoFile.file.size)}) exceeds the ${MAX_FILE_SIZE_MB}MB limit`
-      );
-    }
-
-    // Read file data
-    const videoData = await videoFile.file.arrayBuffer();
-
-    // Create request
-    const request: VideoConversionRequest = {
-      id: videoFile.id,
-      videoData,
-      fileName: videoFile.name,
-      settings,
-    };
-
-    // Register progress callback
-    progressCallbacks.set(videoFile.id, onProgress);
-
-    // Send to worker and wait for result
-    const result = await new Promise<VideoConversionResult>((resolve) => {
-      pendingResolvers.set(videoFile.id, resolve as (value: unknown) => void);
-      
-      const message: VideoWorkerMessage = {
-        type: 'convert',
-        payload: request,
-      };
-      
-      worker.postMessage(message, [videoData]);
-    });
-
-    // Handle result
-    if (result.status === 'success' && result.outputData) {
-      const mimeType = getOutputMimeType(settings.outputFormat);
-      const outputBlob = new Blob([result.outputData], { type: mimeType });
-      const baseName = videoFile.name.replace(/\.[^.]+$/, '');
-
-      return {
-        ...videoFile,
-        status: 'done',
-        progress: 100,
-        phase: 'complete',
-        outputBlob,
-        outputSize: result.outputSize,
-        name: `${baseName}.${settings.outputFormat}`,
-      };
-    } else if (result.status === 'cancelled') {
-      return {
-        ...videoFile,
-        status: 'cancelled',
-        progress: 0,
-        phase: undefined,
-      };
-    } else {
-      return {
-        ...videoFile,
-        status: 'error',
-        error: result.error || 'Conversion failed',
-        progress: 0,
-        phase: undefined,
-      };
-    }
-  } catch (error) {
-    console.error('Conversion error:', error);
+    const result = await requestMediaConversion({ kind: 'video', file, id, settings, onProgress });
+    if (result.status === 'cancelled') return { ...source, status: 'cancelled' };
+    if (result.status === 'error') return { ...source, status: 'error', error: result.error };
+    const blob = new Blob([result.outputData], { type: MEDIA_OUTPUTS[settings.outputFormat].mimeType });
     return {
-      ...videoFile,
-      status: 'error',
-      error: error instanceof Error ? error.message : 'Unknown error',
-      progress: 0,
-      phase: undefined,
+      ...source,
+      status: 'done',
+      progress: 100,
+      phase: 'complete',
+      outputBlob: blob,
+      outputSize: blob.size,
+      name: mediaOutputName(file.name, settings.outputFormat),
     };
+  } catch (error) {
+    return { ...source, status: 'error', error: error instanceof Error ? error.message : 'Video conversion failed.' };
   }
 }
 
-/**
- * Cancels an ongoing conversion.
- */
-export function cancelConversion(id: string): void {
-  const worker = getWorker();
-  const message: VideoWorkerMessage = {
-    type: 'cancel',
-    payload: { id },
-  };
-  worker.postMessage(message);
-
-  // Set a timeout to clean up if worker doesn't respond with result
-  // This prevents memory leaks from orphaned callbacks
-  setTimeout(() => {
-    if (pendingResolvers.has(id)) {
-      console.warn('[VideoConversion] Cancel timeout for:', id);
-      const resolver = pendingResolvers.get(id);
-      if (resolver) {
-        resolver({ id, status: 'cancelled' });
-      }
-      pendingResolvers.delete(id);
-      progressCallbacks.delete(id);
-    }
-  }, 5000); // 5 second timeout
+export function mediaOutputName(fileName: string, extension: string): string {
+  const dot = fileName.lastIndexOf('.');
+  return `${dot > 0 ? fileName.slice(0, dot) : fileName}.${extension}`;
 }
 
-/**
- * Gets the MIME type for an output format.
- */
-function getOutputMimeType(format: string): string {
-  const mimeTypes: Record<string, string> = {
-    webm: 'video/webm',
-    gif: 'image/gif',
-    gifv: 'video/webm', // GIFV is actually WebM
-    webp: 'image/webp',
-  };
-  return mimeTypes[format] || 'video/webm';
-}
-
-/**
- * Resets the FFmpeg instance in the worker.
- * Needed between conversions when using multi-threading to prevent memory issues.
- */
-function resetFFmpegInWorker(): void {
-  if (workerInstance) {
-    // Terminate and recreate worker to ensure clean state
-    workerInstance.terminate();
-    workerInstance = null;
-    workerReady = false;
-    pendingResolvers.clear();
-    progressCallbacks.clear();
-  }
-}
-
-/**
- * Converts multiple video files sequentially.
- * Videos are processed one at a time due to resource intensity.
- * 
- * IMPORTANT: When processing multiple files, multi-threading is automatically disabled
- * to prevent SharedArrayBuffer deadlocks and state corruption issues.
- */
 export async function convertVideoFiles(
   files: VideoFile[],
   settings: VideoConversionSettings,
   onFileProgress: (file: VideoFile) => void
 ): Promise<VideoFile[]> {
+  const generation = batchGeneration;
   const results: VideoFile[] = [];
-  const pendingFiles = files.filter(f => f.status === 'pending');
-  
-  // Force single-threaded mode when processing multiple files
-  // This prevents SharedArrayBuffer deadlocks and state corruption
-  const isMultiFile = pendingFiles.length > 1;
-  const effectiveSettings: VideoConversionSettings = isMultiFile 
-    ? { ...settings, multiThreaded: false }
-    : settings;
-
-  if (isMultiFile && settings.multiThreaded) {
-    console.log('[VideoConversion] Multi-threading disabled for multiple files to prevent deadlocks');
-  }
+  const pendingCount = files.filter(file => file.status === 'pending' || file.status === 'cancelled').length;
+  const effectiveSettings = pendingCount > 1 ? { ...settings, multiThreaded: false } : settings;
 
   for (const file of files) {
-    if (file.status !== 'pending') {
+    if (generation !== batchGeneration || (file.status !== 'pending' && file.status !== 'cancelled')) {
       results.push(file);
       continue;
     }
 
-    try {
-      // Use fresh worker for each file when multi-threading is enabled
-      // This prevents state corruption between conversions
-      if (effectiveSettings.multiThreaded) {
-        console.log('[VideoConversion] Using fresh worker for multi-threaded conversion');
-        resetFFmpegInWorker();
-      }
-
-      const result = await convertVideoFile(file, effectiveSettings, (progress) => {
-        const updatedFile: VideoFile = {
-          ...file,
-          status: 'processing',
-          progress: progress.progress,
-          phase: progress.phase,
-          estimatedTimeRemaining: progress.estimatedTimeRemaining,
-        };
-        onFileProgress(updatedFile);
-      });
-
-      results.push(result);
-      onFileProgress(result);
-
-      // Reset FFmpeg between files when multi-threading is enabled
-      // This prevents memory accumulation and thread synchronization issues
-      if (effectiveSettings.multiThreaded) {
-        console.log('[VideoConversion] Resetting FFmpeg for next file (multi-threading)');
-        resetFFmpegInWorker();
-        // Increased delay to 2000ms to ensure proper PThread cleanup
-        await new Promise(resolve => setTimeout(resolve, 2000));
-      }
-    } catch (error) {
-      console.error('[VideoConversion] File conversion failed:', error);
-      const errorFile: VideoFile = {
+    const result = await convertVideoFile(file, effectiveSettings, (progress) => {
+      onFileProgress({
         ...file,
-        status: 'error',
-        error: error instanceof Error ? error.message : 'Conversion failed',
-        progress: 0,
-      };
-      results.push(errorFile);
-      onFileProgress(errorFile);
-      
-      // Reset worker on error too
-      if (effectiveSettings.multiThreaded) {
-        resetFFmpegInWorker();
-        // Increased delay for error cleanup
-        await new Promise(resolve => setTimeout(resolve, 2000));
-      }
+        status: 'processing',
+        progress: progress.progress,
+        phase: progress.phase,
+        estimatedTimeRemaining: progress.estimatedTimeRemaining,
+      });
+    });
+    results.push(result);
+    if (generation === batchGeneration) {
+      if (effectiveSettings.multiThreaded) session?.close();
+      onFileProgress(result);
     }
   }
 
