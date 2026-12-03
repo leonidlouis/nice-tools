@@ -72,7 +72,9 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
     useEffect(() => {
         const held = urls.current;
         return () => {
-            controller.current?.abort();
+            const active = controller.current;
+            controller.current = null;
+            active?.abort();
             held.forEach((url) => URL.revokeObjectURL(url));
             held.clear();
         };
@@ -125,7 +127,8 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
         if (images.length > added.length) notes.push(`A release pack holds up to ${MAX_RELEASE_SCREENSHOTS} screenshots; ${images.length - added.length} not added.`);
         setNotice(notes.join(" "));
         if (!added.length) return;
-        setShots((list) => [...list, ...added.map((file) => ({ id: crypto.randomUUID(), file, url: track(file), caption: "" }))]);
+        const nextShots = added.map((file) => ({ id: crypto.randomUUID(), file, url: track(file), caption: "" }));
+        setShots((list) => [...list, ...nextShots]);
         setResult(null);
     }
 
