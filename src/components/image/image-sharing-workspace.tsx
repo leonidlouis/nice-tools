@@ -127,7 +127,7 @@ export function ImageSharingWorkspace({ slug }: { slug: string }) {
             </div>
           </>
         )}
-        {shareCheck && <Link href="/tools/pdf-redact" className="self-start text-xs text-primary underline underline-offset-2">Redact and verify a PDF</Link>}
+        {shareCheck && <Link href="/tools/pdf-redact" prefetch={false} className="self-start text-xs text-primary underline underline-offset-2">Redact and verify a PDF</Link>}
         {limit && <Alert><AlertDescription>{limit}</AlertDescription></Alert>}
       </div>
 
