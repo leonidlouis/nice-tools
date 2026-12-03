@@ -7,6 +7,7 @@ import { ActionWorkspace } from "@/components/action-workspace";
 import { BusinessDocumentWorkspace } from "@/components/business-document-workspace";
 import { CodeWorkspace } from "@/components/codes/code-workspace";
 import { CsvWorkspace } from "@/components/csv-workspace";
+import { DesignWorkspace } from "@/components/design/design-workspace";
 import { FileWorkspace } from "@/components/files/file-workspace";
 import { IconWorkspace } from "@/components/image/icon-workspace";
 import { ImageCompositionWorkspace } from "@/components/image/image-composition-workspace";
@@ -15,6 +16,7 @@ import { ImageWorkspace } from "@/components/image/image-workspace";
 import { PhotoWorkspace } from "@/components/image/photo-workspace";
 import { LocalEncryptionWorkspace } from "@/components/local-encryption-workspace";
 import { MarkdownWorkspace } from "@/components/markdown-workspace";
+import { ClipWorkspace } from "@/components/media/clip-workspace";
 import { MediaWorkspace } from "@/components/media/media-workspace";
 import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
 import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
@@ -25,8 +27,10 @@ import { SocialImageWorkspace } from "@/components/social/social-image-workspace
 const workspaces = {
     action: ActionWorkspace,
     "business-document": BusinessDocumentWorkspace,
+    clip: ClipWorkspace,
     codes: CodeWorkspace,
     csv: CsvWorkspace,
+    design: DesignWorkspace,
     encryption: LocalEncryptionWorkspace,
     files: FileWorkspace,
     icon: IconWorkspace,

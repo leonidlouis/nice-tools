@@ -30,7 +30,7 @@ export type CategoryId = (typeof CATEGORIES)[number]["id"];
  */
 export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "markdown" |
     "image-composition" | "image-sharing" | "pdf-editor" | "pdf-conversion" | "pdf-redaction" | "encryption" | "files" | "codes" | "media" |
-    "business-document" | "photo" | "icon" | "screenshot" | "social-image";
+    "business-document" | "photo" | "icon" | "screenshot" | "social-image" | "design" | "clip";
 
 export type CatalogSection = {
     category: CategoryId;

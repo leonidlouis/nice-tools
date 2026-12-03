@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import GradientText from "@/components/ui/gradient-text";
 import { SearchButton } from "@/components/tool-search";
 import { ToolLibrary } from "@/components/tool-library";
@@ -9,7 +9,7 @@ import { getTool, toolsByCategory } from "@/lib/catalog";
 
 export default function HomePage() {
     const groups = toolsByCategory();
-    const recipe = getTool("web-images")!;
+    const workflows = ["web-images", "share-check", "screenshot-studio", "demo-clip-pack"].flatMap(slug => getTool(slug) ?? []);
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-6 sm:py-8 animate-in fade-in duration-500">
@@ -52,20 +52,25 @@ export default function HomePage() {
 
             <ToolLibrary />
 
-            <Link
-                href={recipe.href}
-                className="group flex flex-col gap-2 border border-primary/40 bg-primary/5 p-5 transition-colors hover:bg-primary/10 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none sm:flex-row sm:items-center sm:gap-4"
-            >
-                <div className="flex size-10 shrink-0 items-center justify-center bg-primary text-primary-foreground">
-                    <Sparkles className="size-5" />
+            <section className="space-y-3" aria-label="Workflows">
+                <h2 className="text-lg font-semibold tracking-tight">Workflows</h2>
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {workflows.map(tool => {
+                        const Icon = CATEGORY_ICONS[tool.category];
+                        return (
+                            <Link key={tool.slug} href={tool.href} prefetch={false}
+                                className="group flex min-w-0 items-start gap-3 border border-primary/30 bg-primary/5 p-4 transition-colors hover:bg-primary/10 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none">
+                                <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+                                <div className="min-w-0 flex-1 space-y-1">
+                                    <h3 className="text-sm font-semibold">{tool.title}</h3>
+                                    <p className="text-xs leading-relaxed text-muted-foreground">{tool.description}</p>
+                                </div>
+                                <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            </Link>
+                        );
+                    })}
                 </div>
-                <div className="flex-1">
-                    <p className="text-xs font-medium uppercase tracking-wide text-primary">Recipe</p>
-                    <h2 className="text-base font-semibold">{recipe.title}</h2>
-                    <p className="text-sm text-muted-foreground">{recipe.description}</p>
-                </div>
-                <ArrowRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
-            </Link>
+            </section>
 
             {groups.map((group) => {
                 const Icon = CATEGORY_ICONS[group.id];
