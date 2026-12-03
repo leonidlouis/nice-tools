@@ -1,6 +1,6 @@
 # Nice Tools feature matrix
 
-**December 3, 2026 · 546 reference routes · 437 planned · 109 deferred**
+**December 3, 2026 · 546 reference routes · 441 mapped to waves · 105 deferred**
 
 Companion to the [Nice Tools expansion plan](jellykit-expansion-plan.md). Each row links to one reference tool. The subsection specifies where it belongs in Nice Tools, when it ships, and how to verify the group. Existing implementations are flagged where they are the starting point for a mode.
 
@@ -13,7 +13,10 @@ Jellykit lists some tools in more than one category. This matrix assigns each UR
 | 3 | 81 | 280 |
 | 4 | 89 | 369 |
 | 5 | 68 | 437 |
-| Deferred | 109 | |
+| 6 | 4 | 441 |
+| Deferred | 105 | |
+
+Wave 6 also adds Release Pack, an original workflow for packaging app listing, website, and social assets in one ZIP.
 
 ## Images
 
@@ -150,7 +153,7 @@ Revisit specialty image effects and background cleanup after a browser capabilit
 
 ## PDF
 
-47 planned and 13 deferred. [Jellykit pdf catalog](https://jellykit.site/pdf/).
+49 planned and 11 deferred. [Jellykit pdf catalog](https://jellykit.site/pdf/).
 
 ### Read and organize PDFs · Wave 3
 
@@ -224,9 +227,16 @@ Inspect size, version, fonts, attachments and page dimensions. Preview page crop
 - [PDF resize](https://jellykit.site/tools/pdf-resize/)
 - [PDF margins](https://jellykit.site/tools/pdf-margins/)
 
+### Print layout · Wave 6
+
+Check the sheet-side order before export. Verify that the exported sheets are sized correctly and keep the source page rotation, crop, and vector text.
+
+- [PDF booklet](https://jellykit.site/tools/pdf-booklet/)
+- [Impose several PDF pages on a single sheet](https://jellykit.site/tools/pdf-n-up/)
+
 ### Specialist PDF operations · Deferred
 
-Revisit Office conversion fidelity, presentation mode, document comparison, print imposition, and advanced restrictions after the core exporter works across browsers.
+Revisit Office conversion fidelity, presentation mode, document comparison, and advanced restrictions after the core exporter works across browsers.
 
 - [PDF compare](https://jellykit.site/tools/pdf-compare/)
 - [Apply Bates numbering to PDF pages](https://jellykit.site/tools/pdf-bates/)
@@ -236,16 +246,14 @@ Revisit Office conversion fidelity, presentation mode, document comparison, prin
 - [PDF to HTML](https://jellykit.site/tools/pdf-to-html/)
 - [PDF presentation](https://jellykit.site/tools/pdf-presentation/)
 - [Set PDF copying and printing restrictions](https://jellykit.site/tools/pdf-restrict/)
-- [PDF booklet](https://jellykit.site/tools/pdf-booklet/)
 
 ### Advanced PDF layout and inspection · Deferred
 
-Add object-level inspection and full page imposition once the PDF export engine has representative fixtures.
+Add dedicated object-level inspection entry points once there is demand beyond the PDF inspector.
 
 - [PDF structure](https://jellykit.site/tools/pdf-structure/)
 - [PDF fonts](https://jellykit.site/tools/pdf-fonts/)
 - [PDF attachments](https://jellykit.site/tools/pdf-attachments/)
-- [Impose several PDF pages on a single sheet](https://jellykit.site/tools/pdf-n-up/)
 
 ## Data
 
@@ -816,7 +824,7 @@ Revisit real key enrollment, proprietary token creation and persistent authentic
 
 ## Media
 
-21 planned and 20 deferred. [Jellykit media catalog](https://jellykit.site/media/).
+23 planned and 18 deferred. [Jellykit media catalog](https://jellykit.site/media/).
 
 ### Inspect and convert clips · Wave 3
 
@@ -849,6 +857,13 @@ Preview time ranges, exports and frames. Verify output duration, aspect ratio an
 - [Audio volume](https://jellykit.site/tools/audio-volume/)
 - [Audio fade](https://jellykit.site/tools/audio-fade/)
 
+### Speed and loudness · Wave 6
+
+Verify changed duration and preserved audio pitch on video exports. Measure integrated loudness and true peak on normalized audio.
+
+- [Video speed](https://jellykit.site/tools/video-speed/)
+- [Normalize audio](https://jellykit.site/tools/normalize-audio/)
+
 ### Recording, analysis and specialty audio · Deferred
 
 Revisit device permissions, recording compatibility, time-stretching and specialty generators after core playback and export are stable.
@@ -872,9 +887,7 @@ Revisit device permissions, recording compatibility, time-stretching and special
 
 ### Advanced clip edits · Deferred
 
-Revisit timeline speed, audio joins and channel processing after cross-browser export and sync are stable.
+Revisit audio joins and channel processing after cross-browser export and sync are stable.
 
-- [Video speed](https://jellykit.site/tools/video-speed/)
 - [Audio joiner](https://jellykit.site/tools/audio-joiner/)
-- [Normalize audio](https://jellykit.site/tools/normalize-audio/)
 - [Stereo to mono](https://jellykit.site/tools/stereo-to-mono/)

@@ -231,6 +231,35 @@ test('clip edits export real, decodable media through the browser worker', { tim
   near(files.trim.playedDuration, 1.5, 0.1, 'trim playback')
   assert.equal(bestFrame(directory, clip, files.trim.path, FPS).index, FPS, 'trim starts on the frame at 1 s')
 
+  const speed = streams('speed')
+  assert.equal(speed.video.codec_name, 'h264')
+  assert.equal(speed.audio.codec_name, 'aac')
+  near(speed.duration, 2, 0.12, '2× duration')
+  near(files.speed.playedDuration, 2, 0.12, '2× playback')
+  near(streams('slow').duration, 8, 0.12, '0.5× duration')
+  assert.equal(streams('slow').audio, undefined)
+  const audio = execFileSync('ffmpeg', ['-v', 'error', '-i', files.speed.path, '-t', '1', '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'])
+  const sourceAudio = execFileSync('ffmpeg', ['-v', 'error', '-i', clip, '-t', '1', '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'])
+  const crossings = (pcm) => {
+    let count = 0
+    for (let i = 2; i < pcm.length; i += 2) {
+      if (pcm.readInt16LE(i - 2) < 0 && pcm.readInt16LE(i) >= 0) count++
+    }
+    return count
+  }
+  near(crossings(audio), crossings(sourceAudio), 8, 'audio pitch at 2×')
+
+  const normalized = streams('audio-normalized')
+  near(normalized.duration, 3, 0.05, 'normalized duration')
+  assert.equal(normalized.audio.channels, 1)
+  const measured = stderr(['-i', files['audio-normalized'].path, '-af', 'ebur128=peak=true', '-f', 'null', '-'])
+  const summary = measured.slice(measured.lastIndexOf('Summary:'))
+  const loudness = /I:\s*(-?\d+\.\d+) LUFS/.exec(summary)
+  const peak = /Peak:\s*(-?\d+\.\d+) dBFS/.exec(summary)
+  assert.ok(loudness && peak, summary)
+  near(Number(loudness[1]), -16, 0.5, 'normalized integrated loudness')
+  assert.ok(Number(peak[1]) <= -1.4, 'true peak stays below the limit')
+
   const crop = streams('crop')
   assert.deepEqual([crop.video.codec_name, crop.video.width, crop.video.height, crop.audio.codec_name], ['vp8', 160, 100, 'vorbis'])
   const cropScore = psnr(files.crop.path, sourceFrame(directory, clip, 0, 'crop=160:100:40:20'))

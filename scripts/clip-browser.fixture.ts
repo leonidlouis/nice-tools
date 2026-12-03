@@ -119,6 +119,8 @@ async function run() {
 
   // Video edits.
   await edit('trim', 'mp4', { kind: 'video', format: 'mp4', audio: 'keep', range: { start: 1, end: 2.5 } }, clip, 'video')
+  await edit('speed', 'mp4', { kind: 'video', format: 'mp4', audio: 'keep', speed: 2 }, clip, 'video')
+  await edit('slow', 'webm', { kind: 'video', format: 'webm', audio: 'remove', speed: 0.5 })
   await edit('crop', 'webm', { kind: 'video', format: 'webm', audio: 'keep', crop: { x: 40, y: 20, width: 160, height: 100 } }, clip, 'video')
   await edit('rotate', 'mp4', { kind: 'video', format: 'mp4', audio: 'keep', rotate: 90, flip: 'horizontal' }, clip, 'video')
   await edit('mute-copy', 'mp4', { kind: 'video', format: 'mp4', audio: 'remove', copyVideo: true }, clip, 'video')
@@ -130,6 +132,7 @@ async function run() {
   await edit('extract-audio', 'm4a', { kind: 'audio', format: 'm4a' }, clip, 'audio')
   await edit('audio-trim', 'wav', { kind: 'audio', format: 'wav', range: { start: 0.5, end: 2.5 } }, tone, 'audio')
   await edit('audio-volume', 'wav', { kind: 'audio', format: 'wav', gainDb: -6 }, tone, 'audio')
+  await edit('audio-normalized', 'wav', { kind: 'audio', format: 'wav', normalizeLufs: -16 }, tone, 'audio')
   await edit('audio-fade', 'wav', { kind: 'audio', format: 'wav', range: { start: 0, end: 3 }, fadeIn: 1, fadeOut: 1 }, tone, 'audio')
   await edit('audio-mp3', 'mp3', { kind: 'audio', format: 'mp3', range: { start: 0, end: 2 }, gainDb: 3 }, tone, 'audio')
   await rejectWith(runClipEdit({ edit: { kind: 'audio', format: 'wav', range: { start: 0, end: 1 }, fadeIn: 0.8, fadeOut: 0.8 }, sources: [tone] }), /fades are longer/)

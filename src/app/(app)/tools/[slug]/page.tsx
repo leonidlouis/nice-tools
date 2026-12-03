@@ -22,9 +22,11 @@ import { ClipWorkspace } from "@/components/media/clip-workspace";
 import { MediaWorkspace } from "@/components/media/media-workspace";
 import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
 import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
+import { PdfImpositionWorkspace } from "@/components/pdf/pdf-imposition-workspace";
 import { PdfLayoutWorkspace } from "@/components/pdf/pdf-layout-workspace";
 import { PdfRedactionWorkspace } from "@/components/pdf/pdf-redaction-workspace";
 import { ScreenshotWorkspace } from "@/components/screenshot/screenshot-workspace";
+import { ReleasePackWorkspace } from "@/components/screenshot/release-pack-workspace";
 import { SocialImageWorkspace } from "@/components/social/social-image-workspace";
 
 const workspaces = {
@@ -44,10 +46,12 @@ const workspaces = {
     media: MediaWorkspace,
     "pdf-conversion": PdfConversionWorkspace,
     "pdf-editor": PdfEditorWorkspace,
+    "pdf-imposition": PdfImpositionWorkspace,
     "pdf-layout": PdfLayoutWorkspace,
     "pdf-redaction": PdfRedactionWorkspace,
     photo: PhotoWorkspace,
     "quick-image": QuickImageWorkspace,
+    "release-pack": ReleasePackWorkspace,
     screenshot: ScreenshotWorkspace,
     "social-image": SocialImageWorkspace,
 };

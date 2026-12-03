@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { clearRecipes } from '@/lib/recipes';
 import { SCREENSHOT_SLUGS, storageKey } from '@/lib/screenshot-kit';
+import { RELEASE_PACK_STORAGE_KEY } from '@/lib/release-pack';
 import { clearToolLibrary } from '@/lib/tool-library';
 import { clearOffline } from '@/lib/tool-offline';
 
@@ -17,7 +18,8 @@ export function LocalSettings() {
     try {
       clearRecipes();
       SCREENSHOT_SLUGS.forEach(slug => localStorage.removeItem(storageKey(slug)));
-      setStatus('Saved image recipes and screenshot kit settings cleared.');
+      localStorage.removeItem(RELEASE_PACK_STORAGE_KEY);
+      setStatus('Saved recipes and workflow settings cleared.');
     } catch {
       setStatus('The browser did not allow these settings to be cleared.');
     }
@@ -42,7 +44,7 @@ export function LocalSettings() {
         <Button variant="outline" size="sm" onClick={() => setStatus(clearToolLibrary() ? 'Pinned and recent tools cleared.' : 'The browser did not allow the tool library to be cleared.')}>
           Clear pinned and recent tools
         </Button>
-        <Button variant="outline" size="sm" onClick={clearProjects}>Clear saved recipes and screenshot settings</Button>
+        <Button variant="outline" size="sm" onClick={clearProjects}>Clear saved recipe and workflow settings</Button>
         <Button variant="outline" size="sm" disabled={busy} onClick={() => void removeOffline()}>Clear offline copies</Button>
         <Button variant="outline" size="sm" onClick={() => { setTheme('system'); setStatus('System theme selected.'); }}>Use system theme</Button>
       </div>

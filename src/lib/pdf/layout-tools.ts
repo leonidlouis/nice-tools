@@ -316,7 +316,7 @@ export function viewRectToUser(box: PageBox, rotation: number, rect: Rect): Page
 }
 
 /** The part of a page a reader shows: the crop box clipped to the media box. */
-function visibleBox(page: PDFPage): PageBox {
+export function visibleBox(page: PDFPage): PageBox {
   const media = page.getMediaBox();
   const crop = page.getCropBox();
   const x = Math.max(media.x, crop.x);

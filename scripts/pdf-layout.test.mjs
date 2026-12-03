@@ -15,6 +15,7 @@ await build({
   stdin: {
     contents: `
       export * from './src/lib/pdf/layout-tools.ts'
+      export * from './src/lib/pdf/imposition.ts'
       export { PDFDocument, StandardFonts, degrees } from 'pdf-lib'
     `,
     resolveDir: process.cwd(),
@@ -62,6 +63,52 @@ async function fixture() {
 }
 
 const source = await fixture()
+
+test('booklet pads to four and places the front and back pages in fold order', () => {
+  const options = { kind: 'booklet', paper: 'letter', marginMm: 10, gapMm: 5 }
+  const plan = lib.planImposition(5, options)
+  assert.deepEqual(plan.sides, [[null, 1], [2, null], [null, 3], [4, 5]])
+  assert.deepEqual([plan.width, plan.height, plan.columns, plan.rows], [792, 612, 2, 1])
+  assert.throws(() => lib.planImposition(5, { ...options, gapMm: 400 }), /Reduce the margins/)
+})
+
+test('N-up preserves vector text, crop, rotation and row-major sheet order', async () => {
+  const options = { kind: 'n-up', grid: '2', orientation: 'landscape', paper: 'letter', marginMm: 10, gapMm: 5 }
+  const { bytes, plan } = await lib.imposePages(source, options)
+  assert.deepEqual(plan.sides, [[1, 2], [3, null]])
+  const pdf = await open(bytes)
+  try {
+    assert.deepEqual(await sizes(pdf), [[792, 612], [792, 612]])
+    const first = await textTop(pdf, 1, 'Alpha page one')
+    const rotated = await textTop(pdf, 1, 'Bravo rotated')
+    const cropped = await textTop(pdf, 2, 'Charlie cropped')
+    assert.ok(first[0] < 396 && rotated[0] > 396 && cropped[0] < 396)
+    const page = await pdf.getPage(1)
+    const { items } = await page.getTextContent()
+    const bravo = items.find(item => item.str.includes('Bravo'))
+    assert.ok(Math.abs(bravo.transform[1]) < 0.001, 'rotated text reads horizontally')
+    assert.equal((await page.getAnnotations()).length, 0)
+    assert.ok(!await pdf.getAttachments())
+  } finally {
+    await pdf.loadingTask.destroy()
+  }
+})
+
+test('booklet exports blank faces even when the source has a genuinely empty page', async () => {
+  const doc = await PDFDocument.create()
+  doc.addPage([612, 792])
+  const { bytes } = await lib.imposePages(await doc.save(), { kind: 'booklet', paper: 'a4', marginMm: 5, gapMm: 0 })
+  const pdf = await open(bytes)
+  try {
+    assert.equal(pdf.numPages, 2)
+    for (const number of [1, 2]) {
+      const page = await pdf.getPage(number)
+      assert.deepEqual((await page.getTextContent()).items, [])
+    }
+  } finally {
+    await pdf.loadingTask.destroy()
+  }
+})
 
 async function sizes(pdf) {
   const out = []

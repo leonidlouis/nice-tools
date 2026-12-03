@@ -148,16 +148,23 @@ export function AudioWaveformTool() {
   );
 }
 
-// ------------------------------------------------------------------ extract, trim, volume, fade
+// ------------------------------------------------------------------ extract, trim, volume, fade, normalize
 
-export type AudioEditTool = 'extract' | 'trim' | 'volume' | 'fade';
+export type AudioEditTool = 'extract' | 'trim' | 'volume' | 'fade' | 'normalize';
 
 const AUDIO_LABELS: Record<AudioEditTool, { action: string; suffix: string }> = {
   extract: { action: 'Extract audio', suffix: 'audio' },
   trim: { action: 'Trim audio', suffix: 'trimmed' },
   volume: { action: 'Change volume', suffix: 'volume' },
   fade: { action: 'Add fades', suffix: 'faded' },
+  normalize: { action: 'Normalize loudness', suffix: 'normalized' },
 };
+
+const LOUDNESS_TARGETS = [
+  { value: -14, label: 'Music streaming' },
+  { value: -16, label: 'Podcasts' },
+  { value: -23, label: 'Broadcast (EBU R128)' },
+];
 
 const AUDIO_HINTS: Record<MediaAudioFormat, string> = {
   wav: 'Uncompressed 16-bit PCM at the source sample rate.',
@@ -166,7 +173,7 @@ const AUDIO_HINTS: Record<MediaAudioFormat, string> = {
   ogg: 'Ogg Vorbis at about 128 kbps, 48 kHz.',
 };
 
-/** Extract, trim, change the volume of, or fade the first audio track. */
+/** Extract, trim, change the volume of, fade, or normalize the loudness of the first audio track. */
 export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
   const player = useRef<HTMLAudioElement | HTMLVideoElement | null>(null);
   const [format, setFormat] = useState<MediaAudioFormat>(tool === 'extract' ? 'm4a' : 'mp3');
@@ -174,6 +181,7 @@ export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
   const [gainDb, setGainDb] = useState(-6);
   const [fadeIn, setFadeIn] = useState(1);
   const [fadeOut, setFadeOut] = useState(1);
+  const [normalizeLufs, setNormalizeLufs] = useState(-16);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
   const support = useEncoderSupport();
   const job = useJob();
@@ -203,6 +211,7 @@ export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
         ...(tool === 'trim' && { range }),
         ...(tool === 'volume' && { gainDb }),
         ...(tool === 'fade' && { range: fullRange(source.duration), fadeIn, fadeOut }),
+        ...(tool === 'normalize' && { normalizeLufs }),
       },
       sources: [file],
       signal,
@@ -245,6 +254,21 @@ export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
               <SliderField label="Fade in" value={fadeIn} min={0} max={Math.max(0.1, Math.min(10, maxFade))} step={0.1} format={value => `${value.toFixed(1)} s`} onValue={setFadeIn} />
               <SliderField label="Fade out" value={fadeOut} min={0} max={Math.max(0.1, Math.min(10, maxFade))} step={0.1} format={value => `${value.toFixed(1)} s`} onValue={setFadeOut} />
               {!fadesFit && <p className="text-xs text-destructive">The fades are longer than the audio.</p>}
+            </>
+          )}
+          {tool === 'normalize' && (
+            <>
+              <SliderField label="Target loudness" value={normalizeLufs} min={-30} max={-12} step={1} format={value => `${value} LUFS`} onValue={setNormalizeLufs} />
+              <ToggleGroup type="single" variant="outline" size="sm" className="flex-wrap" value={String(normalizeLufs)}
+                onValueChange={value => value && setNormalizeLufs(Number(value))} aria-label="Common targets">
+                {LOUDNESS_TARGETS.map(target => (
+                  <ToggleGroupItem key={target.value} value={String(target.value)}>{target.label} {target.value}</ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <p className="text-xs text-muted-foreground">
+                Measures the whole track&apos;s perceived loudness (EBU R128), then turns it up or down to the target with true peaks kept below -1.5 dBTP.
+                Higher targets sound louder.
+              </p>
             </>
           )}
           <Choice
