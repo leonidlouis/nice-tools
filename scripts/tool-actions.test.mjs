@@ -1,19 +1,24 @@
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { test } from 'node:test'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 
-const { outputFiles } = await build({
+const workspace = mkdtempSync(join(tmpdir(), 'nice-tools-actions-'))
+const outfile = join(workspace, 'tool-actions.mjs')
+after(() => rmSync(workspace, { recursive: true, force: true }))
+await build({
   entryPoints: ['src/lib/tool-actions.ts'],
   bundle: true,
   platform: 'node',
   format: 'esm',
-  write: false,
+  outfile,
 })
 
-const { runToolAction } = await import(
-  `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`
-)
+const { runToolAction } = await import(pathToFileURL(outfile).href)
 
 const run = (slug, values, files = {}) => runToolAction(slug, { values, files })
 
@@ -160,4 +165,12 @@ test('renders generated formats, verifies HMAC and converts CSS colors', async (
   const colors = await run('color-tools', { input: 'hsv(0 100% 100%)' })
   assert.match(colors.text, /HEX #ff0000/)
   assert.match(colors.text, /OKLCH oklch\(/)
+})
+
+test('an early epoch date can round-trip with the converter’s milliseconds label', async () => {
+  const start = await run('timestamp-converter', { input: '1970-01-02T00:00:00Z', timezone: 'UTC' })
+  const labeled = start.text.split('\n').find(line => line.endsWith(' milliseconds'))
+  assert.equal(labeled, '86400000 milliseconds')
+  const converted = await run('timestamp-converter', { input: labeled, timezone: 'UTC' })
+  assert.match(converted.text, /^1970-01-02T00:00:00\.000Z/)
 })

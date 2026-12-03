@@ -29,11 +29,16 @@ function encodedRandom(format: string, size: number) {
 
 function dates(input: string, timezone: string) {
   const trimmed = input.trim()
-  const isDigits = /^-?\d+(?:\.\d+)?$/u.test(trimmed)
-  const numeric = isDigits ? Number(trimmed) : NaN
-  const date = !trimmed ? new Date()
-    : isDigits ? new Date(Math.abs(numeric) >= 100_000_000_000 ? numeric : numeric * 1000)
-      : new Date(trimmed)
+  const epoch = /^(-?\d+(?:\.\d+)?)(?:\s*(ms|milliseconds?|s|seconds?))?$/iu.exec(trimmed)
+  let date = new Date()
+  if (epoch) {
+    const value = Number(epoch[1])
+    const unit = epoch[2]?.toLowerCase()
+    const milliseconds = unit ? unit.startsWith('m') : Math.abs(value) >= 100_000_000_000
+    date = new Date(milliseconds ? value : value * 1000)
+  } else if (trimmed) {
+    date = new Date(trimmed)
+  }
   if (!Number.isFinite(date.getTime())) throw new Error('Enter a Unix timestamp or an ISO 8601 date.')
 
   const local = new Intl.DateTimeFormat('en-GB', {
@@ -49,7 +54,7 @@ function dates(input: string, timezone: string) {
 
 const timestamp: ToolAction = {
   fields: [
-    { name: 'input', label: 'Unix timestamp or ISO 8601 date', kind: 'text', placeholder: 'Leave empty for the current time' },
+    { name: 'input', label: 'Unix timestamp or ISO 8601 date', kind: 'text', placeholder: 'Enter 86400000 ms or leave empty for now' },
     { name: 'timezone', label: 'IANA timezone', kind: 'text', initial: 'UTC', placeholder: 'Asia/Jakarta' },
   ],
   run: ({ values }) => ({ text: dates(values.input ?? '', values.timezone || 'UTC'), extension: 'txt' }),
