@@ -8,6 +8,7 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 
 const jsonLimit = csvCharacterLimit
 const depthLimit = 100
+const tableOutputLimit = 5_000_000
 
 function isObject(value: Json): value is { [key: string]: Json } {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -186,6 +187,11 @@ function csvAction(fields: readonly ToolField[], run: (table: CsvTable, values: 
 
 function csvDownload(table: CsvTable, values: Values, summary: string[] = []) {
   if (table.headers.length * (table.rows.length + 1) > csvCellLimit) throw new Error('The result would have more than 250,000 fields.')
+  let chars = 0
+  for (const row of table.hasHeader ? [table.headers, ...table.rows] : table.rows) {
+    for (const cell of row) chars += cell.length + 4
+    if (chars > tableOutputLimit) throw new Error('The CSV result would be too large. Use fewer rows or columns.')
+  }
   return exportCsv(table, { safeExport: values.safeExport !== 'false', summary })
 }
 
@@ -263,7 +269,7 @@ function pivotTable(table: CsvTable, values: Values) {
     }
     return number
   })
-  const scale = Math.max(0, ...numbers.map(number => number?.scale ?? 0))
+  const scale = numbers.reduce((max, number) => Math.max(max, number?.scale ?? 0), 0)
 
   const label = (value: string) => value.trim() || blankLabel
   const rowKeys = new Set<string>()
@@ -410,7 +416,12 @@ function csvToMarkdown(table: CsvTable, values: Values): ToolOutput {
   const headers = table.headers.map(markdownCell)
   const rows = table.rows.map(row => row.map(markdownCell))
   const pad = values.pad !== 'false'
-  const widths = headers.map((header, column) => pad ? Math.max(3, lengthOf(header), ...rows.map(row => lengthOf(row[column]))) : 3)
+  const widths = headers.map((header, column) => pad
+    ? rows.reduce((width, row) => Math.max(width, lengthOf(row[column])), Math.max(3, lengthOf(header)))
+    : 3)
+  if (pad && widths.reduce((width, cell) => width + cell + 3, 3) * (rows.length + 2) > tableOutputLimit) {
+    throw new Error('The padded table would be too large. Turn off column padding or use fewer rows.')
+  }
   const numeric = table.headers.map((_, column) => table.rows.some(row => !isMissing(row[column]))
     && table.rows.every(row => isMissing(row[column]) || parseDecimal(row[column].replaceAll(',', '')) !== undefined))
   const align = (column: number) => alignment === 'Numbers right' ? (numeric[column] ? 'Right' : 'None') : alignment

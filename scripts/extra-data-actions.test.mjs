@@ -244,6 +244,15 @@ test('reads Markdown tables back to CSV, round-tripping pipes and breaks', async
   assert.equal(back.summary, '3 rows × 3 columns · Table 1 of 1')
 })
 
+test('bounds padded tables and duplicated CSV joins before serializing them', async () => {
+  const wide = 'x'.repeat(50_000)
+  const csv = ['id,payload', `1,${wide}`, ...Array(150).fill('2,short')].join('\n')
+  await assert.rejects(run('csv-to-markdown-table', csv), /Turn off column padding/)
+  assert.ok((await run('csv-to-markdown-table', csv, { pad: 'false' })).text.length < 60_000)
+  const left = ['id,name', ...Array(150).fill('1,record')].join('\n')
+  await assert.rejects(run('csv-join', '', { left, right: `id,payload\n1,${wide}` }), /CSV result would be too large/)
+})
+
 test('follows GFM table rules for pipes, widths, fences and table selection', async () => {
   const markdown = [
     '```',
