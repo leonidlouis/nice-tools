@@ -1,6 +1,9 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { PDFDict as PDFDictT, PDFDocument, PDFPage } from 'pdf-lib';
+import type { PDFDocument, PDFPage } from 'pdf-lib';
 import { normalizeRotation, pageSet, viewSize, viewToUser, type PageBox } from './editor-pages';
+
+import { readPdfFonts, type FontInfo } from './fonts';
+export type { FontInfo } from './fonts';
 
 // ------------------------------------------------------------------ modes
 
@@ -46,7 +49,6 @@ export function paperName(width: number, height: number): string | null {
 // ------------------------------------------------------------------ inspection
 
 export type PageInfo = { number: number; width: number; height: number; rotation: number; paper: string | null; userUnit: number };
-export type FontInfo = { name: string; type: string; embedded: boolean; subset: boolean; pages: number[] };
 export type AttachmentInfo = { name: string; size: number; description: string };
 export type SizeCategory = 'page-content' | 'images' | 'fonts' | 'forms' | 'attachments' | 'metadata' | 'other-streams' | 'structure';
 export type StreamInfo = { object: string; category: SizeCategory; bytes: number };
@@ -134,55 +136,10 @@ export async function inspectPdf(bytes: Uint8Array, pdf: PDFDocumentProxy): Prom
     attachments.push({ name: a.filename, size: content?.byteLength ?? 0, description: a.description ?? '' });
   }
 
-  // Fonts: each page's resources, including nested form XObjects.
+  const { fonts, fontFiles } = await readPdfFonts(doc);
   const name = (value: unknown) => (value instanceof PDFName ? value.decodeText() : '');
-  const fonts = new Map<unknown, FontInfo>();
-  const fontFiles = new Set<string>();
-  const visited = new Set<unknown>();
-  const describe = (dict: PDFDictT): FontInfo => {
-    const type = name(dict.get(PDFName.of('Subtype')));
-    let descriptorOwner = dict;
-    if (type === 'Type0') {
-      const descendants = dict.lookupMaybe(PDFName.of('DescendantFonts'), PDFArray);
-      const first = descendants?.size() ? descendants.lookupMaybe(0, PDFDict) : undefined;
-      if (first) descriptorOwner = first;
-    }
-    const descriptor = descriptorOwner.lookupMaybe(PDFName.of('FontDescriptor'), PDFDict);
-    let embedded = type === 'Type3';
-    for (const key of ['FontFile', 'FontFile2', 'FontFile3']) {
-      const file = descriptor?.get(PDFName.of(key));
-      if (file) {
-        embedded = true;
-        if (file instanceof PDFRef) fontFiles.add(file.toString());
-      }
-    }
-    const base = name(dict.get(PDFName.of('BaseFont'))) || name(descriptor?.get(PDFName.of('FontName'))) || '(unnamed Type 3 font)';
-    return { name: base.replace(/^[A-Z]{6}\+/, ''), type: type || 'Unknown', embedded, subset: /^[A-Z]{6}\+/.test(base), pages: [] };
-  };
-  const walk = (resources: PDFDictT | undefined, pageNumber: number, depth: number) => {
-    if (!resources || depth > 8) return;
-    const fontDict = resources.lookupMaybe(PDFName.of('Font'), PDFDict);
-    for (const [, value] of fontDict?.entries() ?? []) {
-      const dict = doc.context.lookupMaybe(value, PDFDict);
-      if (!dict) continue;
-      const key = value instanceof PDFRef ? value.toString() : dict;
-      const font = fonts.get(key) ?? describe(dict);
-      fonts.set(key, font);
-      if (!font.pages.includes(pageNumber)) font.pages.push(pageNumber);
-    }
-    const xobjects = resources.lookupMaybe(PDFName.of('XObject'), PDFDict);
-    for (const [, value] of xobjects?.entries() ?? []) {
-      const stream = doc.context.lookup(value);
-      if (!(stream instanceof PDFStream) || name(stream.dict.get(PDFName.of('Subtype'))) !== 'Form') continue;
-      if (visited.has(stream)) continue;
-      visited.add(stream);
-      walk(stream.dict.lookupMaybe(PDFName.of('Resources'), PDFDict), pageNumber, depth + 1);
-      visited.delete(stream);
-    }
-  };
   const contentRefs = new Set<string>();
-  doc.getPages().forEach((page, index) => {
-    walk(page.node.Resources(), index + 1, 0);
+  doc.getPages().forEach(page => {
     const contents = page.node.get(PDFName.of('Contents'));
     const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
     for (const ref of refs) if (ref instanceof PDFRef) contentRefs.add(ref.toString());
@@ -229,7 +186,7 @@ export async function inspectPdf(bytes: Uint8Array, pdf: PDFDocumentProxy): Prom
     metadata,
     pageCount: pdf.numPages,
     pages,
-    fonts: [...fonts.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    fonts: fonts.sort((a, b) => a.name.localeCompare(b.name)),
     attachments,
     size: [...totals].map(([category, total]) => ({ category, bytes: total })).filter((s) => s.bytes > 0).sort((a, b) => b.bytes - a.bytes),
     largestStreams: streams.sort((a, b) => b.bytes - a.bytes).slice(0, 10),

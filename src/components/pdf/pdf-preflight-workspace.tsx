@@ -18,7 +18,7 @@ type Severity = PrintFinding['severity'];
 type Loaded = { file: File; facts: PrintFacts };
 
 const MAX_BLEED_MM = 25;
-const SCOPE = 'Checks page geometry, bleed boxes, font embedding and output intent. It does not inspect artwork beyond the trim, convert colours to CMYK, or certify PDF/X compliance.';
+const SCOPE = 'Checks page geometry, bleed boxes, font embedding and output intent. Ask your printer to confirm artwork bleed, colour and PDF/X compliance.';
 const SEVERITIES: { key: Severity; label: string; icon: typeof CircleAlert; tone: string }[] = [
   { key: 'error', label: 'Errors', icon: CircleAlert, tone: 'text-destructive' },
   { key: 'warning', label: 'Warnings', icon: AlertTriangle, tone: 'text-amber-600 dark:text-amber-400' },
@@ -167,7 +167,7 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
                 {!blocking ? (
                   <p className="flex items-start gap-2 border p-3 text-sm" data-testid="pdf-preflight-clean">
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>No errors or warnings within these checks. This is not a PDF/X certification; confirm colour and artwork with your printer.</span>
+                    <span>No errors or warnings within these checks.</span>
                   </p>
                 ) : null}
                 {SEVERITIES.map(({ key, label, icon: Icon, tone }) => {
