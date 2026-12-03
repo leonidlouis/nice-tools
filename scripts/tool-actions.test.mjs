@@ -183,9 +183,9 @@ test('every catalog action tool loads lazily from its own module with the same f
   const slugs = TOOLS.filter(tool => tool.engine === 'action').map(tool => tool.slug)
   assert.ok(slugs.length > 250)
   for (const slug of slugs) {
-    const module = getActionModule(slug)
-    assert.ok(module, `${slug} has no action module`)
-    const action = await loadToolAction(module, slug)
+    const moduleName = getActionModule(slug)
+    assert.ok(moduleName, `${slug} has no action module`)
+    const action = await loadToolAction(moduleName, slug)
     assert.equal(action.fields, getActionFields(slug), slug)
   }
   const input = { values: { input: 'e\u0301👩🏽‍💻中' }, files: {} }

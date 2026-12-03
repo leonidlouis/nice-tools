@@ -18,7 +18,7 @@ let panelModule: Promise<Panel> | undefined;
 const loadPanel = () => panelModule ??= import("@/components/search-panel").then(m => m.SearchPanel);
 
 /**
- * ⌘K / Ctrl+K command search over the catalog. The query and highlighted item
+ * ⌘K / Ctrl+K command search over the catalog. The query and filters
  * survive closing, so reopening returns to the previous results.
  */
 export function ToolSearchProvider({ children }: { children: React.ReactNode }) {
