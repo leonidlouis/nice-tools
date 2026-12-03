@@ -1,11 +1,6 @@
-import type { CategoryId, ToolEngine } from './catalog'
+import type { CatalogSection } from './catalog'
 
-type Entry = readonly [slug: string, title: string, description: string, coverage?: string]
-type Section = {
-    category: CategoryId;
-    engine: Extract<ToolEngine, 'action' | 'csv' | 'markdown'>;
-    entries: readonly Entry[];
-};
+type Entry = CatalogSection['entries'][number];
 
 const data: readonly Entry[] = [
     ['csv-analyzer', 'CSV analyzer', 'Profile columns, data types and missing values.'],
@@ -120,7 +115,7 @@ const utilities: readonly Entry[] = [
     ['age-calculator', 'Age calculator', 'Find an exact age and the next birthday.'],
 ];
 
-export const WAVE_2_CATALOG: readonly Section[] = [
+export const WAVE_2_CATALOG: readonly CatalogSection[] = [
     { category: 'data', engine: 'csv', entries: [
         ['csv-studio', 'CSV Studio', 'Preview, inspect, and clean up a table.'],
         ['csv-chart', 'Chart CSV data', 'Visualize a CSV column with a chart.'],
