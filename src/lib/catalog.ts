@@ -33,7 +33,7 @@ export type CategoryId = (typeof CATEGORIES)[number]["id"];
 export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "markdown" |
     "image-composition" | "image-sharing" | "pdf-editor" | "pdf-conversion" | "pdf-redaction" | "encryption" | "files" | "codes" | "media" |
     "business-document" | "photo" | "icon" | "screenshot" | "social-image" | "design" | "clip" | "pdf-layout" | "quick-image" |
-    "pdf-imposition" | "release-pack";
+    "pdf-imposition" | "release-pack" | "pdf-preflight" | "subtitles";
 
 export type CatalogSection = {
     category: CategoryId;
@@ -223,6 +223,12 @@ export const TOOLS: readonly Tool[] = [
     ...[...WAVE_2_CATALOG, ...WAVE_3_CATALOG, ...WAVE_4_CATALOG, ...WAVE_5_CATALOG, ...WAVE_6_CATALOG].flatMap(({ category, engine, entries }) =>
         group(category, engine, entries.map(([slug, title, description, covers]) => ({ slug, title, description, covers }))),
     ),
+    ...group("pdf", "pdf-preflight", [
+        { slug: "pdf-preflight", title: "Print Preflight", description: "Check PDF trim size, bleed boxes, font embedding, and output intents before printing.", keywords: "pdf, print readiness, bleed, trim, fonts, icc, preflight", covers: "" },
+    ]),
+    ...group("media", "subtitles", [
+        { slug: "subtitle-editor", title: "Subtitle Editor", description: "Edit and shift SRT or WebVTT captions and preview them over a local video.", keywords: "subtitles, captions, srt, vtt, webvtt, timing, offset, convert", covers: "" },
+    ]),
 ];
 
 export function getTool(slug: string): Tool | undefined {
