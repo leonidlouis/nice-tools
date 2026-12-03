@@ -36,7 +36,7 @@ import {
     fillTemplate,
     normalizeRotation,
     pageSet,
-    stampCenter,
+    stampLayout,
     viewSize,
     viewToUser,
     type Color,
@@ -187,12 +187,12 @@ function drawStamp(page: PDFPage, font: PDFFont, stamp: Stamp, text: string) {
     const view = viewSize(box, T);
     const safe = encodable(font, text).replace(/\n/g, " ");
     const w = font.widthOfTextAtSize(safe, stamp.size);
-    const [vx, vy] = stampCenter(stamp, view, w);
-    const [cx, cy] = viewToUser(box, T, vx, vy);
+    const layout = stampLayout(stamp, view, w);
+    const [cx, cy] = viewToUser(box, T, layout.x, layout.y);
     const theta = T + stamp.angle;
     // Baseline sits about 35% of the size below the visual center of Helvetica capitals.
-    const [x, y] = origin(cx, cy, w, stamp.size * 0.7, theta);
-    page.drawText(safe, { x, y, size: stamp.size, font, color: color(stamp.color), opacity: stamp.opacity, rotate: degrees(theta) });
+    const [x, y] = origin(cx, cy, w * layout.scale, layout.size * 0.7, theta);
+    page.drawText(safe, { x, y, size: layout.size, font, color: color(stamp.color), opacity: stamp.opacity, rotate: degrees(theta) });
 }
 
 function setField(field: ReturnType<ReturnType<PDFDocument["getForm"]>["getFields"]>[number], value: string | boolean | string[]) {

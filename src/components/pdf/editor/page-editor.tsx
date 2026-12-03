@@ -27,7 +27,7 @@ import {
     hexToColor,
     newId,
     normalizeRotation,
-    stampCenter,
+    stampLayout,
     viewSize,
     viewToView,
     type Overlay,
@@ -339,14 +339,14 @@ export function PageEditor({ source, item, overlays, onChange, tools, images, on
 
     const renderStamp = ({ stamp, text: value }: StampPreview) => {
         const w = textWidth(value, stamp.size);
-        const [cx, cy] = stampCenter(stamp, view, w);
+        const { x: cx, y: cy, size } = stampLayout(stamp, view, w);
         return (
             <text
                 key={stamp.id}
                 x={cx}
-                y={cy + stamp.size * 0.35}
+                y={cy + size * 0.35}
                 textAnchor="middle"
-                fontSize={stamp.size}
+                fontSize={size}
                 fontFamily="Helvetica, Arial, sans-serif"
                 fill={colorToHex(stamp.color)}
                 opacity={stamp.opacity}

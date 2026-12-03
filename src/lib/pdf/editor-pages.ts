@@ -234,14 +234,21 @@ export function inkRatio(rgba: ArrayLike<number>, tolerance = 40): number {
     return total ? ink / total : 0;
 }
 
-/** Center of a stamp of text width `w` in the final page view. */
-export function stampCenter(stamp: Pick<Stamp, "position" | "margin" | "size">, view: { width: number; height: number }, w: number) {
-    const m = stamp.margin;
-    const h = stamp.size;
+/** Fit the rotated text inside the page before anchoring it to an edge. */
+export function stampLayout(stamp: Stamp, view: { width: number; height: number }, textWidth: number) {
+    const angle = stamp.angle * Math.PI / 180;
+    const sin = Math.abs(Math.sin(angle));
+    const cos = Math.abs(Math.cos(angle));
+    const width = textWidth * cos + stamp.size * sin;
+    const height = textWidth * sin + stamp.size * cos;
+    const m = Math.min(stamp.margin, view.width / 4, view.height / 4);
+    const scale = Math.min(1, (view.width - 2 * m) / width, (view.height - 2 * m) / height);
+    const w = width * scale;
+    const h = height * scale;
     const [vertical, horizontal] = stamp.position === "middle-center" ? ["middle", "center"] : stamp.position.split("-");
     const x = horizontal === "left" ? m + w / 2 : horizontal === "right" ? view.width - m - w / 2 : view.width / 2;
     const y = vertical === "top" ? m + h / 2 : vertical === "bottom" ? view.height - m - h / 2 : view.height / 2;
-    return [x, y] as const;
+    return { x, y, scale, size: stamp.size * scale };
 }
 
 export function fillTemplate(template: string, values: { n: number; total: number; date: string; file: string }) {
