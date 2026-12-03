@@ -507,3 +507,374 @@ Revisit if there is demand for stylized pasted text and its screen-reader trade-
 - [Small caps text](https://jellykit.site/tools/small-caps-text/)
 - [Bubble text](https://jellykit.site/tools/bubble-text/)
 - [Fancy to plain text](https://jellykit.site/tools/fancy-to-plain-text/)
+
+## Design
+
+35 planned and 4 deferred. [Jellykit design catalog](https://jellykit.site/design/).
+
+### Color, contrast and SVG · Wave 1
+
+Reuse the color and SVG routes. Verify contrast using known color pairs. Sanitize SVG previews and inspect view boxes and byte differences before export.
+
+- [Pick and convert colors](https://jellykit.site/tools/color-tools/). Extend Color Palette with a picker and color conversions.
+- [Palette generator](https://jellykit.site/tools/palette-generator/). Reuse Color Palette.
+- [Contrast checker](https://jellykit.site/tools/contrast-checker/). Extend Color Palette with pairwise contrast checks.
+- [Sample colors from an image](https://jellykit.site/tools/color-extractor/)
+- [Generate a representative palette from an image](https://jellykit.site/tools/image-palette/)
+- [Open a sanitized SVG preview](https://jellykit.site/tools/svg-tools/)
+- [SVG optimizer](https://jellykit.site/tools/svg-optimizer/). Reuse SVG Optimizer.
+- [SVG to PNG](https://jellykit.site/tools/svg-to-png/)
+- [SVG inspector](https://jellykit.site/tools/svg-inspector/)
+
+### CSS, typography and layout · Wave 4
+
+Preview typography and box effects across viewport sizes. Copy CSS and export palette or design tokens in supported formats.
+
+- [Gradient generator](https://jellykit.site/tools/gradient-generator/)
+- [CSS shadow](https://jellykit.site/tools/css-shadow/)
+- [Border radius](https://jellykit.site/tools/border-radius/)
+- [Type scale](https://jellykit.site/tools/type-scale/)
+- [Font pairing](https://jellykit.site/tools/font-pairing/)
+- [Inspect uploaded font details](https://jellykit.site/tools/font-inspector/)
+- [Spacing calculator](https://jellykit.site/tools/spacing-calculator/)
+- [Text shadow generator](https://jellykit.site/tools/text-shadow-generator/)
+- [CSS button generator](https://jellykit.site/tools/css-button-generator/)
+- [CSS blob generator](https://jellykit.site/tools/css-blob-generator/)
+- [Clamp generator](https://jellykit.site/tools/clamp-generator/)
+- [Responsive font calculator](https://jellykit.site/tools/responsive-font-calculator/)
+- [Aspect ratio](https://jellykit.site/tools/aspect-ratio/)
+- [DPI calculator](https://jellykit.site/tools/dpi-calculator/)
+- [Px to rem](https://jellykit.site/tools/px-to-rem/). Promote the Unit Converter type sizing mode.
+- [Viewport calculator](https://jellykit.site/tools/viewport-calculator/)
+- [Grid calculator](https://jellykit.site/tools/grid-calculator/)
+- [Golden ratio](https://jellykit.site/tools/golden-ratio/)
+
+### Graphics and accessibility previews · Wave 4
+
+Export background patterns and syntax-highlighted code cards. Label color-vision previews as simulations and support deterministic image comparisons.
+
+- [Image color blindness](https://jellykit.site/tools/image-color-blindness/)
+- [Color blindness simulator](https://jellykit.site/tools/color-blindness-simulator/)
+- [Background generator](https://jellykit.site/tools/background-generator/)
+- [Mesh gradient generator](https://jellykit.site/tools/mesh-gradient-generator/)
+- [Pattern generator](https://jellykit.site/tools/pattern-generator/)
+- [Noise texture generator](https://jellykit.site/tools/noise-texture-generator/)
+- [CSS pattern generator](https://jellykit.site/tools/css-pattern-generator/)
+- [Code to image](https://jellykit.site/tools/code-to-image/)
+
+### Extra CSS presets · Deferred
+
+Revisit ready-made styling presets and extra noise controls after the standard CSS generators and background tools.
+
+- [Glassmorphism generator](https://jellykit.site/tools/glassmorphism-generator/)
+- [Neumorphism generator](https://jellykit.site/tools/neumorphism-generator/)
+- [Neo brutalism generator](https://jellykit.site/tools/neo-brutalism-generator/)
+- [CSS noise generator](https://jellykit.site/tools/css-noise-generator/)
+
+## Files
+
+11 planned and 0 deferred. [Jellykit files catalog](https://jellykit.site/files/).
+
+### Archive and file management · Wave 3
+
+Inspect files and ZIP entries, extract selected files, compare contents and show batch rename collisions before producing a ZIP.
+
+- [File inspector](https://jellykit.site/tools/file-inspector/)
+- [Extract selected files from a ZIP archive](https://jellykit.site/tools/zip-tool/)
+- [Bundle files into a ZIP archive](https://jellykit.site/tools/zip-create/)
+- [File type detector](https://jellykit.site/tools/file-type-detector/)
+- [File size analyzer](https://jellykit.site/tools/file-size-analyzer/)
+- [Batch rename](https://jellykit.site/tools/batch-rename/)
+- [Duplicate files](https://jellykit.site/tools/duplicate-files/)
+- [File compare](https://jellykit.site/tools/file-compare/)
+- [Folder inspector](https://jellykit.site/tools/folder-inspector/)
+- [Inspect contents of a ZIP archive](https://jellykit.site/tools/zip-browser/)
+- [HEX viewer](https://jellykit.site/tools/hex-viewer/)
+
+## Utilities
+
+58 planned and 15 deferred. [Jellykit utilities catalog](https://jellykit.site/utilities/).
+
+### Units and everyday arithmetic · Wave 2
+
+Share one converter across unit presets. Verify metric and imperial, decimal and binary bytes, rounding and divide-by-zero behavior.
+
+- [Unit converter](https://jellykit.site/tools/unit-converter/). Extend Unit Converter with additional unit families.
+- [Length converter](https://jellykit.site/tools/length-converter/)
+- [Weight converter](https://jellykit.site/tools/weight-converter/)
+- [Temperature converter](https://jellykit.site/tools/temperature-converter/)
+- [Speed converter](https://jellykit.site/tools/speed-converter/)
+- [Area converter](https://jellykit.site/tools/area-converter/)
+- [Volume converter](https://jellykit.site/tools/volume-converter/)
+- [Bytes converter](https://jellykit.site/tools/bytes-converter/). Extend Unit Converter for decimal and binary bytes.
+- [Percentage calculator](https://jellykit.site/tools/percentage-calculator/)
+- [Percentage change](https://jellykit.site/tools/percentage-change/)
+- [Ratio calculator](https://jellykit.site/tools/ratio-calculator/)
+- [Discount calculator](https://jellykit.site/tools/discount-calculator/)
+- [Tip calculator](https://jellykit.site/tools/tip-calculator/)
+- [Time calculator](https://jellykit.site/tools/time-calculator/)
+- [Resolution calculator](https://jellykit.site/tools/resolution-calculator/)
+- [Unit price](https://jellykit.site/tools/unit-price/)
+- [Split bill](https://jellykit.site/tools/split-bill/)
+- [Proportion calculator](https://jellykit.site/tools/proportion-calculator/)
+- [Number base converter](https://jellykit.site/tools/number-base-converter/)
+
+### Dates and timezones · Wave 2
+
+Use explicit locale, timezone and date boundaries. Cover leap days, ambiguous DST hours and a stated business-day or holiday convention.
+
+- [Date difference](https://jellykit.site/tools/date-difference/)
+- [Timezone converter](https://jellykit.site/tools/timezone-converter/)
+- [World clock](https://jellykit.site/tools/world-clock/)
+- [Week number](https://jellykit.site/tools/week-number/)
+- [ISO 8601 formatter](https://jellykit.site/tools/iso-8601-formatter/)
+- [Relative time](https://jellykit.site/tools/relative-time/)
+- [Duration calculator](https://jellykit.site/tools/duration-calculator/)
+- [Working days](https://jellykit.site/tools/working-days/)
+- [Add days](https://jellykit.site/tools/add-days/)
+- [Age calculator](https://jellykit.site/tools/age-calculator/)
+
+### QR codes and barcodes · Wave 3
+
+Create and scan local QR codes and verify decoded output. Validate barcode check digits and keep Wi-Fi credentials out of history.
+
+- [Generate a QR code](https://jellykit.site/tools/qr-generator/)
+- [Create a Wi-Fi QR code](https://jellykit.site/tools/wifi-qr/)
+- [VCard QR](https://jellykit.site/tools/vcard-qr/)
+- [QR scanner](https://jellykit.site/tools/qr-scanner/)
+- [Barcode generator](https://jellykit.site/tools/barcode-generator/)
+- [EAN barcode](https://jellykit.site/tools/ean-barcode/)
+- [UPC barcode](https://jellykit.site/tools/upc-barcode/)
+
+### Math, finance and household costs · Wave 5
+
+Give each calculator validated input, stated formula and output units. Check zero rates, rounding and missing values against reference examples.
+
+- [Compound interest](https://jellykit.site/tools/compound-interest/)
+- [CAGR calculator](https://jellykit.site/tools/cagr-calculator/)
+- [Loan calculator](https://jellykit.site/tools/loan-calculator/)
+- [EMI calculator](https://jellykit.site/tools/emi-calculator/)
+- [Scientific calculator](https://jellykit.site/tools/scientific-calculator/)
+- [Simple interest](https://jellykit.site/tools/simple-interest/)
+- [SIP calculator](https://jellykit.site/tools/sip-calculator/)
+- [Inflation calculator](https://jellykit.site/tools/inflation-calculator/)
+- [Savings goal](https://jellykit.site/tools/savings-goal/)
+- [Rule of 72](https://jellykit.site/tools/rule-of-72/)
+- [Average calculator](https://jellykit.site/tools/average-calculator/)
+- [Weighted average](https://jellykit.site/tools/weighted-average/)
+- [Gcd lcm](https://jellykit.site/tools/gcd-lcm/)
+- [Exponent calculator](https://jellykit.site/tools/exponent-calculator/)
+- [Logarithm calculator](https://jellykit.site/tools/logarithm-calculator/)
+- [Modulo calculator](https://jellykit.site/tools/modulo-calculator/)
+- [Quadratic solver](https://jellykit.site/tools/quadratic-solver/)
+- [Fraction calculator](https://jellykit.site/tools/fraction-calculator/)
+- [Mortgage calculator](https://jellykit.site/tools/mortgage-calculator/)
+- [Fuel cost calculator](https://jellykit.site/tools/fuel-cost-calculator/)
+- [Electricity cost calculator](https://jellykit.site/tools/electricity-cost-calculator/)
+- [Pace calculator](https://jellykit.site/tools/pace-calculator/)
+
+### Niche calculators, randomizers and timers · Deferred
+
+Revisit timer reliability across sleeping tabs and niche arithmetic after the converter. Health tools need a dedicated accuracy pass.
+
+- [Prime checker](https://jellykit.site/tools/prime-checker/)
+- [Factorial calculator](https://jellykit.site/tools/factorial-calculator/)
+- [Countdown timer](https://jellykit.site/tools/countdown-timer/)
+- [Random number](https://jellykit.site/tools/random-number/)
+- [Random color](https://jellykit.site/tools/random-color/)
+- [Random name](https://jellykit.site/tools/random-name/)
+- [Random picker](https://jellykit.site/tools/random-picker/)
+- [Dice roller](https://jellykit.site/tools/dice-roller/)
+- [Roman numerals](https://jellykit.site/tools/roman-numerals/)
+- [Number to words](https://jellykit.site/tools/number-to-words/)
+- [Stopwatch](https://jellykit.site/tools/stopwatch/)
+- [Timer](https://jellykit.site/tools/timer/)
+- [Pomodoro timer](https://jellykit.site/tools/pomodoro-timer/)
+- [BMI calculator](https://jellykit.site/tools/bmi-calculator/)
+- [Calorie calculator](https://jellykit.site/tools/calorie-calculator/)
+
+## Business
+
+20 planned and 5 deferred. [Jellykit business catalog](https://jellykit.site/business/).
+
+### Business documents · Wave 4
+
+Create line items, tax, discounts, and totals. Export printable PDFs and verify cents, long names and page breaks.
+
+- [Invoice generator](https://jellykit.site/tools/invoice-generator/)
+- [Receipt generator](https://jellykit.site/tools/receipt-generator/)
+- [Quote generator](https://jellykit.site/tools/quote-generator/)
+- [Bill generator](https://jellykit.site/tools/bill-generator/)
+- [Invoice hours](https://jellykit.site/tools/invoice-hours/)
+- [Purchase order](https://jellykit.site/tools/purchase-order/)
+
+### Business and campaign math · Wave 5
+
+Show currencies or percentages, rounding conventions and inputs. Use fixed scenarios for break-even, rates and campaign costs.
+
+- [VAT calculator](https://jellykit.site/tools/vat-calculator/)
+- [Profit margin](https://jellykit.site/tools/profit-margin/)
+- [Markup calculator](https://jellykit.site/tools/markup-calculator/)
+- [Break even calculator](https://jellykit.site/tools/break-even-calculator/)
+- [Revenue calculator](https://jellykit.site/tools/revenue-calculator/)
+- [Commission calculator](https://jellykit.site/tools/commission-calculator/)
+- [ROI calculator](https://jellykit.site/tools/roi-calculator/)
+- [ROAS calculator](https://jellykit.site/tools/roas-calculator/)
+- [Conversion rate](https://jellykit.site/tools/conversion-rate/)
+- [CTR calculator](https://jellykit.site/tools/ctr-calculator/)
+- [CPM calculator](https://jellykit.site/tools/cpm-calculator/)
+- [CPC calculator](https://jellykit.site/tools/cpc-calculator/)
+- [Freelance rate calculator](https://jellykit.site/tools/freelance-rate-calculator/)
+- [Amount in words](https://jellykit.site/tools/amount-in-words/)
+
+### Jurisdiction-specific payroll · Deferred
+
+Revisit salary estimates after choosing jurisdictions and a source for tax assumptions.
+
+- [Salary calculator](https://jellykit.site/tools/salary-calculator/)
+
+### Additional business templates · Deferred
+
+Revisit these workflows after the invoice template and pagination rules are in use.
+
+- [Packing slip](https://jellykit.site/tools/packing-slip/)
+- [Proforma invoice](https://jellykit.site/tools/proforma-invoice/)
+- [Credit note](https://jellykit.site/tools/credit-note/)
+- [Expense report](https://jellykit.site/tools/expense-report/)
+
+## Social
+
+17 planned and 0 deferred. [Jellykit social catalog](https://jellykit.site/social/).
+
+### Publishing formats and caption prep · Wave 4
+
+Render share images at exact sizes with platform-aware safe areas. Preview copy counts and line breaks with representative captions.
+
+- [Social image maker](https://jellykit.site/tools/social-image-maker/)
+- [Social character counter](https://jellykit.site/tools/social-character-counter/)
+- [Caption formatter](https://jellykit.site/tools/caption-formatter/)
+- [Resize an image to a selected platform preset](https://jellykit.site/tools/social-image-resizer/)
+- [Instagram post image](https://jellykit.site/tools/instagram-post-image/)
+- [Instagram story image](https://jellykit.site/tools/instagram-story-image/)
+- [X post image](https://jellykit.site/tools/x-post-image/)
+- [X header image](https://jellykit.site/tools/x-header-image/)
+- [Linkedin post image](https://jellykit.site/tools/linkedin-post-image/)
+- [Linkedin banner image](https://jellykit.site/tools/linkedin-banner-image/)
+- [Youtube thumbnail image](https://jellykit.site/tools/youtube-thumbnail-image/)
+- [Youtube banner image](https://jellykit.site/tools/youtube-banner-image/)
+- [Compose an Open Graph share image](https://jellykit.site/tools/og-image-maker/)
+- [Profile picture maker](https://jellykit.site/tools/profile-picture-maker/)
+- [Line break formatter](https://jellykit.site/tools/line-break-formatter/)
+- [Hashtag formatter](https://jellykit.site/tools/hashtag-formatter/)
+- [Thread splitter](https://jellykit.site/tools/thread-splitter/)
+
+## Security
+
+22 planned and 5 deferred. [Jellykit security catalog](https://jellykit.site/security/).
+
+### Passwords, tokens and checksums · Wave 1
+
+Generate passwords and random bytes locally. Show decoded versus cryptographically verified JWT state, and check digests against standard test vectors.
+
+- [Password generator](https://jellykit.site/tools/password-generator/). Reuse Password Generator.
+- [Passphrase generator](https://jellykit.site/tools/passphrase-generator/). Extend Password Generator with a passphrase mode.
+- [Random string](https://jellykit.site/tools/random-string/)
+- [Secret generator](https://jellykit.site/tools/secret-generator/)
+- [Decode the JWT and verify supported signatures locally](https://jellykit.site/tools/jwt-decoder/). Extend JWT Debugger with signature verification.
+- [Inspect JWT claims and time validity](https://jellykit.site/tools/jwt-inspect/). Reuse JWT Debugger claims view.
+- [Random HEX](https://jellykit.site/tools/random-hex/)
+- [Random Base64](https://jellykit.site/tools/random-base64/)
+- [Pin generator](https://jellykit.site/tools/pin-generator/). Extend Password Generator with a PIN mode.
+- [Hash generator](https://jellykit.site/tools/hash-generator/)
+- [Calculate and compare file checksums](https://jellykit.site/tools/file-hash/)
+
+### Metadata, redaction and local encryption · Wave 3
+
+Show the fields found, apply edits or encryption locally, and verify the output before making a safe-export claim.
+
+- [Inspect image metadata and format](https://jellykit.site/tools/image-metadata/). Extend EXIF Stripper with an inspection mode.
+- [Remove supported image metadata](https://jellykit.site/tools/remove-metadata/). Extend EXIF Stripper.
+- [EXIF viewer](https://jellykit.site/tools/exif-viewer/). Extend EXIF Stripper with an inspection mode.
+- [Strip EXIF tags using the EXIF preset](https://jellykit.site/tools/exif-remover/). Extend EXIF Stripper.
+- [Mask selected regions of an image](https://jellykit.site/tools/image-redact/)
+- [Image pixelate](https://jellykit.site/tools/image-pixelate/)
+- [Text redactor](https://jellykit.site/tools/text-redactor/)
+- [Encrypt file](https://jellykit.site/tools/encrypt-file/)
+- [Decrypt file](https://jellykit.site/tools/decrypt-file/)
+- [Encrypt text](https://jellykit.site/tools/encrypt-text/)
+- [Decrypt text](https://jellykit.site/tools/decrypt-text/)
+
+### Credential production tools · Deferred
+
+Revisit real key enrollment, proprietary token creation and persistent authenticator secrets separately from read-only token inspection.
+
+- [JWT generator](https://jellykit.site/tools/jwt-generator/)
+- [TOTP generator](https://jellykit.site/tools/totp-generator/)
+- [Key pair generator](https://jellykit.site/tools/key-pair-generator/)
+- [SSH key generator](https://jellykit.site/tools/ssh-key-generator/)
+- [RSA key generator](https://jellykit.site/tools/rsa-key-generator/)
+
+## Media
+
+21 planned and 20 deferred. [Jellykit media catalog](https://jellykit.site/media/).
+
+### Inspect and convert clips · Wave 3
+
+Show source metadata, codec capabilities and output settings. Verify supported formats with playable sample exports and report unsupported encoders before work begins.
+
+- [Convert video to available WebM or MP4 formats](https://jellykit.site/tools/video-converter/). Extend Video Converter with browser-tested MP4 support.
+- [Video inspector](https://jellykit.site/tools/video-inspector/)
+- [Video compress](https://jellykit.site/tools/video-compress/)
+- [Video resize](https://jellykit.site/tools/video-resize/)
+- [Audio inspector](https://jellykit.site/tools/audio-inspector/)
+- [Audio converter](https://jellykit.site/tools/audio-converter/)
+
+### Video, GIF and audio edits · Wave 4
+
+Preview time ranges, exports and frames. Verify output duration, aspect ratio and audio sync on different browser engines.
+
+- [Video frames](https://jellykit.site/tools/video-frames/)
+- [Video thumbnails](https://jellykit.site/tools/video-thumbnails/)
+- [Video to GIF](https://jellykit.site/tools/video-to-gif/)
+- [Extract frames from an animated GIF](https://jellykit.site/tools/gif-frames/)
+- [Build a GIF from image frames](https://jellykit.site/tools/gif-maker/)
+- [Build a GIF from images in the media workspace](https://jellykit.site/tools/gif-maker-media/)
+- [Extract audio](https://jellykit.site/tools/extract-audio/)
+- [Video trim](https://jellykit.site/tools/video-trim/)
+- [Video crop](https://jellykit.site/tools/video-crop/)
+- [Mute video](https://jellykit.site/tools/mute-video/)
+- [Video rotate](https://jellykit.site/tools/video-rotate/)
+- [Audio waveform](https://jellykit.site/tools/audio-waveform/)
+- [Audio trimmer](https://jellykit.site/tools/audio-trimmer/)
+- [Audio volume](https://jellykit.site/tools/audio-volume/)
+- [Audio fade](https://jellykit.site/tools/audio-fade/)
+
+### Recording, analysis and specialty audio · Deferred
+
+Revisit device permissions, recording compatibility, time-stretching and specialty generators after core playback and export are stable.
+
+- [Audio spectrogram](https://jellykit.site/tools/audio-spectrogram/)
+- [Screen recorder](https://jellykit.site/tools/screen-recorder/)
+- [Webcam recorder](https://jellykit.site/tools/webcam-recorder/)
+- [Voice recorder](https://jellykit.site/tools/voice-recorder/)
+- [Webcam photo](https://jellykit.site/tools/webcam-photo/)
+- [Audio speed](https://jellykit.site/tools/audio-speed/)
+- [Audio tempo](https://jellykit.site/tools/audio-tempo/)
+- [Audio pitch](https://jellykit.site/tools/audio-pitch/)
+- [Reverse audio](https://jellykit.site/tools/reverse-audio/)
+- [Remove silence](https://jellykit.site/tools/remove-silence/)
+- [Tone generator](https://jellykit.site/tools/tone-generator/)
+- [Noise generator](https://jellykit.site/tools/noise-generator/)
+- [Frequency sweep](https://jellykit.site/tools/frequency-sweep/)
+- [Binaural beats](https://jellykit.site/tools/binaural-beats/)
+- [DTMF generator](https://jellykit.site/tools/dtmf-generator/)
+- [Metronome](https://jellykit.site/tools/metronome/)
+
+### Advanced clip edits · Deferred
+
+Revisit timeline speed, audio joins and channel processing after cross-browser export and sync are stable.
+
+- [Video speed](https://jellykit.site/tools/video-speed/)
+- [Audio joiner](https://jellykit.site/tools/audio-joiner/)
+- [Normalize audio](https://jellykit.site/tools/normalize-audio/)
+- [Stereo to mono](https://jellykit.site/tools/stereo-to-mono/)
