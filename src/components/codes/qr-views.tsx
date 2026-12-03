@@ -196,13 +196,16 @@ export function QrScanner() {
     async function choose([next]: File[]) {
         if (!next) return;
         const token = ++run.current;
-        setFile(next);
+        setFile(null);
         setResult(null);
         setError("");
         setCopied("");
         try {
             const text = await scanQr(next);
-            if (token === run.current) setResult({ text });
+            if (token === run.current) {
+                setFile(next);
+                setResult({ text });
+            }
         } catch (cause) {
             if (token === run.current) setError(cause instanceof Error ? cause.message : "The image could not be scanned.");
         }
