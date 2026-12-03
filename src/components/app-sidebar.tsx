@@ -3,115 +3,38 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ImageDown, Video, CoffeeIcon, Heart, ChevronUp, KeyRound, Fingerprint, ShieldCheck, Clock, Zap, Palette, ShieldOff, Ruler } from "lucide-react";
+import { ChevronRight, ChevronUp, Heart, House } from "lucide-react";
 
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
     SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarMenuSub,
-    SidebarMenuSubItem,
     SidebarMenuSubButton,
-    SidebarSeparator,
+    SidebarMenuSubItem,
+    useSidebar,
 } from "@/components/ui/sidebar";
-import React from "react";
+import { toolsByCategory } from "@/lib/catalog";
+import { CATEGORY_ICONS } from "@/components/category-icon";
 
-const toolGroups = [
-    {
-        name: "Media",
-        tools: [
-            {
-                title: "Image Compressor",
-                url: "/image-compressor",
-                icon: ImageDown,
-            },
-            {
-                title: "Video Converter",
-                url: "/video-converter",
-                icon: Video,
-            },
-            /* {
-                title: "SVG Optimizer",
-                url: "/svg-optimizer",
-                icon: Zap,
-            },
-            {
-                title: "EXIF Stripper",
-                url: "/exif-stripper",
-                icon: ShieldOff,
-            },
-            {
-                title: "Color Palette",
-                url: "/color-palette",
-                icon: Palette,
-            }, */
-        ],
-    },
-    {
-        name: "Misc",
-        tools: [
-            {
-                title: "Password Generator",
-                url: "/password-generator",
-                icon: KeyRound,
-            },
-        ],
-    },
-    {
-        name: "Devtools",
-        tools: [
-            {
-                title: "Cron Visualizer",
-                url: "/cron-visualizer",
-                icon: Clock,
-            },
-            /* {
-                title: "Unit Converter",
-                url: "/unit-converter",
-                icon: Ruler,
-            },
-            {
-                title: "JWT Debugger",
-                url: "/jwt-debugger",
-                icon: ShieldCheck,
-            }, */
-            {
-                title: "UUID Generator",
-                url: "/uuid-generator",
-                icon: Fingerprint,
-            },
-        ],
-    },
-];
+const groups = toolsByCategory();
 
 const supportLinks = [
-    {
-        title: "Buy me a coffee",
-        href: "https://www.buymeacoffee.com/louvre_",
-        emoji: "☕",
-    },
-    {
-        title: "Saweria (ID 🇮🇩)",
-        href: "https://saweria.co/louvre325",
-        emoji: "💸",
-    },
+    { title: "Buy me a coffee", href: "https://www.buymeacoffee.com/louvre_", emoji: "☕" },
+    { title: "Saweria (ID 🇮🇩)", href: "https://saweria.co/louvre325", emoji: "💸" },
 ];
 
 export function AppSidebar() {
     const pathname = usePathname();
+    const { state, setOpen, isMobile, setOpenMobile } = useSidebar();
+    const closeOnMobile = () => isMobile && setOpenMobile(false);
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -119,16 +42,11 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/">
-                                <Image
-                                    src="/icon.png"
-                                    alt="Tools bylouis.io"
-                                    width={24}
-                                    height={32}
-                                    className="rounded-lg size-8"
-                                />
-                                <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-semibold"></span>
+                            <Link href="/" onClick={closeOnMobile}>
+                                <Image src="/icon.png" alt="" width={32} height={32} className="size-8 rounded-none" />
+                                <div className="grid flex-1 text-left leading-tight">
+                                    <span className="truncate text-sm font-semibold">Tools</span>
+                                    <span className="truncate text-muted-foreground">bylouis.io</span>
                                 </div>
                             </Link>
                         </SidebarMenuButton>
@@ -137,32 +55,54 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                {toolGroups.map((group, index) => (
-                    <React.Fragment key={group.name}>
-                        <SidebarGroup>
-                            <SidebarGroupLabel>{group.name}</SidebarGroupLabel>
-                            <SidebarGroupContent>
-                                <SidebarMenu>
-                                    {group.tools.map((tool) => (
-                                        <SidebarMenuItem key={tool.title}>
-                                            <SidebarMenuButton
-                                                asChild
-                                                isActive={pathname === tool.url}
-                                                tooltip={tool.title}
-                                            >
-                                                <Link href={tool.url}>
-                                                    <tool.icon />
-                                                    <span>{tool.title}</span>
-                                                </Link>
-                                            </SidebarMenuButton>
+                <SidebarGroup>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname === "/"} tooltip="All tools">
+                                    <Link href="/" onClick={closeOnMobile}>
+                                        <House />
+                                        <span>All tools</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            {groups.map((group) => {
+                                const Icon = CATEGORY_ICONS[group.id];
+                                const active = group.tools.some((t) => t.href === pathname);
+                                return (
+                                    <Collapsible key={group.id} defaultOpen={active} className="group/collapsible" asChild>
+                                        <SidebarMenuItem>
+                                            <CollapsibleTrigger asChild>
+                                                <SidebarMenuButton
+                                                    tooltip={group.label}
+                                                    isActive={active && state === "collapsed"}
+                                                    onClick={() => state === "collapsed" && setOpen(true)}
+                                                >
+                                                    <Icon />
+                                                    <span>{group.label}</span>
+                                                    <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                                                </SidebarMenuButton>
+                                            </CollapsibleTrigger>
+                                            <CollapsibleContent>
+                                                <SidebarMenuSub>
+                                                    {group.tools.map((tool) => (
+                                                        <SidebarMenuSubItem key={tool.slug}>
+                                                            <SidebarMenuSubButton asChild isActive={pathname === tool.href}>
+                                                                <Link href={tool.href} onClick={closeOnMobile}>
+                                                                    <span>{tool.title}</span>
+                                                                </Link>
+                                                            </SidebarMenuSubButton>
+                                                        </SidebarMenuSubItem>
+                                                    ))}
+                                                </SidebarMenuSub>
+                                            </CollapsibleContent>
                                         </SidebarMenuItem>
-                                    ))}
-                                </SidebarMenu>
-                            </SidebarGroupContent>
-                        </SidebarGroup>
-                        {index < toolGroups.length - 1 && <SidebarSeparator />}
-                    </React.Fragment>
-                ))}
+                                    </Collapsible>
+                                );
+                            })}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
             </SidebarContent>
 
             <SidebarFooter>
@@ -171,9 +111,9 @@ export function AppSidebar() {
                         <SidebarMenuItem>
                             <CollapsibleTrigger asChild>
                                 <SidebarMenuButton tooltip="Support">
-                                    <Heart className="size-4" />
+                                    <Heart />
                                     <span>Support</span>
-                                    <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                                    <ChevronUp className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
                                 </SidebarMenuButton>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
@@ -181,11 +121,7 @@ export function AppSidebar() {
                                     {supportLinks.map((link) => (
                                         <SidebarMenuSubItem key={link.title}>
                                             <SidebarMenuSubButton asChild>
-                                                <a
-                                                    href={link.href}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
+                                                <a href={link.href} target="_blank" rel="noopener noreferrer">
                                                     <span>{link.emoji}</span>
                                                     <span>{link.title}</span>
                                                 </a>
