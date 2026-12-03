@@ -239,6 +239,11 @@ const numberPattern = /(?<![\p{L}\p{N}_.,])(?:[-+−](?=\.?\d))?(?:\d{1,3}(?:,\d
 const phonePattern = /(?<![\p{L}\p{N}+])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,5}\)[\s.-]?)?\d{1,5}(?:[\s.-]?\d{1,5}){1,5}(?![\p{L}\p{N}])/gu
 const datePattern = /^(?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})$/u
 
+function isPhoneMatch(phone: string) {
+  const digits = phone.replace(/\D/gu, '').length
+  return (digits >= 7 && digits <= 15 && !datePattern.test(phone) && /[\s.()+-]/u.test(phone)) || /^\+\d{7,15}$/u.test(phone)
+}
+
 const extractorActions: Record<string, ToolAction> = {
   'extract-urls': extractor({ noun: 'URL', find: text => matches(text, urlPattern).map(trimUrl) }),
   'extract-emails': extractor({ noun: 'email address', plural: 'email addresses', find: text => matches(text, emailPattern), key: email => email.toLowerCase() }),
@@ -251,13 +256,35 @@ const extractorActions: Record<string, ToolAction> = {
   'extract-numbers': extractor({ noun: 'number', find: text => matches(text, numberPattern), unique: false }),
   'extract-phone-numbers': extractor({
     noun: 'phone number',
-    find: text => matches(text, phonePattern).filter(phone => {
-      const digits = phone.replace(/\D/gu, '').length
-      return digits >= 7 && digits <= 15 && !datePattern.test(phone) && /[\s.()+-]/u.test(phone) || /^\+\d{7,15}$/u.test(phone)
-    }),
+    find: text => matches(text, phonePattern).filter(isPhoneMatch),
     key: phone => (phone.startsWith('+') ? '+' : '') + phone.replace(/\D/gu, ''),
   }),
 }
+
+export const textRedactorAction = action((text, values) => {
+  let count = 0
+  const mask = (label: string) => {
+    count++
+    return `[${label} removed]`
+  }
+  let output = text
+  if (values.urls === 'true') output = output.replace(urlPattern, url => mask('link') + url.slice(trimUrl(url).length))
+  if (values.emails !== 'false') output = output.replace(emailPattern, () => mask('email'))
+  if (values.phones !== 'false') output = output.replace(phonePattern, phone => isPhoneMatch(phone) ? mask('phone') : phone)
+  for (const literal of (values.literals ?? '').split(/\r\n|\n|\r/u).map(line => line.trim()).filter(Boolean)) {
+    const parts = output.split(literal)
+    if (parts.length <= 1) continue
+    count += parts.length - 1
+    output = parts.join('[removed]')
+  }
+  return { text: output, extension: 'txt', summary: `${count} ${count === 1 ? 'match' : 'matches'} removed. Review the result before sharing.` }
+}, [
+  inputField,
+  { name: 'emails', label: 'Email addresses', kind: 'checkbox', initial: 'true' },
+  { name: 'phones', label: 'Phone numbers', kind: 'checkbox', initial: 'true' },
+  { name: 'urls', label: 'Links', kind: 'checkbox', initial: 'false' },
+  { name: 'literals', label: 'Additional phrases to remove', kind: 'textarea', placeholder: 'One phrase per line' },
+])
 
 export const textExtractionActions: Record<string, ToolAction> = {
   ...extractorActions,
