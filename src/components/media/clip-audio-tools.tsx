@@ -183,7 +183,6 @@ export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
   const [fadeOut, setFadeOut] = useState(1);
   const [normalizeLufs, setNormalizeLufs] = useState(-16);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
-  const support = useEncoderSupport();
   const job = useJob();
   const kind = tool === 'extract' ? 'video' : 'audio';
   const source = useClipSource(kind, data => {
@@ -195,6 +194,7 @@ export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
     setFadeOut(fade);
     setOutputs([]);
   });
+  const support = useEncoderSupport(!!source.audio);
   const peaks = usePeaks(source.file, tool !== 'extract' && source.inspection.status === 'ready');
   const hasAudio = !!source.audio;
   const maxFade = Math.min(CLIP_LIMITS.maxFadeSeconds, Math.floor(source.duration * 10) / 10);

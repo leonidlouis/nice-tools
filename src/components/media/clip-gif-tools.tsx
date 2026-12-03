@@ -36,7 +36,7 @@ export function GifFramesTool() {
   const id = useId();
   const [source, setSource] = useState<GifSource | null>(null);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
-  const support = useEncoderSupport();
+  const support = useEncoderSupport(!!source && !('error' in source));
   const job = useJob();
   const url = useObjectUrl(source?.file);
 
@@ -166,9 +166,9 @@ export function GifMakerTool() {
   const [colors, setColors] = useState(256);
   const [loop, setLoop] = useState(true);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
-  const support = useEncoderSupport();
   const job = useJob();
   const ready = frames.filter(frame => frame.size);
+  const support = useEncoderSupport(ready.length > 0);
 
   async function add(files: File[]) {
     const added = files.slice(0, CLIP_LIMITS.maxGifImages - frames.length).map(file => ({ id: ++frameIds, file }));
