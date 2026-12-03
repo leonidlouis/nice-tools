@@ -135,7 +135,7 @@ export function MarkdownWorkspace({ slug }: { slug: string }) {
 
     return (
         <div className="grid gap-6 lg:grid-cols-2">
-            <section aria-label="Markdown" className="flex min-w-0 flex-col gap-3">
+            <section aria-label="Input" className="flex min-w-0 flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <Label htmlFor={inputId}>Markdown</Label>
                     <div className="flex gap-1">
