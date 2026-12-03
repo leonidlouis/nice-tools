@@ -168,7 +168,7 @@ export function appIconFiles(platforms: AppPlatform[]): PlannedFile[] {
             files.push({ path: `android/mipmap-${density}/ic_launcher.png`, size });
             files.push({ path: `android/mipmap-${density}/ic_launcher_round.png`, size, radius: 0.5 });
         }
-        files.push({ path: "android/play-store-512.png", size: 512 });
+        files.push({ path: "android/play-store-512.png", size: 512, opaque: true, radius: 0 });
     }
     return files;
 }
