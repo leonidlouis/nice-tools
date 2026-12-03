@@ -27,8 +27,8 @@ export default function HomePage() {
                     </a>
                 </h1>
                 <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    A curated set of carefully made, useful tools. Free, private, and everything runs on your
-                    device — files, pasted text and results never leave your browser. No uploads, no accounts.
+                    Free, private, and everything runs on your device — files, pasted text and results never leave
+                    your browser. No uploads, no accounts.
                 </p>
                 <SearchButton className="h-10 w-full max-w-md" />
                 <StartWithFile />
