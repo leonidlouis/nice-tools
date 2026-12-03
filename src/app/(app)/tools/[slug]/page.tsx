@@ -4,66 +4,45 @@ import { notFound } from "next/navigation";
 import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { TOOL_REFERENCES } from "@/lib/catalog-wave-5";
 import { CATEGORY_ICONS } from "@/components/category-icon";
-import { ActionWorkspace } from "@/components/action-workspace";
-import { BusinessDocumentWorkspace } from "@/components/business-document-workspace";
-import { CodeWorkspace } from "@/components/codes/code-workspace";
-import { CsvWorkspace } from "@/components/csv-workspace";
-import { DesignWorkspace } from "@/components/design/design-workspace";
-import { FileWorkspace } from "@/components/files/file-workspace";
-import { IconWorkspace } from "@/components/image/icon-workspace";
-import { ImageCompositionWorkspace } from "@/components/image/image-composition-workspace";
-import { ImageSharingWorkspace } from "@/components/image/image-sharing-workspace";
-import { ImageWorkspace } from "@/components/image/image-workspace";
-import { PhotoWorkspace } from "@/components/image/photo-workspace";
-import { QuickImageWorkspace } from "@/components/image/quick-image-workspace";
-import { LocalEncryptionWorkspace } from "@/components/local-encryption-workspace";
-import { MarkdownWorkspace } from "@/components/markdown-workspace";
-import { ClipWorkspace } from "@/components/media/clip-workspace";
-import { MediaWorkspace } from "@/components/media/media-workspace";
-import { SubtitleWorkspace } from "@/components/media/subtitle-workspace";
-import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
-import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
-import { PdfImpositionWorkspace } from "@/components/pdf/pdf-imposition-workspace";
-import { PdfLayoutWorkspace } from "@/components/pdf/pdf-layout-workspace";
-import { PdfPreflightWorkspace } from "@/components/pdf/pdf-preflight-workspace";
-import { PdfRedactionWorkspace } from "@/components/pdf/pdf-redaction-workspace";
-import { ScreenshotWorkspace } from "@/components/screenshot/screenshot-workspace";
-import { ReleasePackWorkspace } from "@/components/screenshot/release-pack-workspace";
-import { SocialImageWorkspace } from "@/components/social/social-image-workspace";
+import { ToolWorkspace, type WorkspaceEngine } from "@/components/tool-workspace";
+import { getActionFields, getActionModule } from "@/lib/tool-actions";
+import { JsonLd } from "@/components/json-ld";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
-const workspaces = {
-    action: ActionWorkspace,
-    "business-document": BusinessDocumentWorkspace,
-    clip: ClipWorkspace,
-    codes: CodeWorkspace,
-    csv: CsvWorkspace,
-    design: DesignWorkspace,
-    encryption: LocalEncryptionWorkspace,
-    files: FileWorkspace,
-    icon: IconWorkspace,
-    image: ImageWorkspace,
-    "image-composition": ImageCompositionWorkspace,
-    "image-sharing": ImageSharingWorkspace,
-    markdown: MarkdownWorkspace,
-    media: MediaWorkspace,
-    "pdf-conversion": PdfConversionWorkspace,
-    "pdf-editor": PdfEditorWorkspace,
-    "pdf-imposition": PdfImpositionWorkspace,
-    "pdf-layout": PdfLayoutWorkspace,
-    "pdf-preflight": PdfPreflightWorkspace,
-    "pdf-redaction": PdfRedactionWorkspace,
-    photo: PhotoWorkspace,
-    "quick-image": QuickImageWorkspace,
-    "release-pack": ReleasePackWorkspace,
-    screenshot: ScreenshotWorkspace,
-    "social-image": SocialImageWorkspace,
-    subtitles: SubtitleWorkspace,
+/** Engines served by this route; ToolWorkspace code-splits each one. */
+const workspaceEngines: Record<WorkspaceEngine, true> = {
+    action: true,
+    "business-document": true,
+    clip: true,
+    codes: true,
+    csv: true,
+    design: true,
+    encryption: true,
+    files: true,
+    icon: true,
+    image: true,
+    "image-composition": true,
+    "image-sharing": true,
+    markdown: true,
+    media: true,
+    "pdf-conversion": true,
+    "pdf-editor": true,
+    "pdf-imposition": true,
+    "pdf-layout": true,
+    "pdf-preflight": true,
+    "pdf-redaction": true,
+    photo: true,
+    "quick-image": true,
+    "release-pack": true,
+    screenshot: true,
+    "social-image": true,
+    subtitles: true,
 };
 
 const printTools = ["pdf-preflight", "pdf-booklet", "pdf-n-up", "pdf-margins"];
 
-function isWorkspace(engine: ToolEngine): engine is keyof typeof workspaces {
-    return Object.hasOwn(workspaces, engine);
+function isWorkspace(engine: ToolEngine): engine is WorkspaceEngine {
+    return Object.hasOwn(workspaceEngines, engine);
 }
 
 export const dynamicParams = false;
@@ -77,17 +56,14 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tool = getTool((await params).slug);
     if (!tool) return {};
-    return {
-        title: tool.title,
-        description: `${tool.description} Runs locally in your browser.`,
-        alternates: { canonical: tool.href },
-    };
+    return toolMetadata(tool.slug);
 }
 
 export default async function ToolPage({ params }: Props) {
     const tool = getTool((await params).slug);
     if (!tool || !isWorkspace(tool.engine)) notFound();
-    const Workspace = workspaces[tool.engine];
+    const actionModule = tool.engine === "action" ? getActionModule(tool.slug) : undefined;
+    if (tool.engine === "action" && !actionModule) notFound();
 
     const category = CATEGORIES.find((c) => c.id === tool.category)!;
     const Icon = CATEGORY_ICONS[tool.category];
@@ -99,6 +75,7 @@ export default async function ToolPage({ params }: Props) {
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+            <JsonLd data={toolJsonLd(tool.slug)} />
             <header className="space-y-1">
                 <Link
                     href={`/#${category.id}`}
@@ -112,7 +89,11 @@ export default async function ToolPage({ params }: Props) {
                 <p className="text-sm text-muted-foreground">{tool.description} Runs locally — nothing is uploaded.</p>
             </header>
 
-            <Workspace slug={tool.slug} />
+            <ToolWorkspace
+                engine={tool.engine}
+                slug={tool.slug}
+                action={actionModule && { fields: getActionFields(tool.slug), module: actionModule }}
+            />
 
             {reference && (
                 <a href={reference.href} target="_blank" rel="noreferrer" className="inline-block text-xs text-primary underline underline-offset-2">

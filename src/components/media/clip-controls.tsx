@@ -150,12 +150,12 @@ export function SourcePanel({
 // ------------------------------------------------------------------ encoder and jobs
 
 export type Support =
-  | { status: 'loading' }
+  | { status: 'idle' | 'loading' }
   | { status: 'ready'; formats: MediaEncoderSupport }
   | { status: 'error'; error: string };
 
 /** Loads the bundled FFmpeg when the tool needs it and stops it when the tool closes. */
-export function useEncoderSupport(enabled = true): Support {
+export function useEncoderSupport(enabled: boolean): Support {
   const [support, setSupport] = useState<Support>({ status: 'loading' });
   useEffect(() => {
     if (!enabled) return;
@@ -174,7 +174,7 @@ export function useEncoderSupport(enabled = true): Support {
       close?.();
     };
   }, [enabled]);
-  return support;
+  return enabled ? support : { status: 'idle' };
 }
 
 export type Job = {

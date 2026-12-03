@@ -1,49 +1,25 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-    title: "SVG Nano-Optimizer | bylouis.io",
-    description: "Aggressively minify SVGs while keeping visual quality. Fast, browser-based, and private.",
+const description = "Aggressively minify SVGs while keeping visual quality. Fast, browser-based, and private.";
+
+export const metadata: Metadata = toolMetadata("svg-optimizer", {
+    title: "SVG Nano-Optimizer",
+    description,
     keywords: ["svg optimizer", "svg minifier", "minify svg", "svgo browser"],
-    alternates: {
-        canonical: "/svg-optimizer",
-    },
-};
+});
+
+const jsonLd = toolJsonLd("svg-optimizer");
 
 export default function SvgOptimizerLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "SVG Optimizer",
-        "description": "Aggressively minify SVGs while keeping visual quality. Fast, browser-based, and private.",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any",
-        "featureList": [
-            "SVGO-powered optimization",
-            "Visual side-by-side comparison",
-            "Configurable optimization plugins",
-            "Privacy-focused, no uploads"
-        ],
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Person",
-            "name": "Louis"
-        }
-    };
-
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={jsonLd} />
             {children}
         </>
     );

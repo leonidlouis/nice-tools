@@ -1,14 +1,9 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { publicHrefs } from '@/lib/catalog';
+import { SITE_URL } from '@/lib/seo';
 
+// Canonical URLs only. No lastmod: the build date isn't when a page changed, and
+// Google ignores changefreq and priority.
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = 'https://tools.bylouis.io';
-    const lastModified = new Date();
-
-    return ['', ...publicHrefs()].map((route) => ({
-        url: `${baseUrl}${route}`,
-        lastModified,
-        changeFrequency: 'monthly',
-        priority: route === '' ? 1 : 0.8,
-    }));
+    return ['', ...publicHrefs()].map((route) => ({ url: `${SITE_URL}${route}` }));
 }

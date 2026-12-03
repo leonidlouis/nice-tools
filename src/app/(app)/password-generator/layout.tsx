@@ -1,49 +1,25 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-    title: "Secure Password Generator | bylouis.io",
-    description: "Generate strong, secure passwords with custom settings. Completely local, no data leaves your device.",
+const description = "Generate strong, secure passwords with custom settings. Completely local, no data leaves your device.";
+
+export const metadata: Metadata = toolMetadata("password-generator", {
+    title: "Secure Password Generator",
+    description,
     keywords: ["secure password generator", "high complexity passwords", "offline password creator"],
-    alternates: {
-        canonical: "/password-generator",
-    },
-};
+});
+
+const jsonLd = toolJsonLd("password-generator");
 
 export default function PasswordGeneratorLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Password Generator",
-        "description": "Generate strong, secure passwords with custom settings. Completely local, no data leaves your device.",
-        "applicationCategory": "SecurityApplication",
-        "operatingSystem": "Any",
-        "featureList": [
-            "Secure entropy-based generation",
-            "Browser-based, 100% private",
-            "Customizable complexity settings",
-            "Password strength indicator"
-        ],
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Person",
-            "name": "Louis"
-        }
-    };
-
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={jsonLd} />
             {children}
         </>
     );

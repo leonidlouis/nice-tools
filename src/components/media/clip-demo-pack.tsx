@@ -86,7 +86,6 @@ export function DemoClipPack() {
   const [keepAudio, setKeepAudio] = useState(false);
   const [posterFormat, setPosterFormat] = useState<ImageFormat>('jpeg');
   const [states, setStates] = useState<Record<PackVariant, VariantState> | null>(null);
-  const support = useEncoderSupport();
   const job = useJob();
   const source = useClipSource('video', data => {
     const next = fullRange(data.duration, 6);
@@ -97,6 +96,7 @@ export function DemoClipPack() {
     setStates(null);
   });
   const decodable = !!source.video?.browserDecodable;
+  const support = useEncoderSupport(decodable);
   const poster = usePosterPreview(source.file, source.inspection.status === 'ready' && decodable, posterTime);
   const posterUrl = useObjectUrl(poster.status === 'ready' ? poster.blob : null);
   const sourceWidth = source.video?.width ?? 0;

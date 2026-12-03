@@ -321,7 +321,6 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
   const [flip, setFlip] = useState<Flip>('none');
   const [speed, setSpeed] = useState(2);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
-  const support = useEncoderSupport();
   const job = useJob();
   const source = useClipSource('video', data => {
     setRange(fullRange(data.duration));
@@ -332,6 +331,7 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
     }
     setOutputs([]);
   });
+  const support = useEncoderSupport(source.inspection.status === 'ready');
   const width = source.video?.width ?? 0;
   const height = source.video?.height ?? 0;
   const copyVideo = tool === 'mute' && !!source.video && COPY_CODECS[format].includes(source.video.codec);
@@ -452,9 +452,9 @@ export function VideoGifTool() {
   const [colors, setColors] = useState(256);
   const [loop, setLoop] = useState(true);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
-  const support = useEncoderSupport();
   const job = useJob();
   const source = useClipSource('video', data => { setRange(fullRange(data.duration, 5)); setOutputs([]); });
+  const support = useEncoderSupport(source.inspection.status === 'ready');
   const sourceWidth = source.video?.width ?? 0;
   const widths = GIF_WIDTHS.filter(width => !sourceWidth || width <= sourceWidth);
   const length = range.end - range.start;

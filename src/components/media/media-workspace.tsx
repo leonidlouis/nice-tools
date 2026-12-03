@@ -91,10 +91,11 @@ function Workspace({ media, action }: { media: 'video' | 'audio'; action: Action
   const abortRef = useRef<AbortController | null>(null);
   const inspectRun = useRef(0);
   const busy = progress !== null;
+  const needsEncoder = exports && inspection.status === 'ready';
 
   // Load the bundled encoder once and read which outputs it can produce.
   useEffect(() => {
-    if (!exports) return;
+    if (!needsEncoder) return;
     let active = true;
     import('@/lib/media-conversion')
       .then(({ getMediaEncoderSupport }) => getMediaEncoderSupport())
@@ -105,7 +106,7 @@ function Workspace({ media, action }: { media: 'video' | 'audio'; action: Action
       abortRef.current?.abort();
       terminateVideoWorker();
     };
-  }, [exports]);
+  }, [needsEncoder]);
 
   // Default to the first output the encoder supports.
   useEffect(() => {
@@ -237,7 +238,7 @@ function Workspace({ media, action }: { media: 'video' | 'audio'; action: Action
               <Label htmlFor={`${id}-format`}>Output format</Label>
               <Select
                 value={format}
-                disabled={busy || support.status !== 'ready'}
+                disabled={busy || (needsEncoder && support.status !== 'ready')}
                 onValueChange={value => { setFormat(value as MediaOutputFormat); setOutput(null); }}
               >
                 <SelectTrigger id={`${id}-format`} className="w-full"><SelectValue /></SelectTrigger>
@@ -251,7 +252,7 @@ function Workspace({ media, action }: { media: 'video' | 'audio'; action: Action
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">{MEDIA_OUTPUTS[format].description}</p>
-              {support.status === 'loading' && (
+              {needsEncoder && support.status === 'loading' && (
                 <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" />Loading the local encoder…</p>
               )}
               {support.status === 'ready' && !support.formats[format] && (

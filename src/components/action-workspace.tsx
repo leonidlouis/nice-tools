@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Download, Loader2, Play } from "lucide-react";
-import { getActionFields, runToolAction, type ToolField, type ToolOutput } from "@/lib/tool-actions";
+import { loadToolAction, type ActionModule } from "@/lib/tool-action-modules";
+import type { ToolField, ToolOutput } from "@/lib/tool-action-types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,13 +13,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadBlob } from "@/lib/download";
+import { sendEvent } from "@/lib/analytics";
 
 /**
  * Generic single-tool workspace for text/file actions. Field values and files
  * live only in component state: nothing is persisted or sent anywhere.
+ * The server renders the fields; the action's module loads in the browser on first run.
  */
-export function ActionWorkspace({ slug }: { slug: string }) {
-    const fields = useMemo(() => getActionFields(slug), [slug]);
+export function ActionWorkspace({ slug, fields, module }: { slug: string; fields: readonly ToolField[]; module: ActionModule }) {
     const [values, setValues] = useState<Record<string, string>>(() =>
         Object.fromEntries(fields.filter((f) => f.kind !== "file").map((f) => [f.name, initialValue(f)])),
     );
@@ -36,10 +38,12 @@ export function ActionWorkspace({ slug }: { slug: string }) {
             const id = ++runId.current;
             setPending(true);
             try {
-                const result = await runToolAction(slug, { values, files });
+                const action = await loadToolAction(module, slug);
+                const result = await action.run({ values, files });
                 if (id !== runId.current) return;
                 setOutput(result);
                 setError(null);
+                if (focusError) sendEvent("tool_run");
             } catch (e) {
                 if (id !== runId.current) return;
                 setOutput(null);
@@ -49,7 +53,7 @@ export function ActionWorkspace({ slug }: { slug: string }) {
                 if (id === runId.current) setPending(false);
             }
         },
-        [slug, values, files],
+        [slug, module, values, files],
     );
 
     // Live result: rerun shortly after any input change.
