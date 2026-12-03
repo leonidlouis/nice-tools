@@ -45,6 +45,11 @@ const workers = [
         entry: resolve(projectRoot, 'src/workers/regex.worker.ts'),
         output: resolve(projectRoot, 'public/workers/regex.worker.js'),
     },
+    {
+        name: 'QPDF',
+        entry: resolve(projectRoot, 'src/workers/qpdf.worker.ts'),
+        output: resolve(projectRoot, 'public/workers/qpdf.worker.js'),
+    },
 ];
 
 async function buildWorker(worker) {
