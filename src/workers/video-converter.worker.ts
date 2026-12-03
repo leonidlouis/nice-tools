@@ -1,4 +1,6 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { planClipJob } from '../lib/clip-ffmpeg';
+import { CLIP_LIMITS, type ClipFile, type ClipWorkerRequest } from '../lib/clip-types';
 import { buildAudioFFmpegArgs, buildFFmpegArgs, supportsFFmpegFormat } from '../lib/ffmpeg-encoder';
 import { MEDIA_OUTPUTS, type MediaEncoderSupport, type MediaOutputFormat } from '../lib/media-formats';
 import { convertWithWebCodecs } from '../lib/webcodecs-encoder';
@@ -126,8 +128,80 @@ async function encode(request: VideoConversionRequest, support: MediaEncoderSupp
   return convertWithFFmpeg(request, format);
 }
 
+/** Runs one planned clip edit in the FFmpeg working directory and removes every file it wrote. */
+async function runClip({ id, inputs, edit }: ClipWorkerRequest, support: MediaEncoderSupport): Promise<ClipFile[]> {
+  const plan = planClipJob(edit);
+  if (plan.requires && !support[plan.requires]) {
+    throw new Error(`${MEDIA_OUTPUTS[plan.requires].label} export is unavailable in the bundled encoder.`);
+  }
+  if (inputs.length !== plan.inputs.length || inputs.some((input, index) => input.name !== plan.inputs[index])) {
+    throw new Error('The clip inputs do not match the edit.');
+  }
+
+  const logs: string[] = [];
+  const readLog = ({ message }: { message: string }) => {
+    logs.push(message);
+    if (logs.length > 12) logs.shift();
+    const time = /time=(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(message);
+    if (time && plan.duration) {
+      const done = Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3]);
+      progress(id, 5 + Math.round(Math.min(done / plan.duration, 1) * 85), 'converting');
+    }
+  };
+  const { output } = plan;
+  const outputNames = async () => output.kind === 'file'
+    ? [output.name]
+    : (await ffmpeg.listDir('.'))
+      .filter(node => !node.isDir && node.name.startsWith(output.prefix) && node.name.endsWith(output.extension))
+      .map(node => node.name)
+      .sort();
+  ffmpeg.on('log', readLog);
+  try {
+    progress(id, 2, 'reading');
+    for (const input of inputs) await ffmpeg.writeFile(input.name, new Uint8Array(input.data));
+    progress(id, 5, 'converting');
+    if (await ffmpeg.exec(plan.args, CLIP_LIMITS.jobTimeoutMs) !== 0) {
+      throw new Error(`FFmpeg could not finish this edit.\n${logs.join('\n')}`);
+    }
+    progress(id, 92, 'writing');
+    const files: ClipFile[] = [];
+    for (const name of await outputNames()) {
+      const data = await ffmpeg.readFile(name);
+      if (!(data instanceof Uint8Array) || !data.length) throw new Error('FFmpeg produced an empty file.');
+      files.push({ name, data: new Uint8Array(data).buffer });
+    }
+    if (!files.length) throw new Error('FFmpeg produced no output.');
+    return files;
+  } finally {
+    ffmpeg.off('log', readLog);
+    const written = [...inputs.map(input => input.name), ...await outputNames().catch(() => [])];
+    await Promise.allSettled(written.map(name => ffmpeg.deleteFile(name)));
+  }
+}
+
 self.onmessage = async (event: MessageEvent<VideoWorkerMessage>) => {
   const message = event.data;
+  if (message.type === 'clip') {
+    const { id } = message.payload;
+    if (activeJob !== undefined || !initialization) {
+      send({ type: 'clip-result', payload: { id, status: 'error', error: 'The media encoder is busy or unavailable.' } });
+      return;
+    }
+    activeJob = id;
+    try {
+      const files = await runClip(message.payload, await initialization);
+      progress(id, 100, 'complete');
+      self.postMessage({
+        type: 'clip-result',
+        payload: { id, status: 'success', files },
+      } satisfies VideoWorkerResponse, { transfer: files.map(file => file.data) });
+    } catch (error) {
+      send({ type: 'clip-result', payload: { id, status: 'error', error: error instanceof Error ? error.message : String(error) } });
+    } finally {
+      activeJob = undefined;
+    }
+    return;
+  }
   if (message.type === 'init') {
     try {
       initialization ??= loadFFmpeg(message.payload.multiThreaded);

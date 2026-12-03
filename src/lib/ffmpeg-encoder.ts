@@ -143,12 +143,12 @@ function buildWebpArgs(settings: VideoConversionSettings): string[] {
   return args;
 }
 
-const MUXERS = {
+export const MUXERS = {
   mp4: 'mp4', webm: 'webm', gifv: 'webm', gif: 'gif', webp: 'webp',
   wav: 'wav', mp3: 'mp3', m4a: 'ipod', ogg: 'ogg',
 } satisfies Record<MediaOutputFormat, string>;
 
-const AUDIO_ENCODING = {
+export const AUDIO_ENCODING = {
   wav: ['-c:a', 'pcm_s16le'],
   mp3: ['-c:a', 'libmp3lame', '-b:a', '192k', '-ar', '48000', '-ac', '2'],
   m4a: ['-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2'],
