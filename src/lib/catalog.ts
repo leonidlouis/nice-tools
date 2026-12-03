@@ -6,6 +6,7 @@ import { WAVE_3_CATALOG } from "./catalog-wave-3";
 import { WAVE_4_CATALOG } from "./catalog-wave-4";
 import { WAVE_5_CATALOG } from "./catalog-wave-5";
 import { WAVE_6_CATALOG } from "./catalog-wave-6";
+import { WAVE_8_CATALOG } from "./catalog-wave-8";
 
 export const CATEGORIES = [
     { id: "images", label: "Images" },
@@ -229,6 +230,9 @@ export const TOOLS: readonly Tool[] = [
     ...group("media", "subtitles", [
         { slug: "subtitle-editor", title: "Subtitle Editor", description: "Edit and shift SRT or WebVTT captions and preview them over a local video.", keywords: "subtitles, captions, srt, vtt, webvtt, timing, offset, convert", covers: "" },
     ]),
+    ...WAVE_8_CATALOG.flatMap(({ category, engine, entries }) =>
+        group(category, engine, entries.map(([slug, title, description, covers = ""]) => ({ slug, title, description, covers }))),
+    ),
 ];
 
 export function getTool(slug: string): Tool | undefined {

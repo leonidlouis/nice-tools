@@ -59,7 +59,7 @@ const durationFields = [
 ]
 const secondFactors = { d: 86400, h: 3600, m: 60, s: 1 }
 
-function durationSeconds(value: string) {
+export function durationSeconds(value: string) {
   const input = value.trim()
   if (!input) return 0
   if (/^[+-]?P/iu.test(input)) {
@@ -84,10 +84,7 @@ function durationSeconds(value: string) {
   throw new Error('Use a duration such as 1h 30m, 2:20:00, or PT45M.')
 }
 
-function durations(values: Record<string, string>) {
-  const first = durationSeconds(values.first ?? '1h 30m')
-  const second = durationSeconds(values.second ?? '2:20:00')
-  const milliseconds = Math.round(1000 * (values.operation === 'Subtract' ? first - second : first + second))
+export function formatDurationClock(milliseconds: number) {
   if (!Number.isSafeInteger(milliseconds)) throw new Error('The duration is outside the supported range.')
   const absolute = Math.abs(milliseconds)
   const hours = Math.floor(absolute / 3600000)
@@ -95,8 +92,16 @@ function durations(values: Record<string, string>) {
   const seconds = Math.floor((absolute % 60000) / 1000)
   const fraction = absolute % 1000
   const clock = [hours, minutes, seconds].map(piece => String(piece).padStart(2, '0')).join(':')
+  return `${milliseconds < 0 ? '-' : ''}${clock}${fraction ? `.${String(fraction).padStart(3, '0')}` : ''}`
+}
+
+function durations(values: Record<string, string>) {
+  const first = durationSeconds(values.first ?? '1h 30m')
+  const second = durationSeconds(values.second ?? '2:20:00')
+  const milliseconds = Math.round(1000 * (values.operation === 'Subtract' ? first - second : first + second))
+  const clock = formatDurationClock(milliseconds)
   const duration = Temporal.Duration.from({ milliseconds }).round({ largestUnit: 'hour', smallestUnit: 'millisecond' })
-  return `${milliseconds < 0 ? '-' : ''}${clock}${fraction ? `.${String(fraction).padStart(3, '0')}` : ''}\n${milliseconds / 1000} seconds\n${duration.toString()}`
+  return `${clock}\n${milliseconds / 1000} seconds\n${duration.toString()}`
 }
 
 export const dateActions: Record<string, ToolAction> = {

@@ -6,6 +6,11 @@ import { dateActions } from './date-tool-actions'
 import { designWave4Actions } from './design-wave-4-actions'
 import { developerReferenceActions } from './developer-reference-actions'
 import { encodingActions } from './encoding-tool-actions'
+import { extraDataActions } from './extra-data-actions'
+import { extraHouseholdActions } from './extra-household-actions'
+import { extraPlanningActions } from './extra-planning-actions'
+import { extraWebActions } from './extra-web-actions'
+import { extraWritingActions } from './extra-writing-actions'
 import { formatActions } from './format-tool-actions'
 import { jsonActions } from './json-tool-actions'
 import { markdownActions } from './markdown-tool-actions'
@@ -25,6 +30,7 @@ const actions: Record<string, ToolAction> = {
   ...businessMathActions, ...calculatorActions, ...colorActions, ...csvActions, ...dateActions, ...designWave4Actions,
   ...developerReferenceActions, ...encodingActions, ...formatActions, ...jsonActions, ...markdownActions, ...mathFinanceActions,
   ...regexActions, ...sampleDataActions, ...securityActions, ...socialTextActions, ...textActions, ...textExtractionActions, ...unitActions,
+  ...extraDataActions, ...extraHouseholdActions, ...extraPlanningActions, ...extraWebActions, ...extraWritingActions,
   'text-redactor': textRedactorAction,
 }
 
