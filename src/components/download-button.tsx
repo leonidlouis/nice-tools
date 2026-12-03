@@ -34,7 +34,7 @@ export function DownloadButton({ files, disabled }: DownloadButtonProps) {
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            sendEvent('download_clicked', { type: 'single', count: 1 });
+            sendEvent('download_clicked');
             return;
         }
 
@@ -64,7 +64,7 @@ export function DownloadButton({ files, disabled }: DownloadButtonProps) {
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            sendEvent('download_clicked', { type: 'zip', count: completedFiles.length });
+            sendEvent('download_clicked');
         } catch (error) {
             console.error('Failed to create ZIP:', error);
         } finally {

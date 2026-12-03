@@ -69,10 +69,7 @@ export default function SVGOptimizerPage() {
             setStats(null);
             setError(null);
 
-            sendEvent('svg_file_added', {
-                file_name: file.name,
-                file_size: file.size
-            });
+            sendEvent('svg_file_added');
 
             // Initial optimization
             await runOptimization(content, settings);
@@ -126,10 +123,7 @@ export default function SVGOptimizerPage() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        sendEvent('download_clicked', {
-            file_name: fileName,
-            savings: stats ? (1 - stats.optimizedSize / stats.originalSize) * 100 : 0
-        });
+        sendEvent('download_clicked');
     };
 
     const handleClear = () => {

@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
-import { PostHogProvider } from "@/providers/PostHogProvider";
 import PostHogPageView from "@/components/posthog-pageview";
-import { Suspense } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const manrope = Manrope({
@@ -82,12 +80,8 @@ export default function RootLayout({
     <html lang="en" className={`${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <PostHogProvider>
-            <Suspense fallback={null}>
-              <PostHogPageView />
-            </Suspense>
-            {children}
-          </PostHogProvider>
+          <PostHogPageView />
+          {children}
         </ThemeProvider>
       </body>
     </html>

@@ -81,7 +81,7 @@ export default function ColorPalettePage() {
     const generateRandom = () => {
         const randomColor = chroma.random().hex();
         setSeedColor(randomColor);
-        sendEvent('color_palette_generated', { method: 'random' });
+        sendEvent('color_palette_generated');
     };
 
     return (
@@ -135,7 +135,7 @@ export default function ColorPalettePage() {
                                                 className="justify-start h-8 text-xs capitalize"
                                                 onClick={() => {
                                                     setMode(m);
-                                                    sendEvent('color_palette_generated', { mode: m });
+                                                    sendEvent('color_palette_generated');
                                                 }}
                                             >
                                                 {m}

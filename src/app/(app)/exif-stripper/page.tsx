@@ -40,7 +40,7 @@ export default function ExifStripperPage() {
         }));
 
         setFiles(prev => [...prev, ...imageFiles]);
-        sendEvent('files_added', { count: newFiles.length, tool: 'exif-stripper' });
+        sendEvent('files_added');
     }, []);
 
     const updateFile = useCallback((id: string, updates: Partial<ImageFile>) => {
@@ -60,19 +60,16 @@ export default function ExifStripperPage() {
         if (filesToProcess.length === 0) return;
 
         setIsProcessing(true);
-        sendEvent('exif_stripping_started', { count: filesToProcess.length });
+        sendEvent('exif_stripping_started');
 
         try {
             await stripMultipleFiles(filesToProcess, (updatedFile) => {
                 setFiles(prev => prev.map(f => f.id === updatedFile.id ? updatedFile : f));
             });
-            sendEvent('exif_batch_completed', { count: filesToProcess.length });
+            sendEvent('exif_batch_completed');
         } catch (error) {
             console.error('Stripping batch failed', error);
-            sendEvent('exif_error_occurred', {
-                context: 'batch_stripping',
-                message: error instanceof Error ? error.message : 'Unknown error'
-            });
+            sendEvent('exif_error_occurred');
         } finally {
             setIsProcessing(false);
         }
@@ -90,7 +87,7 @@ export default function ExifStripperPage() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        sendEvent('download_clicked', { name: file.name, size: file.strippedSize });
+        sendEvent('download_clicked');
     };
 
     const handleDownloadAll = async () => {
@@ -114,7 +111,7 @@ export default function ExifStripperPage() {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            sendEvent('download_all_clicked', { tool: 'exif-stripper', count: completedFiles.length });
+            sendEvent('download_all_clicked');
         }
     };
 

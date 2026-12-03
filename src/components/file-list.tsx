@@ -69,7 +69,7 @@ export function FileList({ files, onRemoveFile, onClearAll, onRetryFile, onPrevi
     // Confirm before clearing all files
     const handleClearAll = useCallback(() => {
         if (files.length > 0 && window.confirm('Remove all files? This cannot be undone.')) {
-            sendEvent('clear_all_clicked', { file_count: files.length });
+            sendEvent('clear_all_clicked');
             onClearAll();
         }
     }, [files.length, onClearAll]);

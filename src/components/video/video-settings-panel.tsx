@@ -60,18 +60,18 @@ export function VideoSettingsPanel({ settings, onSettingsChange, onFormatChange,
 
     const handleFormatChange = (format: VideoFormat) => {
         onSettingsChange({ ...settings, outputFormat: format });
-        sendEvent('video_settings_changed', { setting: 'format', value: format });
+        sendEvent('video_settings_changed');
         onFormatChange?.(format);
     };
 
     const handleGifOptimizationChange = (gifOptimization: GifOptimizationLevel) => {
         onSettingsChange({ ...settings, gifOptimization });
-        sendEvent('video_settings_changed', { setting: 'gifOptimization', value: gifOptimization });
+        sendEvent('video_settings_changed');
     };
 
     const handleMultiThreadedChange = (enabled: boolean) => {
         onSettingsChange({ ...settings, multiThreaded: enabled });
-        sendEvent('video_settings_changed', { setting: 'multiThreaded', value: enabled });
+        sendEvent('video_settings_changed');
     };
 
     // Show Safari warning for formats that don't work well in Safari

@@ -39,11 +39,7 @@ export default function ImageCompressorPage() {
     const handleFilesAdded = useCallback((newFiles: File[]) => {
         const validFiles = newFiles.filter(isValidImageFile);
 
-        sendEvent('files_added', {
-            count: validFiles.length,
-            types: validFiles.map(f => f.type),
-            total_size: validFiles.reduce((acc, f) => acc + f.size, 0)
-        });
+        sendEvent('files_added');
 
         const imageFiles: ImageFile[] = validFiles
             .map(file => ({
@@ -96,30 +92,15 @@ export default function ImageCompressorPage() {
         setIsProcessing(true);
         setLastRunSettings(settings);
 
-        sendEvent('compression_started', {
-            file_count: filesToProcess.length,
-            settings: settings
-        });
-
-        const startTime = performance.now();
+        sendEvent('compression_started');
 
         try {
             await compressFiles(filesToProcess, settings, updateFile);
 
-            const duration = performance.now() - startTime;
-            const completedFiles = filesToProcess;
-
-            sendEvent('batch_completed', {
-                file_count: completedFiles.length,
-                duration_ms: Math.round(duration),
-                settings: settings
-            });
+            sendEvent('batch_completed');
         } catch (error) {
             console.error('Compression batch failed', error);
-            sendEvent('error_occurred', {
-                context: 'batch_compression',
-                message: error instanceof Error ? error.message : 'Unknown error'
-            });
+            sendEvent('error_occurred');
         } finally {
             setIsProcessing(false);
         }
@@ -128,10 +109,7 @@ export default function ImageCompressorPage() {
     // Preview a file
     const handlePreview = useCallback((file: ImageFile) => {
         setPreviewFileId(file.id);
-        sendEvent('preview_opened', {
-            file_name: file.name,
-            file_size: file.originalSize
-        });
+        sendEvent('preview_opened');
     }, []);
 
     // Retry a failed file

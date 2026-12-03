@@ -97,7 +97,7 @@ export default function CronVisualizerPage() {
     const handleCopy = () => {
         navigator.clipboard.writeText(cron);
         setCopied(true);
-        sendEvent('download_clicked', { type: 'cron_copy' });
+        sendEvent('download_clicked');
         setTimeout(() => setCopied(false), 2000);
     };
 
@@ -403,7 +403,7 @@ export default function CronVisualizerPage() {
                                             )}
                                             onClick={() => {
                                                 setCron(preset.value);
-                                                sendEvent('cron_expression_parsed', { preset: preset.label });
+                                                sendEvent('cron_expression_parsed');
                                             }}
                                         >
                                             <div className="space-y-0.5">
