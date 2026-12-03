@@ -7,7 +7,7 @@ import { DemoClipPack } from './clip-demo-pack';
 import { GifFramesTool, GifMakerTool } from './clip-gif-tools';
 import { VideoEditTool, VideoFramesTool, VideoGifTool, VideoThumbnailsTool } from './clip-video-tools';
 
-/** Wave 4 video, GIF and audio edit tools and the Demo Clip Pack, by public slug. */
+/** Video, GIF and audio edit tools and the Demo Clip Pack, by public slug. */
 export const CLIP_TOOLS = {
   'video-frames': () => <VideoFramesTool />,
   'video-thumbnails': () => <VideoThumbnailsTool />,
@@ -20,10 +20,12 @@ export const CLIP_TOOLS = {
   'video-crop': () => <VideoEditTool tool="crop" />,
   'mute-video': () => <VideoEditTool tool="mute" />,
   'video-rotate': () => <VideoEditTool tool="rotate" />,
+  'video-speed': () => <VideoEditTool tool="speed" />,
   'audio-waveform': () => <AudioWaveformTool />,
   'audio-trimmer': () => <AudioEditTool tool="trim" />,
   'audio-volume': () => <AudioEditTool tool="volume" />,
   'audio-fade': () => <AudioEditTool tool="fade" />,
+  'normalize-audio': () => <AudioEditTool tool="normalize" />,
   'demo-clip-pack': () => <DemoClipPack />,
 } satisfies Record<string, () => ReactNode>;
 

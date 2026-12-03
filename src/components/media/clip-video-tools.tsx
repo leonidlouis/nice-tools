@@ -215,16 +215,20 @@ export function VideoThumbnailsTool() {
   );
 }
 
-// ------------------------------------------------------------------ trim, crop, rotate, mute
+// ------------------------------------------------------------------ trim, crop, rotate, mute, speed
 
-export type VideoEditTool = 'trim' | 'crop' | 'rotate' | 'mute';
+export type VideoEditTool = 'trim' | 'crop' | 'rotate' | 'mute' | 'speed';
 
 const EDIT_LABELS: Record<VideoEditTool, { action: string; suffix: string }> = {
   trim: { action: 'Trim video', suffix: 'trimmed' },
   crop: { action: 'Crop video', suffix: 'cropped' },
   rotate: { action: 'Rotate video', suffix: 'rotated' },
   mute: { action: 'Remove audio', suffix: 'muted' },
+  speed: { action: 'Change speed', suffix: 'speed' },
 };
+
+const SPEED_PRESETS = [0.25, 0.5, 0.75, 1.25, 1.5, 2, 3, 4];
+const formatSpeed = (value: number) => `${Number(value.toFixed(2))}×`;
 
 const COPY_CODECS: Record<ClipVideoFormat, string[]> = { mp4: ['avc', 'hevc', 'av1'], webm: ['vp8', 'vp9', 'av1'] };
 const ASPECTS = { free: 'Free', '1:1': 'Square 1:1', '16:9': 'Wide 16:9', '9:16': 'Vertical 9:16', '4:5': 'Portrait 4:5', '4:3': 'Classic 4:3' } as const;
@@ -305,7 +309,7 @@ function TransformPreview({ playerRef, src, rotate, flip, aspect }: {
   );
 }
 
-/** Trim, crop, rotate and flip, or remove the audio of one video. */
+/** Trim, crop, rotate and flip, change the speed of, or remove the audio of one video. */
 export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
   const player = useRef<HTMLVideoElement | null>(null);
   const [format, setFormat] = useState<ClipVideoFormat>('mp4');
@@ -315,6 +319,7 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
   const [crop, setCrop] = useState<PixelRect>({ x: 0, y: 0, width: 2, height: 2 });
   const [rotate, setRotate] = useState<QuarterTurn>(90);
   const [flip, setFlip] = useState<Flip>('none');
+  const [speed, setSpeed] = useState(2);
   const [outputs, setOutputs] = useState<ClipOutput[]>([]);
   const support = useEncoderSupport();
   const job = useJob();
@@ -343,6 +348,7 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
         ...(tool === 'trim' && { range }),
         ...(tool === 'crop' && { crop: clampRect(crop, width, height) }),
         ...(tool === 'rotate' && { rotate, flip }),
+        ...(tool === 'speed' && { speed }),
         ...(copyVideo && { copyVideo: true }),
       },
       sources: [file],
@@ -392,6 +398,22 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
                 options={[{ value: 'none', label: 'No flip' }, { value: 'horizontal', label: 'Mirror left to right' }, { value: 'vertical', label: 'Upside down' }]} />
             </>
           )}
+          {tool === 'speed' && (
+            <>
+              <SliderField label="Speed" value={speed} min={0.25} max={4} step={0.05} format={formatSpeed} onValue={setSpeed} />
+              <ToggleGroup type="single" variant="outline" size="sm" className="flex-wrap" value={SPEED_PRESETS.includes(speed) ? String(speed) : ''}
+                onValueChange={value => value && setSpeed(Number(value))} aria-label="Speed presets">
+                {SPEED_PRESETS.map(preset => <ToggleGroupItem key={preset} value={String(preset)}>{formatSpeed(preset)}</ToggleGroupItem>)}
+              </ToggleGroup>
+              {!!source.duration && (
+                <p className="text-xs text-muted-foreground">
+                  {formatClock(source.duration)} → about {formatClock(source.duration / speed)}
+                  {speed < 1 ? ' (slower).' : speed > 1 ? ' (faster).' : ', unchanged.'}
+                  {keepAudio && source.audio ? ' The audio keeps its pitch.' : ''}
+                </p>
+              )}
+            </>
+          )}
           <Choice
             label="Output format"
             value={format}
@@ -406,7 +428,7 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
         {!supported && support.status === 'ready' && (
           <p className="text-xs text-destructive">{MEDIA_OUTPUTS[format].label} export is unavailable in the bundled encoder.</p>
         )}
-        <RunButtons job={job} label={EDIT_LABELS[tool].action} disabled={!source.duration || !supported} />
+        <RunButtons job={job} label={EDIT_LABELS[tool].action} disabled={!source.duration || !supported || (tool === 'speed' && speed === 1)} />
         <section aria-label="Result" aria-live="polite" className="grid gap-3">
           <JobStatus job={job} support={copyVideo ? undefined : support} />
           <ClipResults outputs={outputs} />
