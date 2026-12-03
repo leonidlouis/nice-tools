@@ -9,7 +9,7 @@ import { getTool, toolsByCategory } from "@/lib/catalog";
 
 export default function HomePage() {
     const groups = toolsByCategory();
-    const workflows = ["web-images", "share-check", "screenshot-studio", "demo-clip-pack"].flatMap(slug => getTool(slug) ?? []);
+    const workflows = ["release-pack", "web-images", "share-check", "screenshot-studio", "demo-clip-pack"].flatMap(slug => getTool(slug) ?? []);
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-6 sm:py-8 animate-in fade-in duration-500">
