@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("password-generator", {
     keywords: ["secure password generator", "high complexity passwords", "offline password creator"],
 });
 
-const jsonLd = toolJsonLd("password-generator", {
-    name: "Password Generator",
-    description,
-    featureList: [
-        "Secure entropy-based generation",
-        "Browser-based, 100% private",
-        "Customizable complexity settings",
-        "Password strength indicator",
-    ],
-});
+const jsonLd = toolJsonLd("password-generator");
 
 export default function PasswordGeneratorLayout({
     children,

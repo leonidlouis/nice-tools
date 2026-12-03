@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("cron-visualizer", {
     keywords: ["cron visualizer", "cron generator", "crontab helper", "cron schedule"],
 });
 
-const jsonLd = toolJsonLd("cron-visualizer", {
-    name: "Cron Visualizer",
-    description,
-    featureList: [
-        "Human-readable cron descriptions",
-        "Next execution time calculator",
-        "Interactive cron builder",
-        "Common cron presets",
-    ],
-});
+const jsonLd = toolJsonLd("cron-visualizer");
 
 export default function CronVisualizerLayout({
     children,

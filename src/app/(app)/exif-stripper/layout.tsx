@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("exif-stripper", {
     keywords: ["private exif stripper", "browser-based metadata removal", "bulk exif cleaner", "image privacy tool"],
 });
 
-const jsonLd = toolJsonLd("exif-stripper", {
-    name: "EXIF & Metadata Stripper",
-    description,
-    featureList: [
-        "Bulk metadata stripping",
-        "Browser-based local processing",
-        "Privacy-focused, no uploads",
-        "Support for JPEG, PNG, and WebP",
-    ],
-});
+const jsonLd = toolJsonLd("exif-stripper");
 
 export default function ExifStripperLayout({
     children,

@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("svg-optimizer", {
     keywords: ["svg optimizer", "svg minifier", "minify svg", "svgo browser"],
 });
 
-const jsonLd = toolJsonLd("svg-optimizer", {
-    name: "SVG Optimizer",
-    description,
-    featureList: [
-        "SVGO-powered optimization",
-        "Visual side-by-side comparison",
-        "Configurable optimization plugins",
-        "Privacy-focused, no uploads",
-    ],
-});
+const jsonLd = toolJsonLd("svg-optimizer");
 
 export default function SvgOptimizerLayout({
     children,

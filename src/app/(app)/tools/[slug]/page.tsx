@@ -6,6 +6,8 @@ import { TOOL_REFERENCES } from "@/lib/catalog-wave-5";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { ToolWorkspace, type WorkspaceEngine } from "@/components/tool-workspace";
 import { getActionFields, getActionModule } from "@/lib/tool-actions";
+import { JsonLd } from "@/components/json-ld";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 /** Engines served by this route; ToolWorkspace code-splits each one. */
 const workspaceEngines: Record<WorkspaceEngine, true> = {
@@ -54,11 +56,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tool = getTool((await params).slug);
     if (!tool) return {};
-    return {
-        title: tool.title,
-        description: `${tool.description} Runs locally in your browser.`,
-        alternates: { canonical: tool.href },
-    };
+    return toolMetadata(tool.slug);
 }
 
 export default async function ToolPage({ params }: Props) {
@@ -77,6 +75,7 @@ export default async function ToolPage({ params }: Props) {
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+            <JsonLd data={toolJsonLd(tool.slug)} />
             <header className="space-y-1">
                 <Link
                     href={`/#${category.id}`}

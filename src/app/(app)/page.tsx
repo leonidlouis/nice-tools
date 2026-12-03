@@ -6,7 +6,9 @@ import { ToolLibrary } from "@/components/tool-library";
 import { StartWithFile } from "@/components/start-with-file";
 import { CategoryToolGrid } from "@/components/category-tool-grid";
 import { CATEGORY_ICONS } from "@/components/category-icon";
+import { JsonLd } from "@/components/json-ld";
 import { getTool, toolsByCategory } from "@/lib/catalog";
+import { websiteJsonLd } from "@/lib/seo";
 
 export default function HomePage() {
     const groups = toolsByCategory();
@@ -14,6 +16,7 @@ export default function HomePage() {
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-6 sm:py-8 animate-in fade-in duration-500">
+            <JsonLd data={websiteJsonLd} />
             <section className="flex flex-col gap-4">
                 <h1 className="font-heading text-3xl font-bold tracking-tight">
                     <span>pleasant to use tools,&nbsp;</span>

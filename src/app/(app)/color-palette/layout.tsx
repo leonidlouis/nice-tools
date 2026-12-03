@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("color-palette", {
     keywords: ["color palette generator", "accessible colors", "wcag contrast checker", "tailwind color generator"],
 });
 
-const jsonLd = toolJsonLd("color-palette", {
-    name: "Color Palette Generator",
-    description,
-    featureList: [
-        "WCAG AA/AAA compliance checks",
-        "Monochromatic, Analogous, Triadic generators",
-        "Tailwind CSS configuration export",
-        "Privacy-focused, local processing",
-    ],
-});
+const jsonLd = toolJsonLd("color-palette");
 
 export default function ColorPaletteLayout({
     children,

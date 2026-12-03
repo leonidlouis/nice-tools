@@ -63,12 +63,11 @@ test('sitemap lists each canonical URL once with no invented dates', () => {
   for (const e of entries) assert.deepEqual(Object.keys(e), ['url'])
 })
 
-test('JSON-LD describes a free web app without ratings and cannot close its script tag', () => {
+test('tool breadcrumbs follow the canonical URLs and JSON-LD cannot close its script tag', () => {
   const data = toolJsonLd('json-formatter')
-  assert.equal(data['@type'], 'WebApplication')
-  assert.equal(data.url, `${SITE_URL}/tools/json-formatter`)
-  assert.equal(data.offers.price, '0')
-  assert.equal(data.aggregateRating, undefined)
-  assert.equal(data.review, undefined)
+  assert.equal(data['@type'], 'BreadcrumbList')
+  assert.deepEqual(data.itemListElement.map(item => [item.position, item.item]), [
+    [1, SITE_URL], [2, `${SITE_URL}/tools/json-formatter`],
+  ])
   assert.ok(!jsonLdHtml({ x: '</script><script>' }).includes('<'))
 })

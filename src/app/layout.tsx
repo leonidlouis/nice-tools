@@ -3,6 +3,7 @@ import { Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import SiteAnalytics from "@/components/site-analytics";
 import { ThemeProvider } from "@/components/theme-provider";
+import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const manrope = Manrope({
   variable: "--font-sans",
@@ -12,44 +13,21 @@ const manrope = Manrope({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
+  ...pageMetadata({
+    title: SITE_NAME,
+    description: "Free, private browser tools for images, PDFs, video, audio, code, and everyday tasks.",
+    path: "/",
+  }),
   title: {
-    default: 'Tools | bylouis.io',
-    template: '%s | Tools | bylouis.io',
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'A collection of free, personally curated pleasant-to-use tools bylouis.io.',
   keywords: ['tools', 'browser tools', 'privacy', 'free', 'image compression', 'bylouis'],
-
-  metadataBase: new URL('https://tools.bylouis.io'),
-  alternates: {
-    canonical: './',
-  },
-
-  openGraph: {
-    title: 'Tools | bylouis.io',
-    description: 'Free, personally curated pleasant-to-use tools. No sign-ups, no uploads.',
-    url: 'https://tools.bylouis.io',
-    siteName: 'Tools | bylouis.io',
-    locale: 'en_US',
-    type: 'website',
-  },
-
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Tools | bylouis.io',
-    description: 'Free, personally curated pleasant-to-use tools. No sign-ups, no uploads.',
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
-  },
+  metadataBase: new URL(SITE_URL),
 
   icons: {
     icon: '/favicon.ico',

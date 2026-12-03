@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("image-compressor", {
     keywords: ["private image compressor", "browser-based image compression", "bulk image optimizer"],
 });
 
-const jsonLd = toolJsonLd("image-compressor", {
-    name: "Image Compressor",
-    description,
-    featureList: [
-        "Bulk image compression",
-        "Browser-based processing",
-        "Privacy-focused, no uploads",
-        "Support for JPEG, PNG, and WebP",
-    ],
-});
+const jsonLd = toolJsonLd("image-compressor");
 
 export default function ImageCompressorLayout({
     children,

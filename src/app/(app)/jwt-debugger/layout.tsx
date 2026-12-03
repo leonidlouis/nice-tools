@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("jwt-debugger", {
     keywords: ["jwt debugger", "jwt visualizer", "decode jwt", "local jwt analysis"],
 });
 
-const jsonLd = toolJsonLd("jwt-debugger", {
-    name: "JWT Debugger",
-    description,
-    featureList: [
-        "Live JWT decoding",
-        "Human-readable timestamps",
-        "Privacy-focused, no uploads",
-        "Header and Payload visualization",
-    ],
-});
+const jsonLd = toolJsonLd("jwt-debugger");
 
 export default function JwtDebuggerLayout({
     children,

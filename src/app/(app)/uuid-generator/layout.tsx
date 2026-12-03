@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("uuid-generator", {
     keywords: ["uuid v7 generator", "bulk uuid creator", "random uuid v4"],
 });
 
-const jsonLd = toolJsonLd("uuid-generator", {
-    name: "UUID Generator",
-    description,
-    featureList: [
-        "Bulk UUID generation",
-        "Support for UUID v4 and v7",
-        "Privacy-focused, local processing",
-        "Download results as TXT",
-    ],
-});
+const jsonLd = toolJsonLd("uuid-generator");
 
 export default function UuidGeneratorLayout({
     children,

@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("unit-converter", {
     keywords: ["unit converter", "px to rem", "hex to rgb", "data size converter", "developer tools"],
 });
 
-const jsonLd = toolJsonLd("unit-converter", {
-    name: "Unit Converter",
-    description,
-    featureList: [
-        "Typography unit conversion (PX, REM, EM, VW)",
-        "Color space conversion (HEX, RGB, HSL)",
-        "Data size conversion (Bits, Bytes, KiB, MiB, GiB)",
-        "Bidirectional sync",
-    ],
-});
+const jsonLd = toolJsonLd("unit-converter");
 
 export default function UnitConverterLayout({
     children,

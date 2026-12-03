@@ -10,16 +10,7 @@ export const metadata: Metadata = toolMetadata("video-converter", {
     keywords: ["browser video converter", "mp4 to webm", "mp4 to gif", "private video conversion"],
 });
 
-const jsonLd = toolJsonLd("video-converter", {
-    name: "Video Converter",
-    description,
-    featureList: [
-        "In-browser video conversion",
-        "Privacy-focused, no uploads",
-        "Convert to WebM, WebP, GIF, or GIFV",
-        "Multi-threaded processing",
-    ],
-});
+const jsonLd = toolJsonLd("video-converter");
 
 export default function VideoConverterLayout({
     children,
