@@ -11,14 +11,18 @@ const workspace = mkdtempSync(join(tmpdir(), 'nice-tools-actions-'))
 const outfile = join(workspace, 'tool-actions.cjs')
 after(() => rmSync(workspace, { recursive: true, force: true }))
 await build({
-  entryPoints: ['src/lib/tool-actions.ts'],
+  stdin: {
+    contents: "export * from './src/lib/tool-actions'; export { loadToolAction } from './src/lib/tool-action-modules'; export { TOOLS } from './src/lib/catalog'",
+    resolveDir: process.cwd(),
+    loader: 'ts',
+  },
   bundle: true,
   platform: 'node',
   format: 'cjs',
   outfile,
 })
 
-const { runToolAction } = createRequire(import.meta.url)(outfile)
+const { TOOLS, getActionFields, getActionModule, loadToolAction, runToolAction } = createRequire(import.meta.url)(outfile)
 
 const run = (slug, values, files = {}) => runToolAction(slug, { values, files })
 
@@ -173,4 +177,19 @@ test('an early epoch date can round-trip with the converter’s milliseconds lab
   assert.equal(labeled, '86400000 milliseconds')
   const converted = await run('timestamp-converter', { input: labeled, timezone: 'UTC' })
   assert.match(converted.text, /^1970-01-02T00:00:00\.000Z/)
+})
+
+test('every catalog action tool loads lazily from its own module with the same fields and output', async () => {
+  const slugs = TOOLS.filter(tool => tool.engine === 'action').map(tool => tool.slug)
+  assert.ok(slugs.length > 250)
+  for (const slug of slugs) {
+    const module = getActionModule(slug)
+    assert.ok(module, `${slug} has no action module`)
+    const action = await loadToolAction(module, slug)
+    assert.equal(action.fields, getActionFields(slug), slug)
+  }
+  const input = { values: { input: 'e\u0301👩🏽‍💻中' }, files: {} }
+  const action = await loadToolAction(getActionModule('character-counter'), 'character-counter')
+  assert.deepEqual(await action.run(input), await runToolAction('character-counter', input))
+  await assert.rejects(loadToolAction('text', 'json-formatter'), /unavailable/)
 })
