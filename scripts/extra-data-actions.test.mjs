@@ -218,3 +218,107 @@ test('join can reject duplicate right keys and reads either side from a file', a
   await assert.rejects(run('csv-join', undefined, { left: products, right: 'a,b\n"open' }), /^Error: Right CSV: .*closing quote/)
   await assert.rejects(run('csv-join', undefined, { left: products, right: stock, leftKey: 'sku' }), /existing column/)
 })
+
+test('writes aligned GitHub Markdown tables with escaped pipes and line breaks', async () => {
+  const csv = 'item,amount,note\nOlives,"1,200",green | salty\nLemons,-8.5,"two\nlines"\nFigs,,'
+  const result = await run('csv-to-markdown-table', csv)
+  assert.equal(result.extension, 'md')
+  assert.equal(result.text, [
+    '| item   | amount | note           |',
+    '| ------ | -----: | -------------- |',
+    '| Olives |  1,200 | green \\| salty |',
+    '| Lemons |   -8.5 | two<br>lines   |',
+    '| Figs   |        |                |',
+  ].join('\n'))
+  const compact = await run('csv-to-markdown-table', 'a,b\n1,2', { alignment: 'Center', pad: 'false' })
+  assert.equal(compact.text, '| a | b |\n| :-: | :-: |\n| 1 | 2 |')
+  const unicode = await run('csv-to-markdown-table', 'name,city\nZoë,Kraków\n😀,Oslo', { alignment: 'Left' })
+  assert.equal(unicode.text, '| name | city   |\n| :--- | :----- |\n| Zoë  | Kraków |\n| 😀    | Oslo   |')
+})
+
+test('reads Markdown tables back to CSV, round-tripping pipes and breaks', async () => {
+  const csv = 'item,amount,note\nOlives,"1,200",green | salty\nLemons,-8.5,"two\nlines"\nFigs,,'
+  const markdown = (await run('csv-to-markdown-table', csv)).text
+  const back = await run('markdown-table-to-csv', `# Stock\n\n${markdown}\n\nAfter the table.`, { safeExport: 'false' })
+  assert.equal(back.text, 'item,amount,note\r\nOlives,"1,200",green | salty\r\nLemons,-8.5,"two\nlines"\r\nFigs,,')
+  assert.equal(back.summary, '3 rows × 3 columns · Table 1 of 1')
+})
+
+test('follows GFM table rules for pipes, widths, fences and table selection', async () => {
+  const markdown = [
+    '```',
+    '| in | code |',
+    '| -- | ---- |',
+    '```',
+    'a | b',
+    '--|:-:',
+    'x | y | extra',
+    'short',
+    '`c\\|d` | =1+1',
+    '## Next',
+    '',
+    '| one |',
+    '| --- |',
+    '| two |',
+  ].join('\n')
+  const first = await run('markdown-table-to-csv', markdown)
+  assert.equal(first.text, "a,b\r\nx,y\r\nshort,\r\n`c|d`,'=1+1")
+  assert.match(first.summary, /Table 1 of 2/)
+  const second = await run('markdown-table-to-csv', markdown, { tableNumber: '2' })
+  assert.equal(second.text, '"one"\r\n"two"')
+  await assert.rejects(run('markdown-table-to-csv', markdown, { tableNumber: '3' }), /from 1 to 2/)
+  await assert.rejects(run('markdown-table-to-csv', '| a | b |\n| --- |\n| 1 | 2 |'), /No Markdown table found/)
+  const raw = await run('markdown-table-to-csv', '| a |\n|---|\n| x<br/>y |', { breaks: 'false' })
+  assert.equal(raw.text, '"a"\r\n"x<br/>y"')
+})
+
+test('builds an escaped HTML table with optional header and caption', async () => {
+  const result = await run('csv-to-html-table', 'name,"<b>note</b>"\n"Tom & ""Jerry""","it\'s <script>alert(1)</script>\nnext"', { caption: 'Q1 <draft>' })
+  assert.equal(result.extension, 'html')
+  assert.equal(result.text, [
+    '<table>',
+    '  <caption>Q1 &lt;draft&gt;</caption>',
+    '  <thead>',
+    '    <tr>',
+    '      <th scope="col">name</th>',
+    '      <th scope="col">&lt;b&gt;note&lt;/b&gt;</th>',
+    '    </tr>',
+    '  </thead>',
+    '  <tbody>',
+    '    <tr>',
+    '      <td>Tom &amp; &quot;Jerry&quot;</td>',
+    '      <td>it&#39;s &lt;script&gt;alert(1)&lt;/script&gt;<br>next</td>',
+    '    </tr>',
+    '  </tbody>',
+    '</table>',
+    '',
+  ].join('\n'))
+  const headerless = await run('csv-to-html-table', '1,2', { hasHeader: 'false' })
+  assert.equal(headerless.text, '<table>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>\n')
+})
+
+test('splits fixed-width text by Unicode characters with named columns', async () => {
+  const text = 'Name      Qty City\r\nZoë       12  Kraków\r\n\r\n😀 Smile   -3  Oslo\r\nShort\r\n'
+  const result = await run('fixed-width-to-csv', text, { widths: '10, 4, 6', firstLineHeader: 'true' })
+  assert.equal(result.text, "Name,Qty,City\r\nZoë,12,Kraków\r\n😀 Smile,'-3,Oslo\r\nShort,,")
+  assert.match(result.summary, /3 rows × 3 columns · 1 blank line skipped/)
+  const named = await run('fixed-width-to-csv', 'AB12\nCD34', { widths: '2 2', names: 'code, n', trim: 'false', safeExport: 'false' })
+  assert.equal(named.text, 'code,n\r\nAB,12\r\nCD,34')
+  const file = new File(['  x  y\n'], 'data.txt')
+  const untrimmed = await run('fixed-width-to-csv', '', { widths: '3,3', trim: 'false' }, { file })
+  assert.equal(untrimmed.text, 'Column 1,Column 2\r\n"  x","  y"')
+})
+
+test('reports or handles lines longer than the fixed widths', async () => {
+  const text = 'AAABBB\nCCCDDDEEE'
+  await assert.rejects(run('fixed-width-to-csv', text, { widths: '3,3' }), /Line 2 has 9 characters, more than the 6/)
+  const kept = await run('fixed-width-to-csv', text, { widths: '3,3', overflow: 'Keep in last column' })
+  assert.equal(kept.text, 'Column 1,Column 2\r\nAAA,BBB\r\nCCC,DDDEEE')
+  assert.match(kept.summary, /1 line longer than 6 characters kept in the last column/)
+  const dropped = await run('fixed-width-to-csv', text, { widths: '3,3', overflow: 'Drop extra characters' })
+  assert.equal(dropped.text, 'Column 1,Column 2\r\nAAA,BBB\r\nCCC,DDD')
+  await assert.rejects(run('fixed-width-to-csv', text, { widths: '3,0' }), /"0" is not a column width/)
+  await assert.rejects(run('fixed-width-to-csv', text, { widths: '' }), /Enter the column widths/)
+  await assert.rejects(run('fixed-width-to-csv', text, { widths: '3,3', names: 'a' }), /Enter 2 column names/)
+  await assert.rejects(run('fixed-width-to-csv', '\n \n', { widths: '3' }), /non-blank data line/)
+})

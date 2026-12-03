@@ -391,6 +391,208 @@ async function joinTables(input: ToolInput): Promise<ToolOutput> {
   ])
 }
 
+// ---- Table formats ----
+
+function lengthOf(text: string) {
+  return Array.from(text).length
+}
+
+const alignments = ['Numbers right', 'Left', 'Center', 'Right', 'None'] as const
+
+// GitHub Flavored Markdown tables: a pipe inside a cell must be written as \|, and a cell cannot span lines.
+function markdownCell(value: string) {
+  return value.trim().replace(/\r\n|\r|\n/gu, '<br>').replaceAll('|', '\\|')
+}
+
+function csvToMarkdown(table: CsvTable, values: Values): ToolOutput {
+  const alignment = values.alignment ?? 'Numbers right'
+  if (!(alignments as readonly string[]).includes(alignment)) throw new Error('Choose a supported alignment.')
+  const headers = table.headers.map(markdownCell)
+  const rows = table.rows.map(row => row.map(markdownCell))
+  const pad = values.pad !== 'false'
+  const widths = headers.map((header, column) => pad ? Math.max(3, lengthOf(header), ...rows.map(row => lengthOf(row[column]))) : 3)
+  const numeric = table.headers.map((_, column) => table.rows.some(row => !isMissing(row[column]))
+    && table.rows.every(row => isMissing(row[column]) || parseDecimal(row[column].replaceAll(',', '')) !== undefined))
+  const align = (column: number) => alignment === 'Numbers right' ? (numeric[column] ? 'Right' : 'None') : alignment
+  const rule = widths.map((width, column) => {
+    const kind = align(column)
+    if (kind === 'Left') return `:${'-'.repeat(width - 1)}`
+    if (kind === 'Right') return `${'-'.repeat(width - 1)}:`
+    if (kind === 'Center') return `:${'-'.repeat(width - 2)}:`
+    return '-'.repeat(width)
+  })
+  const line = (cells: string[]) => `| ${cells.map((cell, column) => {
+    if (!pad) return cell
+    const space = ' '.repeat(widths[column] - lengthOf(cell))
+    return align(column) === 'Right' ? space + cell : cell + space
+  }).join(' | ')} |`
+  return {
+    text: [line(headers), line(rule), ...rows.map(line)].join('\n'),
+    extension: 'md',
+    summary: `${plural(table.rows.length, 'row')} × ${plural(table.headers.length, 'column')}`,
+  }
+}
+
+function splitMarkdownRow(line: string) {
+  let text = line.trim()
+  if (text.startsWith('|')) text = text.slice(1)
+  if (text.endsWith('|') && !text.endsWith('\\|')) text = text.slice(0, -1)
+  const cells = ['']
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] === '\\' && text[index + 1] === '|') {
+      cells[cells.length - 1] += '|'
+      index++
+    } else if (text[index] === '|') {
+      cells.push('')
+    } else {
+      cells[cells.length - 1] += text[index]
+    }
+  }
+  return cells.map(cell => cell.trim())
+}
+
+function isDelimiterRow(line: string, width: number) {
+  const cells = splitMarkdownRow(line)
+  return cells.length === width && cells.every(cell => /^:?-+:?$/u.test(cell))
+}
+
+function markdownTables(text: string) {
+  const lines = text.replace(/^﻿/u, '').split(/\r\n|\r|\n/u)
+  const tables: { headers: string[]; rows: string[][] }[] = []
+  let fence = ''
+  for (let index = 0; index < lines.length - 1; index++) {
+    const line = lines[index]
+    const marker = /^ {0,3}(`{3,}|~{3,})/u.exec(line)?.[1]
+    if (marker && (!fence || (marker[0] === fence[0] && marker.length >= fence.length))) {
+      fence = fence ? '' : marker
+      continue
+    }
+    if (fence || /^ {4}|^\t/u.test(line) || !line.includes('|')) continue
+    const headers = splitMarkdownRow(line)
+    if (!isDelimiterRow(lines[index + 1], headers.length)) continue
+    const rows: string[][] = []
+    index += 2
+    // The table ends at a blank line or the start of another block such as a heading, quote or fence.
+    for (; index < lines.length && lines[index].trim() && !/^ {0,3}(?:#{1,6}(?:\s|$)|>|`{3}|~{3})/u.test(lines[index]); index++) {
+      const cells = splitMarkdownRow(lines[index])
+      rows.push(headers.map((_, column) => cells[column] ?? ''))
+      if ((rows.length + 1) * headers.length > csvCellLimit) throw new Error('The table has more than 250,000 fields.')
+    }
+    tables.push({ headers, rows })
+    index-- // Let the outer loop see the line that ended the table, which may open a fence.
+  }
+  return tables
+}
+
+function markdownToCsv(values: Values): ToolOutput {
+  const text = values.input ?? ''
+  if (text.length > csvCharacterLimit) throw new Error('Enter Markdown under 2 million characters.')
+  const tables = markdownTables(text)
+  if (!tables.length) throw new Error('No Markdown table found. A table needs a header row followed by a delimiter row such as | --- | --- |.')
+  const number = boundedNumber(values.tableNumber, 1, tables.length)
+  const breaks = values.breaks !== 'false'
+  const clean = (cell: string) => breaks ? cell.replace(/<br\s*\/?>/giu, '\n') : cell
+  const table = tables[number - 1]
+  return csvDownload({ headers: table.headers.map(clean), rows: table.rows.map(row => row.map(clean)), delimiter: ',', hasHeader: true }, values, [
+    `Table ${number} of ${tables.length}`,
+  ])
+}
+
+function boundedNumber(input: string | undefined, fallback: number, max: number) {
+  const value = input?.trim() ? Number(input) : fallback
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) {
+    throw new Error(max === 1 ? 'The input has only one table. Enter 1.' : `Enter a table number from 1 to ${max}.`)
+  }
+  return value
+}
+
+const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/gu, char => htmlEntities[char])
+}
+
+function csvToHtml(table: CsvTable, values: Values): ToolOutput {
+  const cell = (value: string) => escapeHtml(value).replace(/\r\n|\r|\n/gu, '<br>')
+  const caption = values.caption?.trim()
+  const lines = ['<table>']
+  if (caption) lines.push(`  <caption>${cell(caption)}</caption>`)
+  if (table.hasHeader) {
+    lines.push('  <thead>', '    <tr>', ...table.headers.map(header => `      <th scope="col">${cell(header)}</th>`), '    </tr>', '  </thead>')
+  }
+  lines.push('  <tbody>')
+  for (const row of table.rows) lines.push('    <tr>', ...row.map(value => `      <td>${cell(value)}</td>`), '    </tr>')
+  lines.push('  </tbody>', '</table>')
+  return { text: `${lines.join('\n')}\n`, extension: 'html', summary: `${plural(table.rows.length, 'row')} × ${plural(table.headers.length, 'column')}` }
+}
+
+const overflowModes = ['Stop with an error', 'Keep in last column', 'Drop extra characters'] as const
+
+// Widths count Unicode code points, so an emoji or accented letter is one character, not two UTF-16 units.
+async function fixedWidthToCsv(input: ToolInput): Promise<ToolOutput> {
+  const { values } = input
+  const text = await readText(input, 'file', 'input')
+  if (text.length > csvCharacterLimit) throw new Error('Enter text under 2 million characters.')
+  const widths = (values.widths ?? '').split(/[\s,]+/u).filter(Boolean).map(part => {
+    const width = Number(part)
+    if (!Number.isSafeInteger(width) || width < 1 || width > 10_000) throw new Error(`"${part}" is not a column width. Use whole numbers from 1 to 10,000, such as 10,6,8.`)
+    return width
+  })
+  if (!widths.length) throw new Error('Enter the column widths in characters, such as 10,6,8.')
+  if (widths.length > 1_000) throw new Error('Enter no more than 1,000 column widths.')
+  const overflow = values.overflow ?? overflowModes[0]
+  if (!(overflowModes as readonly string[]).includes(overflow)) throw new Error('Choose how to handle long lines.')
+  const total = widths.reduce((sum, width) => sum + width, 0)
+  const trim = values.trim !== 'false'
+  const names = (values.names ?? '').split(',').map(name => name.trim())
+  if (names.some(Boolean) && names.length !== widths.length) {
+    throw new Error(`Enter ${plural(widths.length, 'column name')} to match the widths, or leave names empty.`)
+  }
+
+  const lines = text.replace(/^﻿/u, '').split(/\r\n|\r|\n/u)
+  if (lines.at(-1) === '') lines.pop()
+  const split = (line: string, number: number) => {
+    const chars = Array.from(line)
+    if (chars.length > total && overflow === 'Stop with an error') {
+      throw new Error(`Line ${number} has ${chars.length} characters, more than the ${total} the widths cover. Add a column or choose another overflow option.`)
+    }
+    let offset = 0
+    return widths.map((width, column) => {
+      const end = column === widths.length - 1 && overflow === 'Keep in last column' ? chars.length : offset + width
+      const cell = chars.slice(offset, end).join('')
+      offset += width
+      return trim ? cell.trim() : cell
+    })
+  }
+
+  const records: string[][] = []
+  let headers: string[] | undefined
+  let blank = 0
+  let long = 0
+  for (const [index, line] of lines.entries()) {
+    if (!line.trim()) {
+      blank++
+      continue
+    }
+    const cells = split(line, index + 1)
+    if (lengthOf(line) > total) long++
+    if (!headers && values.firstLineHeader === 'true') headers = cells
+    else records.push(cells)
+    if ((records.length + 1) * widths.length > csvCellLimit) throw new Error('The result would have more than 250,000 fields.')
+  }
+  if (names.some(Boolean)) headers = names
+  if (!records.length) throw new Error('Enter at least one non-blank data line.')
+  return csvDownload({
+    headers: headers ?? widths.map((_, column) => `Column ${column + 1}`),
+    rows: records,
+    delimiter: ',',
+    hasHeader: true,
+  }, values, [
+    ...(blank ? [`${plural(blank, 'blank line')} skipped`] : []),
+    ...(long ? [`${plural(long, 'line')} longer than ${total} characters ${overflow === 'Keep in last column' ? 'kept in the last column' : 'cut at the last column'}`] : []),
+  ])
+}
+
 export const extraDataActions = {
   'json-to-jsonl': {
     fields: [{ ...jsonInput, label: 'JSON array', placeholder: '[{"id":1,"name":"Olives"},{"id":2,"name":"Lemons"}]' }],
@@ -461,5 +663,34 @@ export const extraDataActions = {
       safeExport,
     ],
     run: joinTables,
+  },
+  'csv-to-markdown-table': csvAction([
+    choices('alignment', 'Column alignment', alignments),
+    { name: 'pad', label: 'Pad columns to line up in plain text', kind: 'checkbox', initial: 'true' },
+  ], csvToMarkdown),
+  'markdown-table-to-csv': {
+    fields: [
+      { name: 'input', label: 'Markdown containing a table', kind: 'textarea', placeholder: '| name | amount |\n| --- | ---: |\n| Olives | 12 |' },
+      { name: 'tableNumber', label: 'Table number', kind: 'number', initial: '1' },
+      { name: 'breaks', label: 'Turn <br> tags into line breaks', kind: 'checkbox', initial: 'true' },
+      safeExport,
+    ],
+    run: ({ values }) => markdownToCsv(values),
+  },
+  'csv-to-html-table': csvAction([
+    { name: 'caption', label: 'Caption (optional)', kind: 'text' },
+  ], csvToHtml),
+  'fixed-width-to-csv': {
+    fields: [
+      { name: 'input', label: 'Fixed-width text', kind: 'textarea', placeholder: 'Olives    12  Lisbon\nLemons    8   Porto' },
+      { name: 'file', label: 'Text file (optional)', kind: 'file', accept: '.txt,.dat,.prn,text/plain' },
+      { name: 'widths', label: 'Column widths in characters, comma-separated', kind: 'text', placeholder: '10,4,6' },
+      { name: 'names', label: 'Column names, comma-separated (optional)', kind: 'text', placeholder: 'product,amount,city' },
+      { name: 'firstLineHeader', label: 'First line contains headers', kind: 'checkbox' },
+      { name: 'trim', label: 'Trim padding spaces', kind: 'checkbox', initial: 'true' },
+      choices('overflow', 'Lines longer than the widths', overflowModes),
+      safeExport,
+    ],
+    run: fixedWidthToCsv,
   },
 } satisfies Record<string, ToolAction>
