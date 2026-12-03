@@ -1,6 +1,6 @@
 # Nice Tools feature matrix
 
-**December 3, 2026 · 546 reference routes · 441 mapped to waves · 105 deferred**
+**December 3, 2026 · 546 reference routes · 442 mapped to waves · 104 deferred**
 
 Companion to the [Nice Tools expansion plan](jellykit-expansion-plan.md). Each row links to one reference tool. The subsection specifies where it belongs in Nice Tools, when it ships, and how to verify the group. Existing implementations are flagged where they are the starting point for a mode.
 
@@ -14,7 +14,8 @@ Jellykit lists some tools in more than one category. This matrix assigns each UR
 | 4 | 89 | 369 |
 | 5 | 68 | 437 |
 | 6 | 4 | 441 |
-| Deferred | 105 | |
+| 8 | 1 | 442 |
+| Deferred | 104 | |
 
 Wave 6 also adds Release Pack, an original workflow for packaging app listing, website, and social assets in one ZIP.
 
@@ -320,7 +321,7 @@ Generate synthetic rows with a repeatable seed. Check summary statistics against
 
 ## Developer
 
-52 planned and 23 deferred. [Jellykit developer catalog](https://jellykit.site/developer/).
+53 planned and 22 deferred. [Jellykit developer catalog](https://jellykit.site/developer/).
 
 ### Regex, diffs and schedules · Wave 1
 
@@ -399,6 +400,12 @@ Expose copyable snippets and source-linked tables. Parse version rules, permissi
 - [IP converter](https://jellykit.site/tools/ip-converter/)
 - [Calculate Unix permissions](https://jellykit.site/tools/chmod-calculator/)
 
+### Morse code · Wave 8
+
+Translate text to International Morse and back.
+
+- [Morse code](https://jellykit.site/tools/morse-code/)
+
 ### Execution and lower-priority helpers · Deferred
 
 Revisit sandboxed previews and niche codecs only after demand. Keep network requests outside local-processing workflows.
@@ -406,7 +413,6 @@ Revisit sandboxed previews and niche codecs only after demand. Keep network requ
 - [Regex library](https://jellykit.site/tools/regex-library/)
 - [Base32 encoder](https://jellykit.site/tools/base32-encoder/)
 - [Rot13](https://jellykit.site/tools/rot13/)
-- [Morse code](https://jellykit.site/tools/morse-code/)
 - [HTTP client](https://jellykit.site/tools/http-client/)
 - [Curl converter](https://jellykit.site/tools/curl-converter/)
 - [Curl generator](https://jellykit.site/tools/curl-generator/)

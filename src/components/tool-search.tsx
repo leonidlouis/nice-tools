@@ -33,7 +33,7 @@ function toolInputs(tool: Tool): string[] {
     if (tool.slug === "normalize-audio") return ["Audio"];
     if (tool.engine === "subtitles") return ["Text", "File", "Video"];
     if (tool.category === "pdf") return ["PDF"];
-    if (tool.category === "media") return [tool.slug.startsWith("audio-") ? "Audio" : "Video"];
+    if (tool.category === "media" && tool.engine !== "action") return [tool.slug.startsWith("audio-") ? "Audio" : "Video"];
     if (["image", "image-composition", "image-sharing", "photo", "icon", "screenshot", "quick-image", "social-image", "recipe"].includes(tool.engine) ||
         ["image-compressor", "svg-optimizer", "exif-stripper", "color-palette", "image-color-blindness"].includes(tool.slug)) return ["Image"];
     if (tool.engine === "csv" || /^(csv-|tsv-)/.test(tool.slug)) return ["CSV", "Text"];
