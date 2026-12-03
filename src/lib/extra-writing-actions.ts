@@ -8,7 +8,6 @@ const textField = { name: 'input', label: 'Text', kind: 'textarea' } satisfies T
 const markdownField = { ...textField, label: 'Markdown' }
 const widthField = { name: 'width', label: 'Maximum line length', kind: 'number', initial: '80' } satisfies ToolField
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-const words = new Intl.Segmenter(undefined, { granularity: 'word' })
 
 function action(run: (text: string, values: Record<string, string>) => string | ToolOutput, fields: readonly ToolField[] = [textField]): ToolAction {
   return {
@@ -124,23 +123,27 @@ function lineLengthAudit(text: string, width: number): ToolOutput {
   return { text: rows.join('\n'), summary }
 }
 
-function phraseFrequency(text: string, size: number, limit: number): ToolOutput {
-  const items: string[] = []
-  for (const word of words.segment(text.normalize('NFC').toLowerCase())) {
-    if (word.isWordLike) items.push(word.segment)
+function findLines(text: string, query: string, context: number, matchCase: boolean): ToolOutput {
+  if (!query || /[\r\n]/u.test(query)) throw new Error('Enter text to find on a single line.')
+  const normalize = (line: string) => matchCase ? line.normalize('NFC') : line.normalize('NFC').toLowerCase()
+  const needle = normalize(query)
+  const lines = text.split(/\r\n|\r|\n/u)
+  const matches = lines.map(line => normalize(line).includes(needle))
+  const rows: string[] = []
+  let count = 0
+  let previous = -1
+  for (const [index, match] of matches.entries()) {
+    if (!match) continue
+    count++
+    const start = Math.max(0, index - context, previous + 1)
+    if (previous >= 0 && start > previous + 1) rows.push('…')
+    const last = Math.min(lines.length - 1, index + context)
+    for (let row = start; row <= last; row++) {
+      rows.push(`${row + 1}${matches[row] ? ':' : '-'} ${lines[row]}`)
+    }
+    previous = Math.max(previous, last)
   }
-  const counts = new Map<string, number>()
-  for (let index = 0; index + size <= items.length; index++) {
-    const phrase = items.slice(index, index + size).join(' ')
-    counts.set(phrase, (counts.get(phrase) ?? 0) + 1)
-  }
-  const repeated = [...counts].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1])
-  const rows = repeated.slice(0, limit).map(([phrase, count]) => `${count}\t${phrase}`)
-  return {
-    text: rows.join('\n'),
-    summary: repeated.length ? `Showing ${rows.length} of ${repeated.length} repeated phrases.` : 'No repeated phrases found.',
-    extension: 'tsv',
-  }
+  return { text: rows.join('\n'), summary: count === 1 ? '1 line matched.' : `${count} lines matched.` }
 }
 
 function extractBetween(text: string, start: string, end: string): ToolOutput {
@@ -318,10 +321,11 @@ export const extraWritingActions = {
     textField, { name: 'prefix', label: 'Prefix', kind: 'text' }, { name: 'suffix', label: 'Suffix', kind: 'text' },
   ]),
   'line-length-audit': action((text, values) => lineLengthAudit(text, boundedInteger(values.width, 80, 1, 1_000)), [textField, widthField]),
-  'phrase-frequency': action((text, values) => phraseFrequency(
-    text, boundedInteger(values.size, 3, 2, 12), boundedInteger(values.limit, 25, 1, 200),
-  ), [textField, { name: 'size', label: 'Words per phrase', kind: 'number', initial: '3' },
-    { name: 'limit', label: 'Maximum results', kind: 'number', initial: '25' }]),
+  'find-lines-with-context': action((text, values) => findLines(
+    text, values.query ?? '', boundedInteger(values.context, 1, 0, 10), values.matchCase === 'true',
+  ), [textField, { name: 'query', label: 'Text to find', kind: 'text' },
+    { name: 'context', label: 'Context lines before and after', kind: 'number', initial: '1' },
+    { name: 'matchCase', label: 'Match case', kind: 'checkbox' }]),
   'extract-between-delimiters': action((text, values) => extractBetween(text, values.start ?? '', values.end ?? ''), [
     textField, { name: 'start', label: 'Start delimiter', kind: 'text' }, { name: 'end', label: 'End delimiter', kind: 'text' },
   ]),

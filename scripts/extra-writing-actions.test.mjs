@@ -53,12 +53,12 @@ test('line audit reports one-based line numbers and counts whole graphemes', asy
   assert.match((await run('line-length-audit', 'short', { width: '5' })).summary, /no lines/i)
 })
 
-test('phrase frequency ranks repeated overlapping phrases case-insensitively', async () => {
-  const input = 'Café cafe\u0301 CAFÉ café. Bleu vert, bleu vert! Unique.'
-  const result = await run('phrase-frequency', input, { size: '2', limit: '2' })
-  assert.equal(result.text, '3\tcafé café\n2\tbleu vert')
-  assert.equal(result.extension, 'tsv')
-  assert.equal((await run('phrase-frequency', 'one two three', { size: '2' })).text, '')
+test('line search preserves source text and deduplicates overlapping context', async () => {
+  const input = 'Before\r\nCafé\r\nBetween\r\nCAFE\u0301\r\nAfter\r\nSkip\r\nSkip\r\nOther\r\nCafé'
+  const result = await run('find-lines-with-context', input, { query: 'café', context: '1' })
+  assert.equal(result.text, '1- Before\n2: Café\n3- Between\n4: CAFE\u0301\n5- After\n…\n8- Other\n9: Café')
+  assert.equal(result.summary, '3 lines matched.')
+  assert.equal((await run('find-lines-with-context', input, { query: 'café', matchCase: 'true' })).text, '')
 })
 
 test('delimiter extraction matches literal pairs, keeps empty matches and ignores an unmatched tail', async () => {
