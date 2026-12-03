@@ -45,7 +45,7 @@ const eventNames: ReadonlySet<string> = new Set(events)
 const paths: ReadonlySet<string> = new Set(['/', ...publicHrefs()])
 let ready = false
 
-function cleanEvent(capture: CaptureResult | null): CaptureResult | null {
+function cleanEvent(capture: CaptureResult | null, token: string): CaptureResult | null {
   if (!capture || !eventNames.has(capture.event)) return null
 
   const path = capture.properties.$pathname
@@ -56,6 +56,7 @@ function cleanEvent(capture: CaptureResult | null): CaptureResult | null {
     uuid: capture.uuid,
     timestamp: capture.timestamp,
     properties: {
+      token,
       distinct_id: capture.properties.distinct_id,
       $pathname: path,
       $current_url: window.location.origin + path,
@@ -75,13 +76,14 @@ export function initializeAnalytics() {
     capture_pageleave: false,
     autocapture: false,
     capture_dead_clicks: false,
+    disable_persistence: true,
     disable_session_recording: true,
     disable_surveys: true,
     disable_external_dependency_loading: true,
     advanced_disable_flags: true,
     save_referrer: false,
     save_campaign_params: false,
-    before_send: cleanEvent,
+    before_send: (capture) => cleanEvent(capture, key),
   })
   ready = true
 }
