@@ -16,7 +16,8 @@ await build({
     contents: `
       export * from './src/lib/pdf/layout-tools.ts'
       export * from './src/lib/pdf/imposition.ts'
-      export { PDFDocument, StandardFonts, degrees } from 'pdf-lib'
+      export * from './src/lib/pdf/preflight.ts'
+      export { PDFDocument, PDFName, PDFString, StandardFonts, degrees } from 'pdf-lib'
     `,
     resolveDir: process.cwd(),
     loader: 'ts',
@@ -29,7 +30,7 @@ await build({
   logLevel: 'error',
 })
 const lib = await import(pathToFileURL(outfile).href)
-const { PDFDocument, StandardFonts, degrees } = lib
+const { PDFDocument, PDFName, PDFString, StandardFonts, degrees } = lib
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
 const standardFontDataUrl = join(process.cwd(), 'node_modules/pdfjs-dist/standard_fonts/')
 const open = (bytes) => pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, standardFontDataUrl }).promise
@@ -63,6 +64,44 @@ async function fixture() {
 }
 
 const source = await fixture()
+
+test('print preflight reads PDF boxes, rotation and referenced font programs', async () => {
+  const doc = await PDFDocument.create()
+  const first = doc.addPage([220, 320])
+  first.setTrimBox(10, 10, 200, 300)
+  first.setBleedBox(5, 7, 210, 306)
+  first.setRotation(degrees(90))
+  first.drawText('Unembedded font', { font: await doc.embedFont(StandardFonts.Helvetica) })
+  const second = doc.addPage([400, 300])
+  second.setCropBox(-10, 0, 415, 300)
+  const facts = await lib.readPrintFacts(new File([await doc.save()], 'draft.pdf'))
+  assert.ok(Math.abs(facts.pages[0].trimWidthMm - 300 / 72 * 25.4) < 0.001)
+  assert.ok(Math.abs(facts.pages[0].bleedMm.top - 5 / 72 * 25.4) < 0.001, 'shown top is the original left')
+  assert.ok(Math.abs(facts.pages[0].bleedMm.right - 3 / 72 * 25.4) < 0.001)
+  assert.deepEqual(facts.fonts.map(({ name, embedded, pages }) => ({ name, embedded, pages })), [
+    { name: 'Helvetica', embedded: false, pages: [1] },
+  ])
+  const result = lib.checkPrintFacts(facts, { requiredBleedMm: 3, requireOutputIntent: true })
+  const byCode = Object.fromEntries(result.map(finding => [finding.code, finding]))
+  assert.deepEqual(byCode['insufficient-bleed'].pages, [1])
+  assert.deepEqual(byCode['missing-bleed-box'].pages, [2])
+  assert.deepEqual(byCode['page-box-geometry'].pages, [2])
+  assert.deepEqual(byCode['mixed-trim-sizes'].pages, [2])
+  assert.equal(byCode['missing-output-intent'].severity, 'error')
+})
+
+test('preflight accepts balanced bleed and reads a declared embedded output profile', async () => {
+  const doc = await PDFDocument.create()
+  const page = doc.addPage([220, 320])
+  page.setTrimBox(10, 10, 200, 300)
+  page.setBleedBox(0, 0, 220, 320)
+  const profile = doc.context.register(doc.context.flateStream(Uint8Array.of(1, 2, 3), { N: 3 }))
+  const intent = doc.context.obj({ S: PDFName.of('GTS_PDFX'), OutputConditionIdentifier: PDFString.of('Test press'), DestOutputProfile: profile })
+  doc.catalog.set(PDFName.of('OutputIntents'), doc.context.obj([intent]))
+  const facts = await lib.readPrintFacts(new File([await doc.save()], 'press.pdf'))
+  assert.deepEqual(facts.outputIntents, [{ subtype: 'GTS_PDFX', name: 'Test press', embeddedProfile: true }])
+  assert.deepEqual(lib.checkPrintFacts(facts, { requiredBleedMm: 3, requireOutputIntent: true }), [])
+})
 
 test('booklet pads to four and places the front and back pages in fold order', () => {
   const options = { kind: 'booklet', paper: 'letter', marginMm: 10, gapMm: 5 }

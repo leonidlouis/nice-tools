@@ -31,6 +31,7 @@ function toolInputs(tool: Tool): string[] {
     if (tool.slug === "gif-frames") return ["Image"];
     if (tool.slug === "release-pack") return ["Image", "Video"];
     if (tool.slug === "normalize-audio") return ["Audio"];
+    if (tool.engine === "subtitles") return ["Text", "File", "Video"];
     if (tool.category === "pdf") return ["PDF"];
     if (tool.category === "media") return [tool.slug.startsWith("audio-") ? "Audio" : "Video"];
     if (["image", "image-composition", "image-sharing", "photo", "icon", "screenshot", "quick-image", "social-image", "recipe"].includes(tool.engine) ||

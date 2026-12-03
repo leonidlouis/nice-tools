@@ -20,10 +20,12 @@ import { LocalEncryptionWorkspace } from "@/components/local-encryption-workspac
 import { MarkdownWorkspace } from "@/components/markdown-workspace";
 import { ClipWorkspace } from "@/components/media/clip-workspace";
 import { MediaWorkspace } from "@/components/media/media-workspace";
+import { SubtitleWorkspace } from "@/components/media/subtitle-workspace";
 import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
 import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
 import { PdfImpositionWorkspace } from "@/components/pdf/pdf-imposition-workspace";
 import { PdfLayoutWorkspace } from "@/components/pdf/pdf-layout-workspace";
+import { PdfPreflightWorkspace } from "@/components/pdf/pdf-preflight-workspace";
 import { PdfRedactionWorkspace } from "@/components/pdf/pdf-redaction-workspace";
 import { ScreenshotWorkspace } from "@/components/screenshot/screenshot-workspace";
 import { ReleasePackWorkspace } from "@/components/screenshot/release-pack-workspace";
@@ -48,13 +50,17 @@ const workspaces = {
     "pdf-editor": PdfEditorWorkspace,
     "pdf-imposition": PdfImpositionWorkspace,
     "pdf-layout": PdfLayoutWorkspace,
+    "pdf-preflight": PdfPreflightWorkspace,
     "pdf-redaction": PdfRedactionWorkspace,
     photo: PhotoWorkspace,
     "quick-image": QuickImageWorkspace,
     "release-pack": ReleasePackWorkspace,
     screenshot: ScreenshotWorkspace,
     "social-image": SocialImageWorkspace,
+    subtitles: SubtitleWorkspace,
 };
+
+const printTools = ["pdf-preflight", "pdf-booklet", "pdf-n-up", "pdf-margins"];
 
 function isWorkspace(engine: ToolEngine): engine is keyof typeof workspaces {
     return Object.hasOwn(workspaces, engine);
@@ -85,7 +91,10 @@ export default async function ToolPage({ params }: Props) {
 
     const category = CATEGORIES.find((c) => c.id === tool.category)!;
     const Icon = CATEGORY_ICONS[tool.category];
-    const related = TOOLS.filter((t) => t.category === tool.category && t.slug !== tool.slug).slice(0, 8);
+    const choices = printTools.includes(tool.slug)
+        ? printTools.flatMap(slug => getTool(slug) ?? [])
+        : TOOLS.filter(t => t.category === tool.category);
+    const related = choices.filter(t => t.slug !== tool.slug).slice(0, 8);
     const reference = TOOL_REFERENCES[tool.slug];
 
     return (
