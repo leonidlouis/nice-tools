@@ -21,6 +21,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -54,45 +56,34 @@ const DAY_LABELS: Record<number, string> = {
     0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat"
 };
 
+/** Builder fields, a description and the next runs, computed in `timeZone` (undefined = the browser's). */
+function describeCron(cron: string, timeZone: string | undefined) {
+    const fields = cron.trim().split(/\s+/).filter(Boolean);
+    const cronParts = Array.from({ length: 5 }, (_, i) => fields[i] ?? "*");
+    if (fields.length !== 5) return { cronParts, humanReadable: null, nextOccurrences: [] };
+    const expression = fields.join(" ");
+    let humanReadable: string | null = null;
+    let nextOccurrences: Date[] = [];
+    try {
+        humanReadable = cronstrue.toString(expression);
+        const interval = cronParser.CronExpressionParser.parse(expression, { currentDate: new Date(), tz: timeZone });
+        nextOccurrences = Array.from({ length: 5 }, () => interval.next().toDate());
+    } catch {
+        // humanReadable stays null when cronstrue rejects it; no runs when the parser does.
+    }
+    return { cronParts, humanReadable, nextOccurrences };
+}
+
 export default function CronVisualizerPage() {
     const [cron, setCron] = useState("*/15 * * * *");
     const [isUtc, setIsUtc] = useState(false);
     const [copied, setCopied] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState("minutes");
 
-    const cronParts = useMemo(() => {
-        const parts = cron.split(" ");
-        while (parts.length < 5) parts.push("*");
-        return parts;
-    }, [cron]);
-
-    const humanReadable = useMemo(() => {
-        try {
-            setError(null);
-            return cronstrue.toString(cron);
-        } catch (err) {
-            setError("Invalid cron expression");
-            return "Invalid expression";
-        }
-    }, [cron]);
-
-    const nextOccurrences = useMemo(() => {
-        try {
-            const options = {
-                currentDate: new Date(),
-                utc: isUtc,
-            };
-            const interval = cronParser.CronExpressionParser.parse(cron, options);
-            const dates = [];
-            for (let i = 0; i < 5; i++) {
-                dates.push(interval.next().toDate());
-            }
-            return dates;
-        } catch (err) {
-            return [];
-        }
-    }, [cron, isUtc]);
+    // Runs are computed and formatted in the same zone. Only standard five-field cron is accepted.
+    const timeZone = isUtc ? "UTC" : undefined;
+    const { cronParts, humanReadable, nextOccurrences } = useMemo(() => describeCron(cron, timeZone), [cron, timeZone]);
+    const error = humanReadable === null;
 
     const handleCopy = () => {
         navigator.clipboard.writeText(cron);
@@ -204,21 +195,32 @@ export default function CronVisualizerPage() {
                             <h2 className={cn(
                                 "text-lg sm:text-xl font-semibold tracking-tight leading-snug transition-colors",
                                 error ? "text-destructive" : "text-foreground"
-                            )}>
-                                {humanReadable}
+                            )} aria-live="polite">
+                                {humanReadable ?? "Invalid expression: use five fields (minute hour day month weekday)"}
                             </h2>
-                            <div className="flex items-center justify-center gap-2">
-                                <Badge variant="secondary" className="font-mono text-xs py-1 px-4 border border-primary/10">
-                                    {cron}
-                                </Badge>
-                                <Button
-                                    variant="outline"
-                                    size="icon"
-                                    className="size-8 bg-background/50 hover:bg-background"
-                                    onClick={handleCopy}
-                                >
-                                    {copied ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />}
-                                </Button>
+                            <div className="flex flex-col items-center gap-1.5">
+                                <Label htmlFor="cron-expression" className="text-xs text-muted-foreground">Cron expression</Label>
+                                <div className="flex items-center gap-2">
+                                    <Input
+                                        id="cron-expression"
+                                        value={cron}
+                                        onChange={(e) => setCron(e.target.value)}
+                                        aria-invalid={error}
+                                        spellCheck={false}
+                                        autoComplete="off"
+                                        placeholder="*/15 * * * *"
+                                        className="w-56 bg-background/50 text-center font-mono"
+                                    />
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="size-8 bg-background/50 hover:bg-background"
+                                        onClick={handleCopy}
+                                        aria-label="Copy cron expression"
+                                    >
+                                        {copied ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />}
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                         {/* Timezone offset label */}
@@ -357,7 +359,7 @@ export default function CronVisualizerPage() {
                                                 <div className="flex items-center gap-2 mb-1">
                                                     <CalendarDays className="size-3 text-muted-foreground" />
                                                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                        {date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+                                                        {date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone })}
                                                     </span>
                                                 </div>
                                                 <span className="text-sm font-mono font-bold tracking-tight">
@@ -365,6 +367,7 @@ export default function CronVisualizerPage() {
                                                         hour: '2-digit',
                                                         minute: '2-digit',
                                                         hour12: true,
+                                                        timeZone,
                                                     })}
                                                     <span className="text-[10px] ml-1 opacity-40 font-bold uppercase">
                                                         {isUtc ? "UTC" : date.toLocaleTimeString(undefined, { timeZoneName: 'short' }).split(' ').pop()}
