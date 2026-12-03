@@ -36,7 +36,7 @@ export function WebImagesRecipe() {
     // The manifest describes the settings the batch actually ran with, not later edits.
     const [ranWith, setRanWith] = useState<{ name: string; settings: WebImagesSettings } | null>(null);
     const importRef = useRef<HTMLInputElement>(null);
-    const ids = { name: useId(), width: useId(), height: useId(), format: useId(), quality: useId(), svg: useId(), saved: useId() };
+    const ids = { name: useId(), width: useId(), height: useId(), format: useId(), quality: useId(), svg: useId(), metadata: useId(), saved: useId() };
 
     // Restore saved recipe settings (never files) after reload.
     useEffect(() => {
@@ -167,6 +167,11 @@ export function WebImagesRecipe() {
                     </div>
                 </fieldset>
 
+                <div className="flex items-center gap-2">
+                    <Checkbox id={ids.metadata} checked={s.verifyMetadata} onCheckedChange={(c) => set({ verifyMetadata: c === true })} />
+                    <Label htmlFor={ids.metadata}>Verify metadata removal for raster exports</Label>
+                </div>
+
                 <div className="flex flex-wrap gap-2 border-t pt-4">
                     <Button size="sm" onClick={() => save(false)}><Save /> {draft.id ? "Save" : "Save recipe"}</Button>
                     {draft.id && <Button size="sm" variant="outline" onClick={() => save(true)}>Save as new</Button>}
@@ -228,6 +233,7 @@ export function WebImagesRecipe() {
                                             {r?.status === "ok" && ` → ${r.output} · ${r.width}×${r.height} · ${formatBytes(r.blob!.size)}`}
                                         </span>
                                         {r?.error && <span className="text-destructive">{r.error}</span>}
+                                        {r?.metadataVerified && <span className="text-primary">Metadata removal verified</span>}
                                     </div>
                                     {r?.status === "ok" && <CheckCircle2 className="size-4 text-primary" aria-label="Done" />}
                                     {r?.status === "error" && <AlertCircle className="size-4 text-destructive" aria-label="Failed" />}

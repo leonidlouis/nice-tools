@@ -273,7 +273,7 @@ export default function VideoConverterPage() {
                             <Video className="size-5" />
                             Video Converter
                         </h1>
-                        <p className="text-xs text-muted-foreground">Convert to WebM, WebP (Animated), GIFV, GIF — 100% in your browser</p>
+                        <p className="text-xs text-muted-foreground">Convert to WebM, MP4, WebP (Animated), GIFV, GIF — 100% in your browser</p>
                     </div>
                     {completedCount > 0 && !isProcessing && (
                         <Button

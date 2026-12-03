@@ -17,6 +17,7 @@ import type {
     GifOptimizationLevel,
 } from '@/types/video-conversion';
 import {
+    initVideoWorker,
     isMultiThreadingSupported,
     detectCapabilities,
     isSafari,
@@ -30,6 +31,7 @@ import {
 // Format use case labels for better UX
 const FORMAT_USE_CASES: Record<VideoFormat, string> = {
     webm: 'Best for web video',
+    mp4: 'Plays everywhere',
     webp: 'Works in <img> tags',
     gifv: 'Better GIFs for sharing',
     gif: 'Legacy format',
@@ -44,11 +46,14 @@ interface VideoSettingsPanelProps {
     disabled?: boolean;
 }
 
-const VIDEO_FORMATS: VideoFormat[] = ['webm', 'webp', 'gifv', 'gif'];
+const VIDEO_FORMATS: VideoFormat[] = ['webm', 'mp4', 'webp', 'gifv', 'gif'];
+
+type EncoderStatus = 'checking' | 'available' | 'unavailable' | 'error';
 
 export function VideoSettingsPanel({ settings, onSettingsChange, onFormatChange, disabled }: VideoSettingsPanelProps) {
     const [showPerformanceInfo, setShowPerformanceInfo] = useState(false);
     const [capabilities, setCapabilities] = useState<BrowserCapabilities | null>(null);
+    const [mp4Status, setMp4Status] = useState<EncoderStatus | null>(null);
     const canUseMultiThreading = isMultiThreadingSupported();
     const isSafariBrowser = isSafari();
     const isIOS = isIOSSafari();
@@ -62,6 +67,13 @@ export function VideoSettingsPanel({ settings, onSettingsChange, onFormatChange,
         onSettingsChange({ ...settings, outputFormat: format });
         sendEvent('video_settings_changed');
         onFormatChange?.(format);
+        // MP4 needs the bundled FFmpeg encoder, so check it once the user picks MP4.
+        if (format === 'mp4' && (mp4Status === null || mp4Status === 'error')) {
+            setMp4Status('checking');
+            initVideoWorker(settings.multiThreaded)
+                .then(support => setMp4Status(support.mp4 ? 'available' : 'unavailable'))
+                .catch(() => setMp4Status('error'));
+        }
     };
 
     const handleGifOptimizationChange = (gifOptimization: GifOptimizationLevel) => {
@@ -160,6 +172,14 @@ export function VideoSettingsPanel({ settings, onSettingsChange, onFormatChange,
                     <p className="text-xs text-muted-foreground">
                         {FORMAT_DISPLAY_NAMES[settings.outputFormat]}
                     </p>
+                    {settings.outputFormat === 'mp4' && mp4Status && (
+                        <p role="status" className={`text-xs ${mp4Status === 'available' || mp4Status === 'checking' ? 'text-muted-foreground' : 'text-destructive'}`}>
+                            {mp4Status === 'checking' && 'Checking the bundled H.264/AAC encoder…'}
+                            {mp4Status === 'available' && 'H.264/AAC encoder ready in this browser.'}
+                            {mp4Status === 'unavailable' && 'MP4 export is unavailable in the bundled encoder.'}
+                            {mp4Status === 'error' && 'Could not load the bundled encoder. Reload the page and try again.'}
+                        </p>
+                    )}
 
                     {/* Safari Warning */}
                     {showSafariWarning(settings.outputFormat) && (

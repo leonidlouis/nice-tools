@@ -4,15 +4,33 @@ import { notFound } from "next/navigation";
 import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { ActionWorkspace } from "@/components/action-workspace";
+import { CodeWorkspace } from "@/components/codes/code-workspace";
 import { CsvWorkspace } from "@/components/csv-workspace";
+import { FileWorkspace } from "@/components/files/file-workspace";
+import { ImageCompositionWorkspace } from "@/components/image/image-composition-workspace";
+import { ImageSharingWorkspace } from "@/components/image/image-sharing-workspace";
 import { ImageWorkspace } from "@/components/image/image-workspace";
+import { LocalEncryptionWorkspace } from "@/components/local-encryption-workspace";
 import { MarkdownWorkspace } from "@/components/markdown-workspace";
+import { MediaWorkspace } from "@/components/media/media-workspace";
+import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
+import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
+import { PdfRedactionWorkspace } from "@/components/pdf/pdf-redaction-workspace";
 
 const workspaces = {
     action: ActionWorkspace,
+    codes: CodeWorkspace,
     csv: CsvWorkspace,
+    encryption: LocalEncryptionWorkspace,
+    files: FileWorkspace,
     image: ImageWorkspace,
+    "image-composition": ImageCompositionWorkspace,
+    "image-sharing": ImageSharingWorkspace,
     markdown: MarkdownWorkspace,
+    media: MediaWorkspace,
+    "pdf-conversion": PdfConversionWorkspace,
+    "pdf-editor": PdfEditorWorkspace,
+    "pdf-redaction": PdfRedactionWorkspace,
 };
 
 function isWorkspace(engine: ToolEngine): engine is keyof typeof workspaces {

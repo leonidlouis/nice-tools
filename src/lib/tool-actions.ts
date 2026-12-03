@@ -9,16 +9,17 @@ import { markdownActions } from './markdown-tool-actions'
 import { regexActions } from './regex-tool-actions'
 import { securityActions } from './security-tool-actions'
 import { textActions } from './text-tool-actions'
-import { textExtractionActions } from './text-extraction-actions'
+import { textExtractionActions, textRedactorAction } from './text-extraction-actions'
 import { unitActions } from './unit-tool-actions'
-import type { ToolField, ToolInput, ToolOutput } from './tool-action-types'
+import type { ToolAction, ToolField, ToolInput, ToolOutput } from './tool-action-types'
 
 export type { ToolField, ToolInput, ToolOutput } from './tool-action-types'
 
-const actions = {
+const actions: Record<string, ToolAction> = {
   ...calculatorActions, ...colorActions, ...csvActions, ...dateActions,
   ...encodingActions, ...formatActions, ...jsonActions, ...markdownActions,
   ...regexActions, ...securityActions, ...textActions, ...textExtractionActions, ...unitActions,
+  'text-redactor': textRedactorAction,
 }
 
 export function getActionFields(slug: string): readonly ToolField[] {

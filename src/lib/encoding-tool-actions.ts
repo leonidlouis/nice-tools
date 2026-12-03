@@ -42,7 +42,7 @@ function fromUtf8(bytes: Uint8Array) {
   }
 }
 
-function base64(bytes: Uint8Array) {
+export function base64(bytes: Uint8Array) {
   let binary = ''
   for (let index = 0; index < bytes.length; index += 8192) {
     binary += String.fromCharCode(...bytes.subarray(index, index + 8192))

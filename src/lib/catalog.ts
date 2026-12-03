@@ -2,15 +2,18 @@
 // all read from here. Slugs for Wave 1 actions match the feature matrix rows.
 
 import { WAVE_2_CATALOG } from "./catalog-wave-2";
+import { WAVE_3_CATALOG } from "./catalog-wave-3";
 
 export const CATEGORIES = [
     { id: "images", label: "Images" },
     { id: "design", label: "Design & SVG" },
+    { id: "pdf", label: "PDF" },
+    { id: "files", label: "Files" },
     { id: "data", label: "Data" },
     { id: "developer", label: "Developer" },
     { id: "text", label: "Text" },
     { id: "security", label: "Security" },
-    { id: "media", label: "Video" },
+    { id: "media", label: "Video & Audio" },
     { id: "utilities", label: "Utilities" },
 ] as const;
 
@@ -22,7 +25,14 @@ export type CategoryId = (typeof CATEGORIES)[number]["id"];
  * - image: image/SVG workspace in src/components/image
  * - recipe: saved batch recipe page
  */
-export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "markdown";
+export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "markdown" |
+    "image-composition" | "image-sharing" | "pdf-editor" | "pdf-conversion" | "pdf-redaction" | "encryption" | "files" | "codes" | "media";
+
+export type CatalogSection = {
+    category: CategoryId;
+    engine: ToolEngine;
+    entries: readonly (readonly [slug: string, title: string, description: string, covers?: string])[];
+};
 
 export type Tool = {
     slug: string;
@@ -58,7 +68,7 @@ function group(category: CategoryId, engine: ToolEngine, defs: Def[]): Tool[] {
                     ? `/recipes/${d.slug}`
                     : `/tools/${d.slug}`,
         keywords: d.keywords ? d.keywords.split(",").map((k) => k.trim()) : [],
-        covers: d.covers ? d.covers.split(",").map((k) => k.trim()) : engine === "route" ? [] : [d.slug],
+        covers: d.covers !== undefined ? d.covers.split(",").map((k) => k.trim()).filter(Boolean) : engine === "route" ? [] : [d.slug],
     }));
 }
 
@@ -198,12 +208,12 @@ export const TOOLS: readonly Tool[] = [
 
     // ---------------------------------------------------------------- Video & utilities (existing)
     ...group("media", "route", [
-        { slug: "video-converter", title: "Video Converter", description: "Convert videos to WebM, animated WebP, GIFV or GIF.", keywords: "mp4, webm, gif, convert video" },
+        { slug: "video-converter", title: "Video Converter", description: "Convert videos to MP4, WebM, animated WebP, GIFV or GIF.", keywords: "mp4, webm, gif, convert video", covers: "video-converter" },
     ]),
     ...group("utilities", "route", [
         { slug: "unit-converter", title: "Unit Converter", description: "Convert CSS units and data sizes.", keywords: "px, rem, em, bytes, kb, mb" },
     ]),
-    ...WAVE_2_CATALOG.flatMap(({ category, engine, entries }) =>
+    ...[...WAVE_2_CATALOG, ...WAVE_3_CATALOG].flatMap(({ category, engine, entries }) =>
         group(category, engine, entries.map(([slug, title, description, covers]) => ({ slug, title, description, covers }))),
     ),
 ];
