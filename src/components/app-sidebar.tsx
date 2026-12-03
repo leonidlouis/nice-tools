@@ -88,7 +88,7 @@ export function AppSidebar() {
                                                     {group.tools.map((tool) => (
                                                         <SidebarMenuSubItem key={tool.slug}>
                                                             <SidebarMenuSubButton asChild isActive={pathname === tool.href}>
-                                                                <Link href={tool.href} onClick={closeOnMobile}>
+                                                                <Link href={tool.href} prefetch={false} onClick={closeOnMobile}>
                                                                     <span>{tool.title}</span>
                                                                 </Link>
                                                             </SidebarMenuSubButton>

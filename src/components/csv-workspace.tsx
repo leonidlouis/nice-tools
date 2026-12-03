@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { chartCsv, csvCharacterLimit, delimiterNames, exportCsv, headerIssues, parseCsv, studioCsv, tableSize, type CsvTable } from "@/lib/csv-table";
 import { downloadBlob } from "@/lib/download";
+import { useToolFile } from "@/lib/tool-file-input";
 
 const example = 'Product,Units,Region\n"Cold brew, 250 ml",12,North\nOolong,8,West\nEspresso,19,South';
 const tableRowLimit = 40;
@@ -171,6 +172,8 @@ export function CsvWorkspace({ slug }: { slug: string }) {
             if (read === readId.current) setFileError("The file could not be read.");
         }
     }
+
+    useToolFile(file => void readFile(file));
 
     async function copy() {
         if (!output) return;

@@ -18,6 +18,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import { renderMarkdown, type RenderedMarkdown } from "@/lib/markdown-tool-actions";
+import { useToolFile } from "@/lib/tool-file-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -127,9 +128,15 @@ export function MarkdownWorkspace({ slug }: { slug: string }) {
 
     const openFile = async (file: File | undefined) => {
         if (!file) return;
-        setMarkdown(await file.text());
-        if (fileInput.current) fileInput.current.value = "";
+        try {
+            setMarkdown(await file.text());
+        } catch {
+            setError("The file could not be read.");
+        } finally {
+            if (fileInput.current) fileInput.current.value = "";
+        }
     };
+    useToolFile(file => void openFile(file));
 
     const html = rendered?.html ?? "";
 

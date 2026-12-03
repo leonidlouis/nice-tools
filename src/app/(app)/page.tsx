@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import GradientText from "@/components/ui/gradient-text";
 import { SearchButton } from "@/components/tool-search";
+import { ToolLibrary } from "@/components/tool-library";
+import { StartWithFile } from "@/components/start-with-file";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { getTool, toolsByCategory } from "@/lib/catalog";
 
@@ -29,6 +31,7 @@ export default function HomePage() {
                     device — files, pasted text and results never leave your browser. No uploads, no accounts.
                 </p>
                 <SearchButton className="h-10 w-full max-w-md" />
+                <StartWithFile />
                 <nav aria-label="Categories" className="flex flex-wrap gap-2">
                     {groups.map((group) => {
                         const Icon = CATEGORY_ICONS[group.id];
@@ -46,6 +49,8 @@ export default function HomePage() {
                     })}
                 </nav>
             </section>
+
+            <ToolLibrary />
 
             <Link
                 href={recipe.href}
@@ -75,6 +80,7 @@ export default function HomePage() {
                                 <Link
                                     key={tool.slug}
                                     href={tool.href}
+                                    prefetch={false}
                                     className="group flex flex-col gap-1 border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     <span className="flex items-center gap-2 text-sm font-semibold">
