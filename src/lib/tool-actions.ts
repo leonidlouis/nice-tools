@@ -8,6 +8,7 @@ import { jsonActions } from './json-tool-actions'
 import { markdownActions } from './markdown-tool-actions'
 import { regexActions } from './regex-tool-actions'
 import { securityActions } from './security-tool-actions'
+import { socialTextActions } from './social-text'
 import { textActions } from './text-tool-actions'
 import { textExtractionActions, textRedactorAction } from './text-extraction-actions'
 import { unitActions } from './unit-tool-actions'
@@ -18,7 +19,7 @@ export type { ToolField, ToolInput, ToolOutput } from './tool-action-types'
 const actions: Record<string, ToolAction> = {
   ...calculatorActions, ...colorActions, ...csvActions, ...dateActions,
   ...encodingActions, ...formatActions, ...jsonActions, ...markdownActions,
-  ...regexActions, ...securityActions, ...textActions, ...textExtractionActions, ...unitActions,
+  ...regexActions, ...securityActions, ...socialTextActions, ...textActions, ...textExtractionActions, ...unitActions,
   'text-redactor': textRedactorAction,
 }
 

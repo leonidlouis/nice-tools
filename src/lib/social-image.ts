@@ -58,11 +58,11 @@ export const SOCIAL_PRESETS: readonly SocialPreset[] = [
     },
     {
         id: "linkedin-post", platform: "LinkedIn", label: "LinkedIn link post", width: 1200, height: 627, basis: "documented",
-        source: "LinkedIn Help: link post image 1200×627", zones: [],
+        source: "LinkedIn Help: link post image 1200×627", url: "https://www.linkedin.com/help/lms/answer/a567368", zones: [],
     },
     {
         id: "linkedin-banner", platform: "LinkedIn", label: "LinkedIn profile banner", width: 1584, height: 396, basis: "documented",
-        source: "LinkedIn Help: profile background 1584×396",
+        source: "LinkedIn Help: profile background 1584×396", url: "https://www.linkedin.com/help/linkedin/answer/a568217",
         zones: [{ label: "Profile photo overlaps (approx.)", kind: "covered", x: 40, y: 200, width: 400, height: 196 }],
     },
     {

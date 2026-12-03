@@ -4,25 +4,32 @@ import { notFound } from "next/navigation";
 import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { ActionWorkspace } from "@/components/action-workspace";
+import { BusinessDocumentWorkspace } from "@/components/business-document-workspace";
 import { CodeWorkspace } from "@/components/codes/code-workspace";
 import { CsvWorkspace } from "@/components/csv-workspace";
 import { FileWorkspace } from "@/components/files/file-workspace";
+import { IconWorkspace } from "@/components/image/icon-workspace";
 import { ImageCompositionWorkspace } from "@/components/image/image-composition-workspace";
 import { ImageSharingWorkspace } from "@/components/image/image-sharing-workspace";
 import { ImageWorkspace } from "@/components/image/image-workspace";
+import { PhotoWorkspace } from "@/components/image/photo-workspace";
 import { LocalEncryptionWorkspace } from "@/components/local-encryption-workspace";
 import { MarkdownWorkspace } from "@/components/markdown-workspace";
 import { MediaWorkspace } from "@/components/media/media-workspace";
 import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
 import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
 import { PdfRedactionWorkspace } from "@/components/pdf/pdf-redaction-workspace";
+import { ScreenshotWorkspace } from "@/components/screenshot/screenshot-workspace";
+import { SocialImageWorkspace } from "@/components/social/social-image-workspace";
 
 const workspaces = {
     action: ActionWorkspace,
+    "business-document": BusinessDocumentWorkspace,
     codes: CodeWorkspace,
     csv: CsvWorkspace,
     encryption: LocalEncryptionWorkspace,
     files: FileWorkspace,
+    icon: IconWorkspace,
     image: ImageWorkspace,
     "image-composition": ImageCompositionWorkspace,
     "image-sharing": ImageSharingWorkspace,
@@ -31,6 +38,9 @@ const workspaces = {
     "pdf-conversion": PdfConversionWorkspace,
     "pdf-editor": PdfEditorWorkspace,
     "pdf-redaction": PdfRedactionWorkspace,
+    photo: PhotoWorkspace,
+    screenshot: ScreenshotWorkspace,
+    "social-image": SocialImageWorkspace,
 };
 
 function isWorkspace(engine: ToolEngine): engine is keyof typeof workspaces {
@@ -69,6 +79,7 @@ export default async function ToolPage({ params }: Props) {
             <header className="space-y-1">
                 <Link
                     href={`/#${category.id}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                     <Icon className="size-3.5 text-primary" />
@@ -84,7 +95,7 @@ export default async function ToolPage({ params }: Props) {
                 <h2 className="text-xs font-medium text-muted-foreground">More {category.label.toLowerCase()} tools</h2>
                 <div className="flex flex-wrap gap-2">
                     {related.map((t) => (
-                        <Link key={t.slug} href={t.href} className="border px-2.5 py-1 text-xs hover:bg-muted">
+                        <Link key={t.slug} href={t.href} prefetch={false} className="border px-2.5 py-1 text-xs hover:bg-muted">
                             {t.title}
                         </Link>
                     ))}
