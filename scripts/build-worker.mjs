@@ -36,11 +36,6 @@ const workers = [
         output: resolve(projectRoot, 'public/workers/svg-optimizer.worker.js'),
     },
     {
-        name: 'EXIF Stripper',
-        entry: resolve(projectRoot, 'src/workers/exif-stripper.worker.ts'),
-        output: resolve(projectRoot, 'public/workers/exif-stripper.worker.js'),
-    },
-    {
         name: 'Regex',
         entry: resolve(projectRoot, 'src/workers/regex.worker.ts'),
         output: resolve(projectRoot, 'public/workers/regex.worker.js'),

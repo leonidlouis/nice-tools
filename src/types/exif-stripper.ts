@@ -30,29 +30,3 @@ export interface ImageFile {
   metadata?: MetadataSummary;
   error?: string;
 }
-
-// Worker message types
-export interface StrippingRequest {
-  id: string;
-  imageData: ArrayBuffer;
-  fileName: string;
-  mimeType: string;
-}
-
-export interface StrippingResponse {
-  id: string;
-  status: 'success' | 'error';
-  strippedData?: ArrayBuffer;
-  metadata?: MetadataSummary;
-  originalSize: number;
-  strippedSize?: number;
-  error?: string;
-}
-
-export type WorkerMessage =
-  | { type: 'strip'; payload: StrippingRequest }
-  | { type: 'init' };
-
-export type WorkerResponse =
-  | { type: 'ready' }
-  | { type: 'result'; payload: StrippingResponse };

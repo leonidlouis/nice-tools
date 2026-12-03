@@ -129,7 +129,7 @@ export default function ExifStripperPage() {
                             EXIF Stripper
                         </h1>
                         <p className="text-xs text-muted-foreground">
-                            Surgically remove GPS, camera info, and sensitive metadata — 100% private.
+                            Remove GPS, camera details, and other embedded metadata. Reopen and verify each exported image on this device.
                         </p>
                     </div>
                     {files.length > 0 && !isProcessing && (
@@ -152,6 +152,7 @@ export default function ExifStripperPage() {
                 <DropZone
                     onFilesAdded={handleFilesAdded}
                     disabled={isProcessing}
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                     descriptionText="Supports JPEG, PNG, WebP • 100% local & private"
                 />
 
@@ -194,10 +195,7 @@ export default function ExifStripperPage() {
                                                                     SCRUBBED
                                                                 </Badge>
                                                                 <span className="text-[9px] text-muted-foreground font-medium text-right">
-                                                                    {Math.round(((file.originalSize - (file.strippedSize || file.originalSize)) / file.originalSize) * 100) === 0
-                                                                        ? "Clean"
-                                                                        : `-${Math.round(((file.originalSize - (file.strippedSize || 0)) / file.originalSize) * 100)}%`
-                                                                    }
+                                                                    {formatBytes(file.strippedSize ?? file.originalSize)} export
                                                                 </span>
                                                             </div>
                                                             <Button variant="ghost" size="icon" className="size-8" onClick={() => handleDownload(file)}>
