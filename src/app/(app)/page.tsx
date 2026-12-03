@@ -4,6 +4,7 @@ import GradientText from "@/components/ui/gradient-text";
 import { SearchButton } from "@/components/tool-search";
 import { ToolLibrary } from "@/components/tool-library";
 import { StartWithFile } from "@/components/start-with-file";
+import { CategoryToolGrid } from "@/components/category-tool-grid";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { getTool, toolsByCategory } from "@/lib/catalog";
 
@@ -80,22 +81,7 @@ export default function HomePage() {
                             <Icon className="size-4 text-primary" />
                             {group.label}
                         </h2>
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                            {group.tools.map((tool) => (
-                                <Link
-                                    key={tool.slug}
-                                    href={tool.href}
-                                    prefetch={false}
-                                    className="group flex flex-col gap-1 border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                                >
-                                    <span className="flex items-center gap-2 text-sm font-semibold">
-                                        {tool.title}
-                                        <ArrowRight className="ml-auto size-3.5 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
-                                    </span>
-                                    <span className="text-xs leading-relaxed text-muted-foreground">{tool.description}</span>
-                                </Link>
-                            ))}
-                        </div>
+                        <CategoryToolGrid category={group.id} />
                     </section>
                 );
             })}
