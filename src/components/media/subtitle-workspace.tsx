@@ -67,6 +67,7 @@ export function SubtitleWorkspace({ slug }: { slug: string }) {
 function Workspace() {
   const id = useId();
   const nextKey = useRef(0);
+  const importRequest = useRef(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [doc, setDoc] = useState<SubtitleDocument | null>(null);
@@ -83,6 +84,7 @@ function Workspace() {
   const [notice, setNotice] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [videoName, setVideoName] = useState('');
+  const [videoError, setVideoError] = useState(false);
   const [timeMs, setTimeMs] = useState(0);
 
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
@@ -135,21 +137,25 @@ function Workspace() {
   async function importFile(files: File[]) {
     const file = files[0];
     if (!file) return;
+    const request = ++importRequest.current;
     try {
-      loadSource(await readSubtitleFile(file), file.name);
+      const source = await readSubtitleFile(file);
+      if (request === importRequest.current) loadSource(source, file.name);
     } catch (cause) {
+      if (request !== importRequest.current) return;
       setNotice('');
       setError(message(cause, `Could not read ${file.name}.`));
     }
   }
 
   function importPaste() {
+    importRequest.current++;
     try {
       if (!paste.trim()) throw new Error('Paste SRT or WebVTT text first.');
       if (new TextEncoder().encode(paste).length > SUBTITLE_MAX_BYTES) {
         throw new Error(`Pasted text is larger than ${Math.round(SUBTITLE_MAX_BYTES / 1_000_000)} MB. Split it before importing.`);
       }
-      loadSource(paste.replace(/^﻿/, ''), 'pasted subtitles');
+      loadSource(paste, 'pasted subtitles');
       setPaste('');
     } catch (cause) {
       setNotice('');
@@ -158,6 +164,7 @@ function Workspace() {
   }
 
   function startBlank() {
+    importRequest.current++;
     load({ format: 'srt', cues: [] }, 'subtitles', 'Started a blank subtitle file. Add a cue to begin.');
   }
 
@@ -236,12 +243,14 @@ function Workspace() {
     if (!file) return;
     setVideoUrl(URL.createObjectURL(file));
     setVideoName(file.name);
+    setVideoError(false);
     setTimeMs(0);
   }
 
   function clearVideo() {
     setVideoUrl('');
     setVideoName('');
+    setVideoError(false);
     setTimeMs(0);
   }
 
@@ -336,16 +345,18 @@ function Workspace() {
                 className="max-h-80 w-full"
                 onTimeUpdate={event => setTimeMs(Math.round(event.currentTarget.currentTime * 1000))}
                 onSeeked={event => setTimeMs(Math.round(event.currentTarget.currentTime * 1000))}
+                onError={() => setVideoError(true)}
               />
               {captions.length > 0 && (
                 <div className="pointer-events-none absolute inset-x-2 bottom-12 flex flex-col items-center gap-1" aria-live="off" data-testid="subtitle-caption">
                   {captions.map((caption, index) => (
-                    <p key={index} className="max-w-full bg-black/75 px-2 py-0.5 text-center text-sm whitespace-pre-line text-white sm:text-base">{caption}</p>
+                    <p key={index} className="max-w-full wrap-anywhere bg-black/75 px-2 py-0.5 text-center text-sm whitespace-pre-line text-white sm:text-base">{caption}</p>
                   ))}
                 </div>
               )}
             </div>
           )}
+          {videoError && <p role="status" className="text-xs text-muted-foreground">This video could not play in your browser. You can still edit and download the subtitles.</p>}
         </section>
       </div>
 
@@ -494,6 +505,7 @@ function Workspace() {
                 </Button>
               </div>
               {draftError && <p className="text-xs text-muted-foreground">Fix the selected cue before exporting.</p>}
+              {exportFormat !== format && <p className="text-xs text-muted-foreground">Conversion keeps the text and timing and removes format-specific styling and placement.</p>}
             </section>
           </>
         )}
