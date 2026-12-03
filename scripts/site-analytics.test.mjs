@@ -23,7 +23,7 @@ process.env.NEXT_PUBLIC_POSTHOG_KEY = 'fixture-token'
 process.env.NEXT_PUBLIC_POSTHOG_HOST = 'https://eu.posthog.com'
 globalThis.fetch = async (url, options) => {
   requests.push({ url: String(url), data: JSON.parse(options.body), options })
-  return Response.json({ status: 1 })
+  return Response.json({ status: 'Ok' })
 }
 console.info = line => { logs.push(JSON.parse(line)) }
 after(() => {

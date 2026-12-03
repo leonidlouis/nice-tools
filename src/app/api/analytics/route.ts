@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     })
     if (!response.ok) return new Response(null, { status: 502 })
     const result: unknown = await response.json()
-    if (!result || typeof result !== 'object' || !('status' in result) || result.status !== 1) {
+    if (!result || typeof result !== 'object' || !('status' in result) || result.status !== 'Ok') {
       return new Response(null, { status: 502 })
     }
     return new Response(null, { status: 204, headers: { 'X-Analytics-Forwarded': 'posthog' } })
