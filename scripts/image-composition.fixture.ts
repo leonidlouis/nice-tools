@@ -3,11 +3,12 @@
 import { decodeImage, readKind, releaseEncoders, zipFiles, type DecodedImage } from "../src/lib/image-engine";
 import {
     applyEffect,
-    drawSheetPage,
+    drawSheetItem,
     encodeVerified,
     readPixels,
     renderCombine,
     sheetLayout,
+    startSheetPage,
     splitImage,
     type Verified,
 } from "../src/lib/image-composition";
@@ -67,13 +68,14 @@ async function run() {
         const grid = await renderCombine([photo, alpha, photo], { direction: "grid", columns: 2, gap: 4, match: false, background: "#000000" }, "jpeg", 85);
         out.combineGrid = await summary(grid);
         // Oversized layouts scale down to the limits instead of failing.
-        const big = { ...photo, width: 12000, height: 9000 } as DecodedImage;
+        const big = { ...photo, width: 12000, height: 4000 } as DecodedImage;
         const huge = await renderCombine([big, big], { direction: "horizontal", columns: 2, gap: 0, match: false, background: "#ffffff" }, "png", 90);
         out.combineHuge = await summary(huge);
 
         const layout = sheetLayout(13, { paper: "a4", landscape: false, dpi: 150, columns: 4, captions: true });
-        const page = drawSheetPage(layout, Array.from({ length: Math.min(13, layout.perPage) }, (_, index) => ({ image: index % 2 ? alpha : photo, caption: `image-${index}.png`, index })));
-        const sheet = await encodeVerified(page, "png", 90);
+        const page = startSheetPage(layout);
+        for (let index = 0; index < Math.min(13, layout.perPage); index++) drawSheetItem(page.ctx, layout, index % 2 ? alpha : photo, `image-${index}.png`, index);
+        const sheet = await encodeVerified(page.canvas, "png", 90);
         const sheetPixels = await readPixels(sheet.blob);
         out.sheet = { ...(await summary(sheet)), pages: layout.pages, perPage: layout.perPage, corner: at(sheetPixels, 2, 2) };
 

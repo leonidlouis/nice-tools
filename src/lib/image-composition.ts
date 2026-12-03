@@ -51,6 +51,8 @@ export const LIMITS = {
     maxInputPixels: 50_000_000,
     /** Any single output canvas. */
     maxOutputPixels: 40_000_000,
+    /** Combine holds every decoded input at once. */
+    maxCombinePixels: 120_000_000,
     maxSide: 16_384,
     maxGrid: 20,
     maxRegions: 20,
@@ -321,12 +323,13 @@ export function pixelateRegion(data: Uint8ClampedArray, width: number, height: n
 
 // ------------------------------------------------------------------ canvas helpers
 
-export function createCanvas(width: number, height: number) {
+/** `readback` marks canvases whose pixels are read on the CPU (watermark check, pixelation). */
+export function createCanvas(width: number, height: number, readback = false) {
     checkOutputSize(width, height);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext("2d", { willReadFrequently: false });
+    const ctx = canvas.getContext("2d", { willReadFrequently: readback });
     if (!ctx) throw new Error("This browser could not create a drawing canvas.");
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -447,6 +450,10 @@ export async function renderCombine(
     format: RasterFormat,
     quality: number,
 ): Promise<Verified> {
+    const total = images.reduce((sum, img) => sum + img.width * img.height, 0);
+    if (total > LIMITS.maxCombinePixels) {
+        throw new Error(`These images add up to ${(total / 1e6).toFixed(0)} megapixels; combine at most ${LIMITS.maxCombinePixels / 1e6} at once.`);
+    }
     const layout = combineLayout(images, options);
     const { canvas, ctx } = createCanvas(layout.width, layout.height);
     if (options.background === "transparent") prepare(ctx, format, "#ffffff");
@@ -461,31 +468,29 @@ export async function renderCombine(
     return encodeVerified(canvas, format, quality);
 }
 
-/** Draw one contact-sheet page from already-decoded images. */
-export function drawSheetPage(
-    layout: SheetLayout,
-    items: { image: DecodedImage; caption: string; index: number }[],
-) {
-    const { canvas, ctx } = createCanvas(layout.pageWidth, layout.pageHeight);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (const { image, caption, index } of items) {
-        const { x, y } = layout.place(index);
-        const frame = { x, y, ...layout.frame };
-        ctx.fillStyle = "#f2f2f2";
-        ctx.fillRect(frame.x, frame.y, frame.width, frame.height);
-        const fit = containIn(image.width, image.height, frame);
-        ctx.drawImage(image.source, fit.x, fit.y, fit.width, fit.height);
-        if (layout.captionSize) {
-            ctx.fillStyle = "#222222";
-            ctx.font = `${layout.captionSize}px ui-sans-serif, system-ui, sans-serif`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "top";
-            const text = ellipsize(ctx, `${index + 1}. ${caption}`, frame.width);
-            ctx.fillText(text, frame.x + frame.width / 2, frame.y + frame.height + Math.round(layout.captionSize * 0.4));
-        }
-    }
-    return canvas;
+/** A blank white contact-sheet page. */
+export function startSheetPage(layout: SheetLayout) {
+    const page = createCanvas(layout.pageWidth, layout.pageHeight);
+    page.ctx.fillStyle = "#ffffff";
+    page.ctx.fillRect(0, 0, layout.pageWidth, layout.pageHeight);
+    return page;
+}
+
+/** Draw item `index` into its frame on the current page, so callers can decode and close one image at a time. */
+export function drawSheetItem(ctx: CanvasRenderingContext2D, layout: SheetLayout, image: DecodedImage, caption: string, index: number) {
+    const { x, y } = layout.place(index);
+    const frame = { x, y, ...layout.frame };
+    ctx.fillStyle = "#f2f2f2";
+    ctx.fillRect(frame.x, frame.y, frame.width, frame.height);
+    const fit = containIn(image.width, image.height, frame);
+    ctx.drawImage(image.source, fit.x, fit.y, fit.width, fit.height);
+    if (!layout.captionSize) return;
+    ctx.fillStyle = "#222222";
+    ctx.font = `${layout.captionSize}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const text = ellipsize(ctx, `${index + 1}. ${caption}`, frame.width);
+    ctx.fillText(text, frame.x + frame.width / 2, frame.y + frame.height + Math.round(layout.captionSize * 0.4));
 }
 
 function ellipsize(ctx: CanvasRenderingContext2D, text: string, max: number) {
@@ -542,7 +547,7 @@ export async function applyEffect(image: DecodedImage, effect: Effect, format: R
     if (!effectFormats(effect.mode).includes(format)) format = "png";
     const { width: W, height: H } = image;
     const size = effectSize(effect, W, H);
-    const { canvas, ctx } = createCanvas(size.width, size.height);
+    const { canvas, ctx } = createCanvas(size.width, size.height, effect.mode === "image-watermark" || effect.mode === "image-pixelate");
     const tol = tolerance(format);
     let check: PixelCheck | undefined;
 
