@@ -1,20 +1,11 @@
 // Demo Clip Pack: a WebM, an animated WebP and a poster from one range of one clip.
 // Each variant is exported and checked on its own, so one failing encoder keeps the others.
-import { captureFrames, IMAGE_FORMATS, openVideo, type ImageFormat } from './clip-frames'
+import { captureFrames, openVideo } from './clip-frames'
 import { validateRange } from './clip-ffmpeg'
 import { runClipEdit } from './clip-runner'
-import { CLIP_LIMITS, type TimeRange } from './clip-types'
+import { CLIP_LIMITS, IMAGE_FORMATS, type ImageFormat, type PackVariant, type TimeRange } from './clip-types'
 import { inspectMedia } from './media-inspection'
 import type { VideoConversionProgress } from '@/types/video-conversion'
-
-export type PackVariant = 'webm' | 'webp' | 'poster'
-export const PACK_VARIANTS: PackVariant[] = ['poster', 'webm', 'webp']
-
-export const PACK_LABELS: Record<PackVariant, string> = {
-  webm: 'WebM video',
-  webp: 'Animated WebP',
-  poster: 'Poster image',
-}
 
 export type PackSettings = {
   range: TimeRange

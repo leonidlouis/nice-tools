@@ -5,9 +5,9 @@ import { AlertCircle, CheckCircle2, Circle, Loader2, LocateFixed } from 'lucide-
 import { useObjectUrl } from '@/components/image/shared';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { IMAGE_FORMATS, type ImageFormat, type VideoSource } from '@/lib/clip-frames';
-import { PACK_LABELS, PACK_VARIANTS, type PackOutcome, type PackVariant } from '@/lib/clip-pack';
-import { CLIP_LIMITS, type TimeRange } from '@/lib/clip-types';
+import type { VideoSource } from '@/lib/clip-frames';
+import type { PackOutcome } from '@/lib/clip-pack';
+import { CLIP_LIMITS, IMAGE_FORMATS, PACK_LABELS, type ImageFormat, type PackVariant, type TimeRange } from '@/lib/clip-types';
 import {
   baseName,
   CheckField,
@@ -32,6 +32,7 @@ type VariantState = { status: 'waiting' | 'working' } | PackOutcome;
 
 const WIDTHS = [1920, 1280, 960, 720, 640, 480, 320];
 const FPS = [8, 10, 12, 15, 20, 24];
+const PACK_VARIANTS: PackVariant[] = ['poster', 'webm', 'webp'];
 
 /** Keeps the decoder for the chosen file open and shows the exact poster frame. */
 function usePosterPreview(file: File | null, enabled: boolean, time: number) {

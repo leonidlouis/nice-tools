@@ -1,15 +1,7 @@
 // Decoded video frames through Mediabunny and WebCodecs: stills, contact sheets and posters.
 import { ALL_FORMATS, BlobSource, CanvasSink, Input, type InputVideoTrack } from 'mediabunny'
 import { validateMediaFile } from './media-formats'
-import { CLIP_LIMITS, type TimeRange } from './clip-types'
-
-export type ImageFormat = 'png' | 'jpeg' | 'webp'
-
-export const IMAGE_FORMATS: Record<ImageFormat, { label: string; mimeType: string; extension: string }> = {
-  png: { label: 'PNG', mimeType: 'image/png', extension: 'png' },
-  jpeg: { label: 'JPEG', mimeType: 'image/jpeg', extension: 'jpg' },
-  webp: { label: 'WebP', mimeType: 'image/webp', extension: 'webp' },
-}
+import { CLIP_LIMITS, IMAGE_FORMATS, type ImageFormat, type TimeRange } from './clip-types'
 
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 
