@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
+import { TOOL_REFERENCES } from "@/lib/catalog-wave-5";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { ActionWorkspace } from "@/components/action-workspace";
 import { BusinessDocumentWorkspace } from "@/components/business-document-workspace";
@@ -14,12 +15,14 @@ import { ImageCompositionWorkspace } from "@/components/image/image-composition-
 import { ImageSharingWorkspace } from "@/components/image/image-sharing-workspace";
 import { ImageWorkspace } from "@/components/image/image-workspace";
 import { PhotoWorkspace } from "@/components/image/photo-workspace";
+import { QuickImageWorkspace } from "@/components/image/quick-image-workspace";
 import { LocalEncryptionWorkspace } from "@/components/local-encryption-workspace";
 import { MarkdownWorkspace } from "@/components/markdown-workspace";
 import { ClipWorkspace } from "@/components/media/clip-workspace";
 import { MediaWorkspace } from "@/components/media/media-workspace";
 import { PdfConversionWorkspace } from "@/components/pdf/pdf-conversion-workspace";
 import { PdfEditorWorkspace } from "@/components/pdf/pdf-editor-workspace";
+import { PdfLayoutWorkspace } from "@/components/pdf/pdf-layout-workspace";
 import { PdfRedactionWorkspace } from "@/components/pdf/pdf-redaction-workspace";
 import { ScreenshotWorkspace } from "@/components/screenshot/screenshot-workspace";
 import { SocialImageWorkspace } from "@/components/social/social-image-workspace";
@@ -41,8 +44,10 @@ const workspaces = {
     media: MediaWorkspace,
     "pdf-conversion": PdfConversionWorkspace,
     "pdf-editor": PdfEditorWorkspace,
+    "pdf-layout": PdfLayoutWorkspace,
     "pdf-redaction": PdfRedactionWorkspace,
     photo: PhotoWorkspace,
+    "quick-image": QuickImageWorkspace,
     screenshot: ScreenshotWorkspace,
     "social-image": SocialImageWorkspace,
 };
@@ -77,6 +82,7 @@ export default async function ToolPage({ params }: Props) {
     const category = CATEGORIES.find((c) => c.id === tool.category)!;
     const Icon = CATEGORY_ICONS[tool.category];
     const related = TOOLS.filter((t) => t.category === tool.category && t.slug !== tool.slug).slice(0, 8);
+    const reference = TOOL_REFERENCES[tool.slug];
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
@@ -94,6 +100,12 @@ export default async function ToolPage({ params }: Props) {
             </header>
 
             <Workspace slug={tool.slug} />
+
+            {reference && (
+                <a href={reference.href} target="_blank" rel="noreferrer" className="inline-block text-xs text-primary underline underline-offset-2">
+                    {reference.label}
+                </a>
+            )}
 
             <nav aria-label="Related tools" className="space-y-2 border-t pt-6">
                 <h2 className="text-xs font-medium text-muted-foreground">More {category.label.toLowerCase()} tools</h2>
