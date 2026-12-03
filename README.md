@@ -37,7 +37,7 @@ Batch compress images entirely in your browser using WebAssembly.
 | Animations | Motion (Framer Motion) |
 | Concurrency | Web Workers (parallel, pool-based) |
 | Downloads | Browser Blob API, JSZip |
-| Analytics | PostHog (anonymous, privacy-respecting) |
+| Analytics | PostHog and first-party pageview, export, and performance logs |
 | Build | Turbopack, esbuild (worker bundling) |
 
 ---
@@ -97,7 +97,8 @@ docker run -p 3000:3000 tools-bylouis
 
 - **Zero uploads** — images and data never leave your browser
 - **Works offline** after initial page load
-- **Anonymous telemetry** via PostHog (aggregate usage stats only — no personal data, no image content, no filenames)
+- **Site analytics** report public page paths, event names, and numeric web performance timings to PostHog. The visit ID is kept in browser memory. Do Not Track and Global Privacy Control turn off reporting.
+- **First-party analytics** record pageviews, exports, and performance timings as identifier-free JSON lines. On the VPS, filter the container logs for `"source":"site-analytics"`.
 
 ---
 

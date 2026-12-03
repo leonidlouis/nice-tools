@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadBlob } from "@/lib/download";
+import { sendEvent } from "@/lib/analytics";
 
 /**
  * Generic single-tool workspace for text/file actions. Field values and files
@@ -42,6 +43,7 @@ export function ActionWorkspace({ slug, fields, module }: { slug: string; fields
                 if (id !== runId.current) return;
                 setOutput(result);
                 setError(null);
+                if (focusError) sendEvent("tool_run");
             } catch (e) {
                 if (id !== runId.current) return;
                 setOutput(null);

@@ -20,7 +20,7 @@ export default function SettingsPage() {
       <LocalSettings />
       <section className="space-y-2 border-t pt-4" aria-label="Privacy">
         <h2 className="text-sm font-semibold">Privacy</h2>
-        <p className="text-sm text-muted-foreground">This site processes files, pasted text, and results on your device. Site analytics use the public tool path and a limited set of events. Filenames, URL parameters, and your inputs stay out of analytics.</p>
+        <p className="text-sm text-muted-foreground">Files, pasted text, and results stay on your device. Site analytics use the public page path, basic actions, and page performance timings. Analytics respect Do Not Track and Global Privacy Control.</p>
       </section>
     </div>
   );

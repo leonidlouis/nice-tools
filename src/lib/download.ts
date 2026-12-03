@@ -1,3 +1,5 @@
+import { sendEvent } from "./analytics";
+
 /** Save a locally generated blob through a temporary object URL. */
 export function downloadBlob(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
@@ -7,5 +9,6 @@ export function downloadBlob(blob: Blob, filename: string) {
     document.body.appendChild(a);
     a.click();
     a.remove();
+    sendEvent("tool_export");
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
