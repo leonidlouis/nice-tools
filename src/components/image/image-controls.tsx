@@ -50,7 +50,7 @@ function FormatControl({ settings, onChange }: Part) {
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="original">Same as input</SelectItem>
+                    <SelectItem value="original">Same as input (PNG for GIF, BMP, AVIF, HEIC)</SelectItem>
                     {(Object.keys(FORMAT_INFO) as (keyof typeof FORMAT_INFO)[]).map((f) => (
                         <SelectItem key={f} value={f}>
                             {FORMAT_INFO[f].label}
