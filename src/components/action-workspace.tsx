@@ -147,7 +147,7 @@ export function ActionWorkspace({ slug }: { slug: string }) {
                         </Button>
                     </div>
                 </div>
-                <p aria-live="polite" className="min-h-4 text-xs text-muted-foreground">
+                <p aria-live="polite" className="text-xs text-muted-foreground empty:sr-only">
                     {output?.summary ?? ""}
                 </p>
                 {error && touched ? (

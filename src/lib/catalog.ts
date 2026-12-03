@@ -1,10 +1,12 @@
 // Single public catalog: home, sidebar, sitemap, command search and /tools/[slug]
 // all read from here. Slugs for Wave 1 actions match the feature matrix rows.
 
+import { WAVE_2_CATALOG } from "./catalog-wave-2";
+
 export const CATEGORIES = [
     { id: "images", label: "Images" },
     { id: "design", label: "Design & SVG" },
-    { id: "data", label: "JSON" },
+    { id: "data", label: "Data" },
     { id: "developer", label: "Developer" },
     { id: "text", label: "Text" },
     { id: "security", label: "Security" },
@@ -20,7 +22,7 @@ export type CategoryId = (typeof CATEGORIES)[number]["id"];
  * - image: image/SVG workspace in src/components/image
  * - recipe: saved batch recipe page
  */
-export type ToolEngine = "route" | "action" | "image" | "recipe";
+export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "markdown";
 
 export type Tool = {
     slug: string;
@@ -201,6 +203,9 @@ export const TOOLS: readonly Tool[] = [
     ...group("utilities", "route", [
         { slug: "unit-converter", title: "Unit Converter", description: "Convert CSS units and data sizes.", keywords: "px, rem, em, bytes, kb, mb" },
     ]),
+    ...WAVE_2_CATALOG.flatMap(({ category, engine, entries }) =>
+        group(category, engine, entries.map(([slug, title, description, covers]) => ({ slug, title, description, covers }))),
+    ),
 ];
 
 export function getTool(slug: string): Tool | undefined {
