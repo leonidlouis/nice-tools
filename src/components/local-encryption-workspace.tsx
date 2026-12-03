@@ -12,6 +12,8 @@ import { downloadBlob } from '@/lib/download';
 import { ENCRYPTION_LIMIT } from '@/lib/local-encryption';
 
 type Output = { name: string; blob: Blob; text?: string };
+const textLimit = 1_000_000;
+const ciphertextLimit = 4 * Math.ceil((3 * textLimit + 64) / 3) + 7;
 
 export function LocalEncryptionWorkspace({ slug }: { slug: string }) {
   const id = useId();
@@ -41,12 +43,14 @@ export function LocalEncryptionWorkspace({ slug }: { slug: string }) {
         const name = decrypt ? file.name.replace(/\.ntenc$/i, '') || 'decrypted-file' : `${file.name}.ntenc`;
         setResult({ name, blob: new Blob([output], { type: 'application/octet-stream' }) });
       } else if (!isFile) {
-        if (input.length > 1_000_000) throw new Error('Enter up to 1,000,000 characters.');
         let text: string;
         if (decrypt) {
-          const bytes = Uint8Array.from(atob(input.replace(/^NTENC1:/, '')), character => character.charCodeAt(0));
-          text = new TextDecoder('utf-8', { fatal: true }).decode(await decryptLocal(bytes.buffer, password));
+          const encoded = input.replace(/\s/g, '');
+          if (encoded.length > ciphertextLimit) throw new Error('The encrypted text exceeds the supported size.');
+          const bytes = Uint8Array.from(atob(encoded.replace(/^NTENC1:/, '')), character => character.charCodeAt(0));
+          text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await decryptLocal(bytes.buffer, password));
         } else {
+          if (input.length > textLimit) throw new Error('Enter up to 1,000,000 characters.');
           const { base64 } = await import('@/lib/encoding-tool-actions');
           text = `NTENC1:${base64(await encryptLocal(new TextEncoder().encode(input).buffer, password))}`;
         }
