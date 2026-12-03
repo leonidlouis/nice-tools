@@ -98,7 +98,7 @@ export function SearchButton({ className }: { className?: string }) {
             className={cn("justify-start gap-2 text-muted-foreground", className)}
         >
             <Search />
-            <span className="flex-1 text-left">Search tools…</span>
+            <span className="min-w-0 flex-1 truncate text-left">Search tools…</span>
             <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
         </Button>
     );

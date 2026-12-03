@@ -17,8 +17,8 @@ export default function AppLayout({
                     <SidebarInset className="min-w-0">
                         <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
                             <SidebarTrigger className="-ml-1" />
-                            <SearchButton className="w-full max-w-xs sm:w-72" />
-                            <div className="ml-auto">
+                            <SearchButton className="min-w-0 flex-1 sm:w-72 sm:flex-none" />
+                            <div className="ml-auto shrink-0">
                                 <ThemeToggle />
                             </div>
                         </header>

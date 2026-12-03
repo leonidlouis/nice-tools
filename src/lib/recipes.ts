@@ -81,7 +81,7 @@ export function parseRecipe(value: unknown): SavedRecipe | null {
         maxWidth === undefined ||
         maxHeight === undefined ||
         typeof s.format !== "string" ||
-        !(s.format in FORMAT_INFO) ||
+        !Object.hasOwn(FORMAT_INFO, s.format) ||
         !Number.isInteger(s.quality) ||
         (s.quality as number) < 1 ||
         (s.quality as number) > 100 ||
@@ -150,8 +150,8 @@ export async function runWebImagesRecipe(
                         if (res.status !== "success" || !res.optimizedSvgString) throw new Error(res.error || "SVG optimization failed.");
                         svg = res.optimizedSvgString;
                     }
-                    const check = sanitizeSvg(svg); // output must still parse as SVG
-                    result = { ...base, status: "ok", output: names.take(baseName(file.name), "svg"), blob: new Blob([svg], { type: "image/svg+xml" }), width: check.width, height: check.height };
+                    const check = sanitizeSvg(svg); // output must still parse as SVG; ship the re-sanitized markup
+                    result = { ...base, status: "ok", output: names.take(baseName(file.name), "svg"), blob: new Blob([check.svg], { type: "image/svg+xml" }), width: check.width, height: check.height };
                 } else {
                     const out = await processImage(file, {
                         ...DEFAULT_SETTINGS,
