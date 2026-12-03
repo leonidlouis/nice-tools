@@ -117,3 +117,104 @@ test('keeps __proto__ as an ordinary member when patching', async () => {
   await assert.rejects(run('json-merge-patch', '{"a":1}', { patch: '{"a":' }), /Merge patch is not valid/)
   await assert.rejects(run('json-merge-patch', '', { patch: '{}' }), /Enter Target JSON/)
 })
+
+test('transposes rows and columns, keeping quoted cells and formula protection', async () => {
+  const result = await run('csv-transpose', 'metric,Jan,Feb\nvisits,"1,200",980\nnote,"two\nlines",=SUM(A1)')
+  assert.equal(result.text, 'metric,visits,note\r\nJan,"1,200","two\nlines"\r\nFeb,980,\'=SUM(A1)')
+  assert.match(result.summary, /3 rows became 3 columns/)
+  assert.match(result.summary, /1 field escaped/)
+  const headerless = await run('csv-transpose', 'a;b;c', { hasHeader: 'false', delimiter: 'Semicolon' })
+  assert.equal(headerless.text, '"a"\r\n"b"\r\n"c"')
+  assert.equal(headerless.extension, 'csv')
+})
+
+const sales = 'region,product,amount\nNorth,Olives,0.1\nNorth,Olives,0.2\nNorth,Lemons,5\nSouth,Lemons,-1.5\nsouth ,Olives,\n,Lemons,2\nEast,Figs,10'
+
+test('pivots categorical rows and columns into counts with totals', async () => {
+  const counts = await run('csv-pivot-table', sales, { rowColumn: 'region', columnColumn: 'product' })
+  assert.equal(counts.text, [
+    'region,Figs,Lemons,Olives,Total',
+    '(blank),0,1,0,1',
+    'East,1,0,0,1',
+    'North,0,1,2,3',
+    'South,0,1,0,1',
+    'south,0,0,1,1',
+    'Total,1,3,3,7',
+  ].join('\r\n'))
+  assert.match(counts.summary, /Count by region and product/)
+  const single = await run('csv-pivot-table', sales, { rowColumn: '2' })
+  assert.equal(single.text, 'product,Count\r\nFigs,1\r\nLemons,3\r\nOlives,3\r\nTotal,7')
+})
+
+test('sums and averages exact decimals and skips blank values', async () => {
+  const sum = await run('csv-pivot-table', sales, { rowColumn: 'region', columnColumn: 'product', aggregate: 'Sum', valueColumn: 'amount' })
+  assert.equal(sum.text, [
+    'region,Figs,Lemons,Olives,Total',
+    '(blank),,2,,2',
+    'East,10,,,10',
+    'North,,5,0.3,5.3',
+    "South,,'-1.5,,'-1.5",
+    'south,,,,',
+    'Total,10,5.5,0.3,15.8',
+  ].join('\r\n'))
+  assert.match(sum.summary, /Sum of amount by region and product · 1 blank value skipped · 2 fields escaped/)
+  const plain = await run('csv-pivot-table', sales, { rowColumn: 'region', aggregate: 'Sum', valueColumn: 'amount', safeExport: 'false' })
+  assert.match(plain.text, /\r\nSouth,-1.5\r\n/)
+  const average = await run('csv-pivot-table', sales, { rowColumn: 'product', aggregate: 'Average', valueColumn: 'amount' })
+  assert.equal(average.text, 'product,Average of amount\r\nFigs,10\r\nLemons,1.833333\r\nOlives,0.15\r\nTotal,2.633333')
+  await assert.rejects(run('csv-pivot-table', 'k,v\na,1\nb,1e3', { aggregate: 'Sum', valueColumn: 'v' }), /Row 3: "1e3" in v is not a plain number/)
+  await assert.rejects(run('csv-pivot-table', 'k,v\na,1', { aggregate: 'Sum' }), /column name/)
+  await assert.rejects(run('csv-pivot-table', 'k,v\na,1', { rowColumn: 'missing' }), /existing column/)
+})
+
+test('never lets a category named Total collide with the totals column', async () => {
+  const result = await run('csv-pivot-table', 'k,c\na,Total\na,x', { rowColumn: 'k', columnColumn: 'c' })
+  assert.equal(result.text, 'k,Total,x,Total 2\r\na,1,1,2\r\nTotal,1,1,2')
+})
+
+test('unpivots wide columns into attribute and value rows', async () => {
+  const wide = 'region,manager,2025,2026\nNorth,Ada,10,12\nSouth,Lin,,7'
+  const long = await run('csv-unpivot', wide, { idColumns: 'region, manager' })
+  assert.equal(long.text, 'region,manager,attribute,value\r\nNorth,Ada,2025,10\r\nNorth,Ada,2026,12\r\nSouth,Lin,2025,\r\nSouth,Lin,2026,7')
+  assert.match(long.summary, /2 rows × 2 columns unpivoted to 4 rows/)
+  const picked = await run('csv-unpivot', wide, { idColumns: '1', valueColumns: '2026', variableName: 'year', valueName: 'sales', skipBlank: 'true' })
+  assert.equal(picked.text, 'region,year,sales\r\nNorth,2026,12\r\nSouth,2026,7')
+  await assert.rejects(run('csv-unpivot', wide, { idColumns: '1', valueColumns: '1,3' }), /both an identifier/)
+  await assert.rejects(run('csv-unpivot', wide, { idColumns: '1,2,3,4' }), /at least one column/)
+  await assert.rejects(run('csv-unpivot', wide, { idColumns: '1', variableName: 'region' }), /must differ/)
+  await assert.rejects(run('csv-unpivot', 'a,a\n1,2'), /repeats the header/)
+})
+
+const products = 'sku,name,price\nA1,Olives,4.50\nB2,Lemons,2\nC3,Figs,7\n,Unknown,1'
+const stock = 'code;warehouse;price\nA1 ;Lisbon;4.25\nA1;Porto;4.40\nC3;Lisbon;6.90\n;Nowhere;0'
+
+test('inner and left joins keep every duplicate match and suffix clashing headers', async () => {
+  const inner = await run('csv-join', undefined, { left: products, right: stock, leftKey: 'sku', rightKey: 'code' })
+  assert.equal(inner.text, [
+    'sku,name,price,warehouse,price (right)',
+    'A1,Olives,4.50,Lisbon,4.25',
+    'A1,Olives,4.50,Porto,4.40',
+    'C3,Figs,7,Lisbon,6.90',
+  ].join('\r\n'))
+  assert.equal(inner.summary, '3 rows × 5 columns · 2 left rows matched · 2 left rows dropped · 1 right key matched more than one row')
+  const left = await run('csv-join', undefined, { left: products, right: stock, leftKey: '1', rightKey: '1', joinType: 'Left join' })
+  assert.equal(left.text, [
+    'sku,name,price,warehouse,price (right)',
+    'A1,Olives,4.50,Lisbon,4.25',
+    'A1,Olives,4.50,Porto,4.40',
+    'B2,Lemons,2,,',
+    'C3,Figs,7,Lisbon,6.90',
+    ',Unknown,1,,',
+  ].join('\r\n'))
+  assert.match(left.summary, /2 left rows kept without a match/)
+})
+
+test('join can reject duplicate right keys and reads either side from a file', async () => {
+  await assert.rejects(run('csv-join', undefined, { left: products, right: stock, leftKey: 'sku', rightKey: 'code', duplicates: 'Stop with an error' }),
+    /repeats 1 key: "A1" \(2 rows\)/)
+  const file = new File(['sku,qty\nB2,=1+1'], 'right.csv', { type: 'text/csv' })
+  const joined = await run('csv-join', undefined, { left: products, leftKey: 'sku' }, { rightFile: file })
+  assert.equal(joined.text, "sku,name,price,qty\r\nB2,Lemons,2,'=1+1")
+  await assert.rejects(run('csv-join', undefined, { left: products, right: 'a,b\n"open' }), /^Error: Right CSV: .*closing quote/)
+  await assert.rejects(run('csv-join', undefined, { left: products, right: stock, leftKey: 'sku' }), /existing column/)
+})
