@@ -1,95 +1,22 @@
 import Link from "next/link";
-import { ImageDown, Video, ArrowRight, Blocks, KeyRound, Fingerprint, ShieldCheck, Clock, Zap, Palette, ShieldOff, Ruler } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import GradientText from "@/components/ui/gradient-text";
+import { SearchButton } from "@/components/tool-search";
+import { CATEGORY_ICONS } from "@/components/category-icon";
+import { getTool, toolsByCategory } from "@/lib/catalog";
 
 export default function HomePage() {
-    const toolGroups = [
-        {
-            name: "Media",
-            tools: [
-                {
-                    title: "Image Compressor",
-                    description: "Compress images in your browser.",
-                    href: "/image-compressor",
-                    icon: ImageDown,
-                },
-                {
-                    title: "Video Converter",
-                    description: "Convert videos to WebM, WebP, GIFV, or GIF formats.",
-                    href: "/video-converter",
-                    icon: Video,
-                },
-                /* {
-                    title: "SVG Optimizer",
-                    description: "Aggressively minify SVGs while keeping visual quality.",
-                    href: "/svg-optimizer",
-                    icon: Zap,
-                },
-                {
-                    title: "EXIF Stripper",
-                    description: "Surgically strip sensitive metadata from your images.",
-                    href: "/exif-stripper",
-                    icon: ShieldOff,
-                },
-                {
-                    title: "Color Palette",
-                    description: "Accessibility-first palette generator with contrast checking.",
-                    href: "/color-palette",
-                    icon: Palette,
-                }, */
-            ]
-        },
-        {
-            name: "Misc",
-            tools: [
-                {
-                    title: "Password Generator",
-                    description: "Generate secure, high-entropy passwords, directly in your browser",
-                    href: "/password-generator",
-                    icon: KeyRound,
-                },
-            ]
-        },
-        {
-            name: "Devtools",
-            tools: [
-                {
-                    title: "Cron Visualizer",
-                    description: "Build and understand crontab expressions visually.",
-                    href: "/cron-visualizer",
-                    icon: Clock,
-                },
-                /* {
-                    title: "Unit Converter",
-                    description: "Fast, multi-directional converter for dev-specific units.",
-                    href: "/unit-converter",
-                    icon: Ruler,
-                },
-                {
-                    title: "JWT Debugger",
-                    description: "Decode and analyze JSON Web Tokens locally.",
-                    href: "/jwt-debugger",
-                    icon: ShieldCheck,
-                }, */
-                {
-                    title: "UUID Generator",
-                    description: "Generate v4 and v7 UUIDs in bulk.",
-                    href: "/uuid-generator",
-                    icon: Fingerprint,
-                },
-            ]
-        }
-    ];
+    const groups = toolsByCategory();
+    const recipe = getTool("web-images")!;
 
     return (
-        <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-10 w-full animate-in fade-in duration-500">
-            {/* Hero */}
-            <div className="flex flex-col gap-3">
-                <h1 className="text-3xl font-bold tracking-tight">
+        <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-6 sm:py-8 animate-in fade-in duration-500">
+            <section className="flex flex-col gap-4">
+                <h1 className="font-heading text-3xl font-bold tracking-tight">
                     <span>pleasant to use tools,&nbsp;</span>
                     <a href="https://bylouis.io" target="_blank" rel="noopener noreferrer">
                         <GradientText
-                            colors={["#6366f1", "#a855f7", "#ec4899", "#a855f7", "#6366f1"]}
+                            colors={["#0d9488", "#22d3ee", "#34d399", "#22d3ee", "#0d9488"]}
                             animationSpeed={6}
                             className="inline-flex"
                         >
@@ -97,59 +24,70 @@ export default function HomePage() {
                         </GradientText>
                     </a>
                 </h1>
-                <p className="text-muted-foreground text-base leading-relaxed">
-                    A curated set of carefully made, useful tools.<br />
-                    Free, private, and everything runs on your device — no uploads, no accounts.<br />
-                    I use minimal, 100% anonymous telemetry to keep improving.
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    A curated set of carefully made, useful tools. Free, private, and everything runs on your
+                    device — files, pasted text and results never leave your browser. No uploads, no accounts.
                 </p>
-            </div>
+                <SearchButton className="h-10 w-full max-w-md" />
+                <nav aria-label="Categories" className="flex flex-wrap gap-2">
+                    {groups.map((group) => {
+                        const Icon = CATEGORY_ICONS[group.id];
+                        return (
+                            <a
+                                key={group.id}
+                                href={`#${group.id}`}
+                                className="inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                            >
+                                <Icon className="size-3.5 text-primary" />
+                                {group.label}
+                                <span className="text-muted-foreground">{group.tools.length}</span>
+                            </a>
+                        );
+                    })}
+                </nav>
+            </section>
 
-            {/* Tools Grid */}
-            <div className="space-y-10">
-                {toolGroups.map((group) => (
-                    <div key={group.name} className="space-y-4">
-                        <h2 className="text-xl font-semibold tracking-tight">{group.name}</h2>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Link
+                href={recipe.href}
+                className="group flex flex-col gap-2 border border-primary/40 bg-primary/5 p-5 transition-colors hover:bg-primary/10 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none sm:flex-row sm:items-center sm:gap-4"
+            >
+                <div className="flex size-10 shrink-0 items-center justify-center bg-primary text-primary-foreground">
+                    <Sparkles className="size-5" />
+                </div>
+                <div className="flex-1">
+                    <p className="text-xs font-medium uppercase tracking-wide text-primary">Recipe</p>
+                    <h2 className="text-base font-semibold">{recipe.title}</h2>
+                    <p className="text-sm text-muted-foreground">{recipe.description}</p>
+                </div>
+                <ArrowRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
+            </Link>
+
+            {groups.map((group) => {
+                const Icon = CATEGORY_ICONS[group.id];
+                return (
+                    <section key={group.id} id={group.id} className="scroll-mt-16 space-y-3">
+                        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                            <Icon className="size-4 text-primary" />
+                            {group.label}
+                        </h2>
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {group.tools.map((tool) => (
                                 <Link
-                                    key={tool.href}
+                                    key={tool.slug}
                                     href={tool.href}
-                                    className="group relative flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-5 transition-all hover:border-foreground/20 hover:shadow-md hover:shadow-foreground/5"
+                                    className="group flex flex-col gap-1 border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
-                                            <tool.icon className="size-5" />
-                                        </div>
-                                        <h3 className="text-base font-semibold tracking-tight">
-                                            {tool.title}
-                                        </h3>
-                                        <ArrowRight className="ml-auto size-4 text-muted-foreground opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-0.5" />
-                                    </div>
-                                    <p className="text-sm text-muted-foreground leading-relaxed">
-                                        {tool.description}
-                                    </p>
+                                    <span className="flex items-center gap-2 text-sm font-semibold">
+                                        {tool.title}
+                                        <ArrowRight className="ml-auto size-3.5 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                                    </span>
+                                    <span className="text-xs leading-relaxed text-muted-foreground">{tool.description}</span>
                                 </Link>
                             ))}
-                            {group.name === "Devtools" && (
-                                <div className="group relative flex flex-col gap-3 rounded-xl border border-dashed border-border/60 bg-transparent p-5 opacity-60 transition-opacity hover:opacity-100 cursor-default">
-                                    {/* Coming Soon Card */}
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                                            <Blocks className="size-5" />
-                                        </div>
-                                        <h3 className="text-base font-semibold tracking-tight">
-                                            More in the works
-                                        </h3>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground leading-relaxed">
-                                        New tools added regularly. Have an idea? <a href="mailto:louisleonid325@gmail.com" className="underline hover:text-foreground transition-colors">Email me.</a>
-                                    </p>
-                                </div>
-                            )}
                         </div>
-                    </div>
-                ))}
-            </div>
+                    </section>
+                );
+            })}
         </div>
     );
 }

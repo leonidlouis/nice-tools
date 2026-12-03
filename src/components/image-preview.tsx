@@ -225,7 +225,7 @@ export function ImagePreview({ file, isOpen, onClose }: ImagePreviewProps) {
                             <button
                                 onClick={() => {
                                     setShowCompressed(false);
-                                    sendEvent('preview_toggle_clicked', { view: 'original' });
+                                    sendEvent('preview_toggle_clicked');
                                 }}
                                 className={cn(
                                     "px-3 py-1.5 sm:px-6 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 relative z-10",
@@ -239,7 +239,7 @@ export function ImagePreview({ file, isOpen, onClose }: ImagePreviewProps) {
                             <button
                                 onClick={() => {
                                     setShowCompressed(true);
-                                    sendEvent('preview_toggle_clicked', { view: 'compressed' });
+                                    sendEvent('preview_toggle_clicked');
                                 }}
                                 className={cn(
                                     "px-3 py-1.5 sm:px-6 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 relative z-10",

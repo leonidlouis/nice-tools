@@ -27,12 +27,12 @@ export function SettingsPanel({ settings, onSettingsChange, disabled }: Settings
     };
 
     const handleQualityCommit = (value: number[]) => {
-        sendEvent('settings_changed', { setting: 'quality', value: value[0] });
+        sendEvent('settings_changed');
     };
 
     const handleFormatChange = (format: OutputFormat) => {
         onSettingsChange({ ...settings, format });
-        sendEvent('settings_changed', { setting: 'format', value: format });
+        sendEvent('settings_changed');
     };
 
     const handleWorkersChange = (value: number[]) => {
@@ -40,7 +40,7 @@ export function SettingsPanel({ settings, onSettingsChange, disabled }: Settings
     };
 
     const handleWorkersCommit = (value: number[]) => {
-        sendEvent('settings_changed', { setting: 'workers', value: value[0] });
+        sendEvent('settings_changed');
     };
 
     // Quality level labels
@@ -93,7 +93,7 @@ export function SettingsPanel({ settings, onSettingsChange, disabled }: Settings
                                 const newValue = !showQualityGuide;
                                 setShowQualityGuide(newValue);
                                 if (newValue) {
-                                    sendEvent('help_clicked', { topic: 'quality_guide' });
+                                    sendEvent('help_clicked');
                                 }
                             }}
                             className="flex items-center gap-1.5 text-xs text-primary font-medium hover:underline focus:outline-none"
@@ -206,7 +206,7 @@ export function SettingsPanel({ settings, onSettingsChange, disabled }: Settings
                                 const newValue = !showWorkersGuide;
                                 setShowWorkersGuide(newValue);
                                 if (newValue) {
-                                    sendEvent('help_clicked', { topic: 'workers_guide' });
+                                    sendEvent('help_clicked');
                                 }
                             }}
                             className="flex items-center gap-1.5 text-xs text-primary font-medium hover:underline focus:outline-none"

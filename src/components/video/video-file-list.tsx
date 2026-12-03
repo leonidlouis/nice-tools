@@ -107,7 +107,7 @@ export function VideoFileList({
     // Confirm before clearing all files
     const handleClearAll = useCallback(() => {
         if (files.length > 0 && window.confirm('Remove all files? This cannot be undone.')) {
-            sendEvent('clear_all_clicked', { file_count: files.length });
+            sendEvent('clear_all_clicked');
             onClearAll();
         }
     }, [files.length, onClearAll]);
@@ -295,7 +295,7 @@ function ErrorDetailsBox({ files }: ErrorDetailsBoxProps) {
                                 <a
                                     href={`mailto:louisleonid325@gmail.com?subject=Video%20Conversion%20Error%20Report&body=${buildEmailBody()}`}
                                     className="text-destructive hover:underline font-medium"
-                                    onClick={() => sendEvent('video_error_report_clicked', { error_count: errorFiles.length })}
+                                    onClick={() => sendEvent('video_error_report_clicked')}
                                 >
                                     Click here to report this issue
                                 </a>{' '}
@@ -311,7 +311,7 @@ function ErrorDetailsBox({ files }: ErrorDetailsBoxProps) {
                         <a
                             href={`mailto:louisleonid325@gmail.com?subject=Video%20Conversion%20Error%20Report&body=${buildEmailBody()}`}
                             className="text-destructive hover:underline font-medium"
-                            onClick={() => sendEvent('video_error_report_clicked', { error_count: errorFiles.length })}
+                            onClick={() => sendEvent('video_error_report_clicked')}
                         >
                             Click here to report this issue
                         </a>{' '}

@@ -1,26 +1,18 @@
 'use client'
 
-import { usePathname, useSearchParams } from "next/navigation"
-import { useEffect } from "react"
-import { usePostHog } from 'posthog-js/react'
+import { usePathname } from 'next/navigation'
+import { useEffect } from 'react'
+import { initializeAnalytics, sendEvent } from '@/lib/analytics'
 
 export default function PostHogPageView() {
-    const pathname = usePathname()
-    const searchParams = useSearchParams()
-    const posthog = usePostHog()
+  const pathname = usePathname()
 
-    useEffect(() => {
-        // Track page views
-        if (pathname && posthog) {
-            let url = window.origin + pathname
-            if (searchParams.toString()) {
-                url = url + `?${searchParams.toString()}`
-            }
-            posthog.capture('$pageview', {
-                '$current_url': url,
-            })
-        }
-    }, [pathname, searchParams, posthog])
+  useEffect(() => {
+    if (pathname) {
+      initializeAnalytics()
+      sendEvent('$pageview')
+    }
+  }, [pathname])
 
-    return null
+  return null
 }

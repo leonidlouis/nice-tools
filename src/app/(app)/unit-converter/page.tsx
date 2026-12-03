@@ -26,7 +26,7 @@ export default function UnitConverterPage() {
         navigator.clipboard.writeText(text);
         setCopied(id);
         setTimeout(() => setCopied(null), 2000);
-        sendEvent('unit_converted', { unit: id });
+        sendEvent('unit_converted');
     };
 
     return (

@@ -12,6 +12,8 @@ interface DropZoneProps {
     multiple?: boolean;
     instructionText?: string;
     descriptionText?: string;
+    inputId?: string;
+    className?: string;
 }
 
 export function DropZone({ 
@@ -21,7 +23,9 @@ export function DropZone({
     validator = isValidImageFile,
     multiple = true,
     instructionText = "Drag & drop images",
-    descriptionText = "Supports JPEG, PNG, WebP, HEIC • as many images as you want"
+    descriptionText = "Supports JPEG, PNG, WebP, HEIC • as many images as you want",
+    inputId = "image-upload-input",
+    className = "min-h-[180px] sm:min-h-[240px] md:min-h-[280px]",
 }: DropZoneProps) {
     const [isDragActive, setIsDragActive] = useState(false);
 
@@ -79,7 +83,7 @@ export function DropZone({
             onDrop={handleDrop}
             className={`
         relative flex flex-col items-center justify-center
-        min-h-[180px] sm:min-h-[240px] md:min-h-[280px] rounded-2xl border-2 border-dashed
+        ${className} border-2 border-dashed focus-within:ring-2 focus-within:ring-ring
         transition-all duration-300 ease-out cursor-pointer
         ${isDragActive
                     ? 'border-primary bg-primary/5 scale-[1.02]'
@@ -88,18 +92,18 @@ export function DropZone({
         ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
       `}
         >
-            <label htmlFor="image-upload-input" className="sr-only">
+            <label htmlFor={inputId} className="sr-only">
                 {instructionText}
             </label>
             <input
-                id="image-upload-input"
+                id={inputId}
                 type="file"
                 multiple={multiple}
                 accept={accept}
                 onChange={handleFileInput}
                 disabled={disabled}
                 aria-label={instructionText}
-                aria-describedby="upload-instructions"
+                aria-describedby={`${inputId}-instructions`}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
 
@@ -128,7 +132,7 @@ export function DropZone({
                     </p>
                 </div>
 
-                <p id="upload-instructions" className="text-xs text-muted-foreground">
+                <p id={`${inputId}-instructions`} className="text-xs text-muted-foreground">
                     {descriptionText}
                 </p>
             </div>

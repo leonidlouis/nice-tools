@@ -36,7 +36,7 @@ export default function JwtDebuggerPage() {
             const header = decodeProtectedHeader(token);
             const payload = decodeJwt(token);
 
-            sendEvent('jwt_decoded', { alg: header.alg });
+            sendEvent('jwt_decoded');
 
             return {
                 header,

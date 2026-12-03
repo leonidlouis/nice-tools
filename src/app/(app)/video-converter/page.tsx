@@ -78,11 +78,7 @@ export default function VideoConverterPage() {
 
         if (validFiles.length === 0) return;
 
-        sendEvent('video_files_added', {
-            count: validFiles.length,
-            types: validFiles.map(f => f.type),
-            total_size: validFiles.reduce((acc, f) => acc + f.size, 0)
-        });
+        sendEvent('video_files_added');
 
         const videoFiles: VideoFile[] = validFiles.map(file => ({
             id: generateId(),
@@ -157,12 +153,7 @@ export default function VideoConverterPage() {
         setIsLoadingFFmpeg(true);
         setLastRunSettings(settings);
 
-        sendEvent('video_conversion_started', {
-            file_count: filesToProcess.length,
-            settings: settings
-        });
-
-        const startTime = performance.now();
+        sendEvent('video_conversion_started');
 
         try {
             // Initialize FFmpeg (this will load the worker and FFmpeg)
@@ -173,19 +164,10 @@ export default function VideoConverterPage() {
             // Process files sequentially
             await convertVideoFiles(filesToProcess, settings, updateFile);
 
-            const duration = performance.now() - startTime;
-
-            sendEvent('video_batch_completed', {
-                file_count: filesToProcess.length,
-                duration_ms: Math.round(duration),
-                settings: settings
-            });
+            sendEvent('video_batch_completed');
         } catch (error) {
             console.error('Video conversion batch failed', error);
-            sendEvent('video_error_occurred', {
-                context: 'batch_conversion',
-                message: error instanceof Error ? error.message : 'Unknown error'
-            });
+            sendEvent('video_error_occurred');
         } finally {
             setIsProcessing(false);
             setIsLoadingFFmpeg(false);
@@ -196,10 +178,7 @@ export default function VideoConverterPage() {
     const handlePreview = useCallback((file: VideoFile) => {
         if (file.status === 'done') {
             setPreviewFileId(file.id);
-            sendEvent('video_preview_opened', {
-                file_name: file.name,
-                file_size: file.originalSize
-            });
+            sendEvent('video_preview_opened');
         }
     }, []);
 
@@ -275,7 +254,7 @@ export default function VideoConverterPage() {
             URL.revokeObjectURL(url);
         }
 
-        sendEvent('video_download_all', { count: completedFiles.length });
+        sendEvent('video_download_all');
     }, [files]);
 
     const pendingCount = files.filter(f => f.status === 'pending').length;
