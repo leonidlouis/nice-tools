@@ -20,6 +20,8 @@ export type VideoEdit = {
   crop?: PixelRect
   rotate?: QuarterTurn
   flip?: Flip
+  /** Output playback rate, from 0.25× to 4×. */
+  speed?: number
   /** Scale down (never up) to at most this width, keeping the aspect ratio. */
   maxWidth?: number
   /** Copy the video stream without re-encoding. Only valid without range, crop, rotate, flip or scale. */
@@ -34,6 +36,8 @@ export type AudioEdit = {
   gainDb?: number
   fadeIn?: number
   fadeOut?: number
+  /** Integrated loudness target in LUFS. */
+  normalizeLufs?: number
 }
 
 /** Animated GIF from a video range with a shared palette. */

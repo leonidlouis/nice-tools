@@ -45,12 +45,12 @@ export function validateRange(range: TimeRange, maxSeconds = Infinity) {
 }
 
 /** Seek before the input for frame-accurate, fast trimming when re-encoding. */
-function inputArgs(input: string, range?: TimeRange) {
+function inputArgs(input: string, range?: TimeRange, speed = 1) {
   return [
     '-nostdin', '-protocol_whitelist', 'file', '-fflags', '+genpts',
     ...(range ? ['-ss', seconds(range.start)] : []),
     '-i', input,
-    ...(range ? ['-t', seconds(rangeDuration(range))] : []),
+    ...(range ? ['-t', seconds(rangeDuration(range) / speed)] : []),
   ]
 }
 
@@ -66,8 +66,9 @@ function animatedFilters(edit: GifEdit | WebpEdit) {
 }
 
 function planVideo(edit: VideoEdit): ClipPlan {
-  const { format, range, crop, rotate = 0, flip = 'none', maxWidth, copyVideo, audio } = edit
+  const { format, range, crop, rotate = 0, flip = 'none', maxWidth, copyVideo, audio, speed = 1 } = edit
   if (range) validateRange(range)
+  if (!Number.isFinite(speed) || speed < 0.25 || speed > 4) fail('Choose a speed from 0.25× to 4×.')
   const filters: string[] = []
   if (crop) {
     const { x, y, width, height } = crop
@@ -87,11 +88,12 @@ function planVideo(edit: VideoEdit): ClipPlan {
     if (!isInt(maxWidth, 2, CLIP_LIMITS.maxDimension) || maxWidth % 2) fail('Choose an even output width.')
     filters.push(`scale='trunc(min(iw,${maxWidth})/2)*2':-2:flags=lanczos`)
   }
+  if (speed !== 1) filters.push(`setpts=(PTS-STARTPTS)/${speed}`)
   if (copyVideo && (filters.length || range || audio === 'keep')) {
     fail('Copying the video stream only works for removing audio without other edits.')
   }
 
-  const args = [...inputArgs(INPUT_NAME, range), '-map', '0:V:0']
+  const args = [...inputArgs(INPUT_NAME, range, speed), '-map', '0:V:0']
   if (audio === 'keep') args.push('-map', '0:a:0?')
   else args.push('-an')
   if (copyVideo) {
@@ -100,6 +102,15 @@ function planVideo(edit: VideoEdit): ClipPlan {
     // H.264 with 4:2:0 chroma needs even dimensions; VP8 accepts any but stays consistent.
     filters.push('pad=ceil(iw/2)*2:ceil(ih/2)*2', 'setsar=1')
     args.push('-vf', filters.join(','))
+    if (speed !== 1) {
+      args.push('-fps_mode', 'vfr', '-enc_time_base', '1:1000')
+      if (audio === 'keep') {
+        // Keep each atempo stage in the pitch-preserving 0.5–2× range.
+        const first = Math.min(2, Math.max(0.5, speed))
+        const second = speed / first
+        args.push('-af', second === 1 ? `atempo=${first}` : `atempo=${first},atempo=${second}`)
+      }
+    }
     if (format === 'mp4') {
       args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p')
       if (audio === 'keep') args.push('-c:a', 'aac', '-b:a', '128k', '-ac', '2')
@@ -117,15 +128,18 @@ function planVideo(edit: VideoEdit): ClipPlan {
     output: { kind: 'file', name },
     // The `gifv` capability is libvpx in a WebM muxer, which is all silent WebM needs.
     requires: copyVideo ? null : format === 'webm' && audio === 'remove' ? 'gifv' : format,
-    duration: range && rangeDuration(range),
+    duration: range && rangeDuration(range) / speed,
   }
 }
 
 const withoutForcedChannels = (args: string[]) => args.filter((arg, index) => arg !== '-ac' && args[index - 1] !== '-ac')
 
 function planAudio(edit: AudioEdit): ClipPlan {
-  const { format, range, gainDb = 0, fadeIn = 0, fadeOut = 0 } = edit
+  const { format, range, gainDb = 0, fadeIn = 0, fadeOut = 0, normalizeLufs } = edit
   if (range) validateRange(range)
+  if (normalizeLufs !== undefined && (!Number.isFinite(normalizeLufs) || normalizeLufs < -30 || normalizeLufs > -12)) {
+    fail('Choose a loudness target from −30 to −12 LUFS.')
+  }
   if (!Number.isFinite(gainDb) || gainDb < CLIP_LIMITS.minGainDb || gainDb > CLIP_LIMITS.maxGainDb) {
     fail(`Choose a volume change from ${CLIP_LIMITS.minGainDb} to +${CLIP_LIMITS.maxGainDb} dB.`)
   }
@@ -141,6 +155,9 @@ function planAudio(edit: AudioEdit): ClipPlan {
   // Keep mono as mono and fold surround to stereo. Forcing stereo would play mono 3 dB quieter.
   const filters = ['aformat=channel_layouts=mono|stereo']
   if (gainDb) filters.push(`volume=${gainDb}dB`)
+  if (normalizeLufs !== undefined) {
+    filters.push(`loudnorm=I=${normalizeLufs}:TP=-1.5:LRA=11`, 'aformat=sample_rates=48000:channel_layouts=mono|stereo')
+  }
   if (fadeIn) filters.push(`afade=t=in:st=0:d=${seconds(fadeIn)}`)
   if (fadeOut && duration !== undefined) filters.push(`afade=t=out:st=${seconds(duration - fadeOut)}:d=${seconds(fadeOut)}`)
   const name = `output.${format}`
