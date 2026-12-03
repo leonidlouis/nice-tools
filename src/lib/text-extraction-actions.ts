@@ -191,7 +191,8 @@ function extractor({ noun, plural = `${noun}s`, find, key = match => match, uniq
   return action((text, values) => {
     const found = find(text)
     const seen = new Set<string>()
-    const items = values.unique === 'false' ? found : found.filter(match => {
+    const dedupe = values.unique ? values.unique === 'true' : unique
+    const items = !dedupe ? found : found.filter(match => {
       const id = key(match)
       if (seen.has(id)) return false
       seen.add(id)
