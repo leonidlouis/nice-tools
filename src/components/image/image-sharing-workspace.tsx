@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { Archive, Download, Loader2, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 import { DropZone } from '@/components/drop-zone';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -37,8 +38,8 @@ export function ImageSharingWorkspace({ slug }: { slug: string }) {
     setBusy(true);
     setLimit(files.length > 20 ? 'Only the first 20 files are included.' : '');
     setRows([]);
-    const { inspectImageMetadata } = await import('@/lib/image-sharing');
     try {
+      const { inspectImageMetadata } = await import('@/lib/image-sharing');
       for (const file of files.slice(0, 20)) {
         try {
           const metadata = await inspectImageMetadata(file);
@@ -58,6 +59,8 @@ export function ImageSharingWorkspace({ slug }: { slug: string }) {
           setRows(previous => [...previous, { file, selected: false, error: errorText(error) }]);
         }
       }
+    } catch (error) {
+      setLimit(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -65,9 +68,9 @@ export function ImageSharingWorkspace({ slug }: { slug: string }) {
 
   async function clean() {
     setBusy(true);
-    const { verifyShareImage } = await import('@/lib/image-sharing');
     const names = new NameAllocator();
     try {
+      const { verifyShareImage } = await import('@/lib/image-sharing');
       for (const [index, row] of rows.entries()) {
         let next: Row = { ...row, result: undefined, output: undefined };
         if (row.selected && row.metadata) {
@@ -81,6 +84,8 @@ export function ImageSharingWorkspace({ slug }: { slug: string }) {
         }
         setRows(previous => previous.map((current, i) => index === i ? next : current));
       }
+    } catch (error) {
+      setLimit(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -122,11 +127,12 @@ export function ImageSharingWorkspace({ slug }: { slug: string }) {
             </div>
           </>
         )}
+        {shareCheck && <Link href="/tools/pdf-redact" className="self-start text-xs text-primary underline underline-offset-2">Redact and verify a PDF</Link>}
         {limit && <Alert><AlertDescription>{limit}</AlertDescription></Alert>}
       </div>
 
       <section aria-label="Result" className="min-w-0 space-y-3" aria-busy={busy}>
-        <h2 className="text-sm font-semibold">{inspectOnly ? 'Image metadata' : 'Share check'}</h2>
+        <h2 className="text-sm font-semibold">{inspectOnly ? 'Metadata fields' : 'Files to share'}</h2>
         <p className="text-xs text-muted-foreground empty:sr-only" aria-live="polite">
           {busy ? 'Working…' : verified.length ? `${verified.length} verified ${verified.length === 1 ? 'file' : 'files'}.` : ''}
         </p>
