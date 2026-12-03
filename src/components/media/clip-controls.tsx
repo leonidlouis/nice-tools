@@ -310,7 +310,7 @@ export function NumberField({ label, value, min, max, step = 1, onValue, suffix 
         inputMode="decimal"
         min={min}
         max={max}
-        step={step}
+        step={step < 1 ? 'any' : step}
         value={text}
         onChange={event => {
           setText(event.target.value);
