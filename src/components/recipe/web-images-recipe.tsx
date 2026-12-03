@@ -33,6 +33,8 @@ export function WebImagesRecipe() {
     const [files, setFiles] = useState<File[]>([]);
     const [results, setResults] = useState<RecipeResult[]>([]);
     const [running, setRunning] = useState(false);
+    // The manifest describes the settings the batch actually ran with, not later edits.
+    const [ranWith, setRanWith] = useState<{ name: string; settings: WebImagesSettings } | null>(null);
     const importRef = useRef<HTMLInputElement>(null);
     const ids = { name: useId(), width: useId(), height: useId(), format: useId(), quality: useId(), svg: useId(), saved: useId() };
 
@@ -91,10 +93,12 @@ export function WebImagesRecipe() {
     };
 
     const run = async () => {
+        const snapshot = { name: draft.name.trim() || DEFAULT_RECIPE.name, settings: draft.settings };
+        setRanWith(snapshot);
         setRunning(true);
         setResults([]);
         try {
-            await runWebImagesRecipe(files, draft.settings, (r) => setResults((list) => [...list, r]));
+            await runWebImagesRecipe(files, snapshot.settings, (r) => setResults((list) => [...list, r]));
         } finally {
             setRunning(false);
         }
@@ -194,7 +198,7 @@ export function WebImagesRecipe() {
                             {running ? <Loader2 className="animate-spin" /> : <Play />}
                             {running ? `Running ${results.length + 1} of ${files.length}…` : `Run “${draft.name || DEFAULT_RECIPE.name}” on ${files.length} file${files.length === 1 ? "" : "s"}`}
                         </Button>
-                        <Button variant="outline" disabled={running || ok === 0 || results.length !== files.length} onClick={async () => downloadBlob(await recipeZip(draft.name, s, results), "web-images.zip")}>
+                        <Button variant="outline" disabled={running || !ranWith || ok === 0 || results.length !== files.length} onClick={async () => ranWith && downloadBlob(await recipeZip(ranWith.name, ranWith.settings, results), "web-images.zip")}>
                             <Archive /> Download ZIP
                         </Button>
                         <Button variant="ghost" size="sm" disabled={running} onClick={() => { setFiles([]); setResults([]); }}>
