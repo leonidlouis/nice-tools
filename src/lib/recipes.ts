@@ -21,6 +21,7 @@ export type WebImagesSettings = {
     format: RasterFormat;
     quality: number;
     optimizeSvg: boolean;
+    verifyMetadata: boolean;
 };
 
 export type SavedRecipe = { id: string; name: string; settings: WebImagesSettings };
@@ -28,7 +29,7 @@ export type SavedRecipe = { id: string; name: string; settings: WebImagesSetting
 export const DEFAULT_RECIPE: SavedRecipe = {
     id: "",
     name: "Prep images for the web",
-    settings: { maxWidth: 1920, maxHeight: 1920, format: "webp", quality: 80, optimizeSvg: true },
+    settings: { maxWidth: 1920, maxHeight: 1920, format: "webp", quality: 80, optimizeSvg: true, verifyMetadata: false },
 };
 
 const STORAGE_KEY = "nice-tools.recipes.v1";
@@ -85,14 +86,15 @@ export function parseRecipe(value: unknown): SavedRecipe | null {
         !Number.isInteger(s.quality) ||
         (s.quality as number) < 1 ||
         (s.quality as number) > 100 ||
-        typeof s.optimizeSvg !== "boolean"
+        typeof s.optimizeSvg !== "boolean" ||
+        (s.verifyMetadata !== undefined && typeof s.verifyMetadata !== "boolean")
     ) {
         return null;
     }
     return {
         id: typeof v.id === "string" && v.id ? v.id : crypto.randomUUID(),
         name,
-        settings: { maxWidth, maxHeight, format: s.format as RasterFormat, quality: s.quality as number, optimizeSvg: s.optimizeSvg },
+        settings: { maxWidth, maxHeight, format: s.format as RasterFormat, quality: s.quality as number, optimizeSvg: s.optimizeSvg, verifyMetadata: s.verifyMetadata === true },
     };
 }
 
@@ -125,6 +127,7 @@ export type RecipeResult = {
     blob?: Blob;
     width?: number;
     height?: number;
+    metadataVerified?: true;
     error?: string;
 };
 
@@ -162,6 +165,13 @@ export async function runWebImagesRecipe(
                         upscale: false,
                     });
                     result = { ...base, status: "ok", output: names.take(baseName(file.name), FORMAT_INFO[out.format].ext), blob: out.blob, width: out.width, height: out.height };
+                    if (settings.verifyMetadata) {
+                        const { inspectImageMetadata } = await import("@/lib/image-sharing");
+                        if ((await inspectImageMetadata(out.blob)).categories.length) {
+                            throw new Error("The raster output failed metadata verification.");
+                        }
+                        result.metadataVerified = true;
+                    }
                 }
             } catch (e) {
                 result = { ...base, status: "error", error: e instanceof Error ? e.message : "Processing failed." };
