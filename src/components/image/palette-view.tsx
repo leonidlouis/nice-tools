@@ -107,12 +107,12 @@ export function PaletteView({ slug, sampling, initialCount }: { slug: string; sa
                         <>
                             <div className="flex h-10 overflow-hidden border" aria-hidden>
                                 {palette.map((s) => (
-                                    <div key={s.hex + s.share} style={{ background: s.hex, flexGrow: s.share }} />
+                                    <div key={s.hex} style={{ background: s.hex, flexGrow: s.share }} />
                                 ))}
                             </div>
                             <ul className="flex flex-col gap-1">
                                 {palette.map((s) => (
-                                    <SwatchRow key={s.hex + s.share} hex={s.hex} detail={`${Math.round(s.share * 100)}%`} />
+                                    <SwatchRow key={s.hex} hex={s.hex} detail={`${Math.round(s.share * 100)}%`} />
                                 ))}
                             </ul>
                             <Button variant="outline" size="sm" onClick={exportCss}><Download /> Download CSS variables</Button>

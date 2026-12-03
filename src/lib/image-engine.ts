@@ -435,13 +435,16 @@ export function extractPalette(canvas: HTMLCanvasElement, count: number): Swatch
         boxes = [...boxes.slice(0, best), box.slice(0, mid), box.slice(mid), ...boxes.slice(best + 1)];
     }
 
-    return boxes
-        .map((box) => {
-            const sum = box.reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]);
-            const rgb = sum.map((v) => Math.round(v / box.length)) as [number, number, number];
-            return { hex: toHex(rgb), rgb, share: box.length / pixels.length };
-        })
-        .sort((a, b) => b.share - a.share);
+    // Flat-color images split into identical boxes; merge them by hex.
+    const merged = new Map<string, Swatch>();
+    for (const box of boxes) {
+        const sum = box.reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]);
+        const rgb = sum.map((v) => Math.round(v / box.length)) as [number, number, number];
+        const hex = toHex(rgb);
+        const share = box.length / pixels.length + (merged.get(hex)?.share ?? 0);
+        merged.set(hex, { hex, rgb, share });
+    }
+    return [...merged.values()].sort((a, b) => b.share - a.share);
 }
 
 /** Pixel-level difference between two same-size canvases. */
