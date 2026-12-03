@@ -26,7 +26,7 @@ export default function AppLayout({
                                 <ThemeToggle />
                             </div>
                         </header>
-                        <main className="flex-1">{children}</main>
+                        <div className="flex-1">{children}</div>
                     </SidebarInset>
                 </SidebarProvider>
             </ToolSearchProvider>
