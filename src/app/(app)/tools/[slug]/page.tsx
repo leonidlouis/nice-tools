@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CATEGORIES, TOOLS, getTool } from "@/lib/catalog";
+import { CATEGORY_ICONS } from "@/components/category-icon";
+import { ActionWorkspace } from "@/components/action-workspace";
+import { ImageWorkspace } from "@/components/image/image-workspace";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+    return TOOLS.filter((t) => t.engine === "action" || t.engine === "image").map((t) => ({ slug: t.slug }));
+}
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const tool = getTool((await params).slug);
+    if (!tool) return {};
+    return {
+        title: tool.title,
+        description: `${tool.description} Runs locally in your browser.`,
+        alternates: { canonical: tool.href },
+    };
+}
+
+export default async function ToolPage({ params }: Props) {
+    const tool = getTool((await params).slug);
+    if (!tool || (tool.engine !== "action" && tool.engine !== "image")) notFound();
+
+    const category = CATEGORIES.find((c) => c.id === tool.category)!;
+    const Icon = CATEGORY_ICONS[tool.category];
+    const related = TOOLS.filter((t) => t.category === tool.category && t.slug !== tool.slug).slice(0, 8);
+
+    return (
+        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+            <header className="space-y-1">
+                <Link
+                    href={`/#${category.id}`}
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                    <Icon className="size-3.5 text-primary" />
+                    {category.label}
+                </Link>
+                <h1 className="font-heading text-2xl font-bold tracking-tight">{tool.title}</h1>
+                <p className="text-sm text-muted-foreground">{tool.description} Runs locally — nothing is uploaded.</p>
+            </header>
+
+            {tool.engine === "action" ? <ActionWorkspace slug={tool.slug} /> : <ImageWorkspace slug={tool.slug} />}
+
+            <nav aria-label="Related tools" className="space-y-2 border-t pt-6">
+                <h2 className="text-xs font-medium text-muted-foreground">More {category.label.toLowerCase()} tools</h2>
+                <div className="flex flex-wrap gap-2">
+                    {related.map((t) => (
+                        <Link key={t.slug} href={t.href} className="border px-2.5 py-1 text-xs hover:bg-muted">
+                            {t.title}
+                        </Link>
+                    ))}
+                </div>
+            </nav>
+        </div>
+    );
+}
