@@ -1,15 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, TOOLS, getTool } from "@/lib/catalog";
+import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { CATEGORY_ICONS } from "@/components/category-icon";
 import { ActionWorkspace } from "@/components/action-workspace";
+import { CsvWorkspace } from "@/components/csv-workspace";
 import { ImageWorkspace } from "@/components/image/image-workspace";
+import { MarkdownWorkspace } from "@/components/markdown-workspace";
+
+const workspaces = {
+    action: ActionWorkspace,
+    csv: CsvWorkspace,
+    image: ImageWorkspace,
+    markdown: MarkdownWorkspace,
+};
+
+function isWorkspace(engine: ToolEngine): engine is keyof typeof workspaces {
+    return Object.hasOwn(workspaces, engine);
+}
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-    return TOOLS.filter((t) => t.engine === "action" || t.engine === "image").map((t) => ({ slug: t.slug }));
+    return TOOLS.filter((tool) => isWorkspace(tool.engine)).map((tool) => ({ slug: tool.slug }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,7 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ToolPage({ params }: Props) {
     const tool = getTool((await params).slug);
-    if (!tool || (tool.engine !== "action" && tool.engine !== "image")) notFound();
+    if (!tool || !isWorkspace(tool.engine)) notFound();
+    const Workspace = workspaces[tool.engine];
 
     const category = CATEGORIES.find((c) => c.id === tool.category)!;
     const Icon = CATEGORY_ICONS[tool.category];
@@ -46,7 +60,7 @@ export default async function ToolPage({ params }: Props) {
                 <p className="text-sm text-muted-foreground">{tool.description} Runs locally — nothing is uploaded.</p>
             </header>
 
-            {tool.engine === "action" ? <ActionWorkspace slug={tool.slug} /> : <ImageWorkspace slug={tool.slug} />}
+            <Workspace slug={tool.slug} />
 
             <nav aria-label="Related tools" className="space-y-2 border-t pt-6">
                 <h2 className="text-xs font-medium text-muted-foreground">More {category.label.toLowerCase()} tools</h2>
