@@ -10,6 +10,7 @@ import {
     readKind,
     releaseEncoders,
     sanitizeSvg,
+    verifyImage,
     zipFiles,
     type RasterFormat,
 } from "@/lib/image-engine";
@@ -166,10 +167,9 @@ export async function runWebImagesRecipe(
                     });
                     result = { ...base, status: "ok", output: names.take(baseName(file.name), FORMAT_INFO[out.format].ext), blob: out.blob, width: out.width, height: out.height };
                     if (settings.verifyMetadata) {
-                        const { inspectImageMetadata } = await import("@/lib/image-sharing");
-                        if ((await inspectImageMetadata(out.blob)).categories.length) {
-                            throw new Error("The raster output failed metadata verification.");
-                        }
+                        const { verifyRasterMetadata } = await import("@/lib/image-sharing");
+                        result.blob = await verifyRasterMetadata(out.blob);
+                        await verifyImage(result.blob, out.format);
                         result.metadataVerified = true;
                     }
                 }

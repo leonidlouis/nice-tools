@@ -11,7 +11,7 @@ function textAt(bytes: Uint8Array, offset: number, length: number) {
   return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 
-function inspectPng(bytes: Uint8Array, categories: Set<MetadataCategory>) {
+function* pngChunks(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let offset = 8;
   while (offset + 12 <= bytes.length) {
@@ -19,19 +19,23 @@ function inspectPng(bytes: Uint8Array, categories: Set<MetadataCategory>) {
     const type = textAt(bytes, offset + 4, 4);
     const end = offset + 12 + length;
     if (end > bytes.length || (offset === 8 && type !== 'IHDR')) break;
+    yield { type, offset, end, length };
+    if (type === 'IEND' && length === 0) return;
+    offset = end;
+  }
+  throw new Error('The PNG is incomplete or damaged.');
+}
+
+function inspectPng(bytes: Uint8Array, categories: Set<MetadataCategory>) {
+  for (const { type, offset, end, length } of pngChunks(bytes)) {
     if (type === 'acTL') throw new Error('Animated PNG is outside the supported sharing formats.');
     if (type === 'eXIf') categories.add('EXIF');
     else if (type === 'iCCP') categories.add('Color profile');
     else if (['tEXt', 'zTXt', 'iTXt'].includes(type)) {
       categories.add(textAt(bytes, offset + 8, Math.min(18, length)) === 'XML:com.adobe.xmp\0' ? 'XMP' : 'Text and comments');
     } else if (!pngDisplayChunks.has(type)) categories.add('Other embedded data');
-    if (type === 'IEND' && length === 0) {
-      if (end !== bytes.length) categories.add('Other embedded data');
-      return;
-    }
-    offset = end;
+    if (type === 'IEND' && end !== bytes.length) categories.add('Other embedded data');
   }
-  throw new Error('The PNG is incomplete or damaged.');
 }
 
 function inspectWebp(bytes: Uint8Array, categories: Set<MetadataCategory>) {
@@ -104,6 +108,22 @@ export async function inspectImageMetadata(file: Blob): Promise<ImageMetadata> {
   return { format, categories: [...categories].sort() };
 }
 
+export async function verifyRasterMetadata(blob: Blob): Promise<Blob> {
+  const metadata = await inspectImageMetadata(blob);
+  if (!metadata.categories.length) return blob;
+  // Some browsers put a color profile in a freshly encoded PNG.
+  if (metadata.format === 'png') {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const parts = [bytes.subarray(0, 8)];
+    for (const { type, offset, end } of pngChunks(bytes)) {
+      if (pngDisplayChunks.has(type)) parts.push(bytes.subarray(offset, end));
+    }
+    const clean = new Blob(parts, { type: 'image/png' });
+    if (!(await inspectImageMetadata(clean)).categories.length) return clean;
+  }
+  throw new Error('The exported bytes failed metadata verification.');
+}
+
 export async function verifyShareImage(file: File): Promise<VerifiedImage> {
   const report = await inspectImageMetadata(file);
   const image = await decodeImage(file);
@@ -120,7 +140,7 @@ export async function verifyShareImage(file: File): Promise<VerifiedImage> {
       if (!context) throw new Error('The image canvas could not be created.');
       context.drawImage(image.source, 0, 0);
       try {
-        blob = await encodeCanvas(canvas, report.format, 95);
+        blob = await verifyRasterMetadata(await encodeCanvas(canvas, report.format, 95));
       } finally {
         canvas.width = canvas.height = 0;
       }
