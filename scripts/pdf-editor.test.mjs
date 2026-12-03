@@ -138,6 +138,14 @@ test('merges and interleaves pages from several files', async () => {
   assert.deepEqual(doc.getPages().map((p) => p.getWidth()), [612, 400, 842, 300])
 })
 
+test('starts from the first used file when the first file is left out', async () => {
+  const a = await fixture()
+  const b = await blank([400, 400])
+  const out = await lib.buildPdf([a, b], plan([item(1, 0)]))
+  const doc = await PDFDocument.load(out)
+  assert.deepEqual(doc.getPages().map((p) => p.getWidth()), [400])
+})
+
 test('splits into separate documents', async () => {
   const src = await fixture()
   const items = [item(0, 0), item(0, 1), item(0, 2)]

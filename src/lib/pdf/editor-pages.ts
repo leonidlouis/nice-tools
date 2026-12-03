@@ -234,6 +234,16 @@ export function inkRatio(rgba: ArrayLike<number>, tolerance = 40): number {
     return total ? ink / total : 0;
 }
 
+/** Center of a stamp of text width `w` in the final page view. */
+export function stampCenter(stamp: Pick<Stamp, "position" | "margin" | "size">, view: { width: number; height: number }, w: number) {
+    const m = stamp.margin;
+    const h = stamp.size;
+    const [vertical, horizontal] = stamp.position === "middle-center" ? ["middle", "center"] : stamp.position.split("-");
+    const x = horizontal === "left" ? m + w / 2 : horizontal === "right" ? view.width - m - w / 2 : view.width / 2;
+    const y = vertical === "top" ? m + h / 2 : vertical === "bottom" ? view.height - m - h / 2 : view.height / 2;
+    return [x, y] as const;
+}
+
 export function fillTemplate(template: string, values: { n: number; total: number; date: string; file: string }) {
     return template
         .replaceAll("{n}", String(values.n))

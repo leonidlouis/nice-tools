@@ -36,6 +36,7 @@ import {
     fillTemplate,
     normalizeRotation,
     pageSet,
+    stampCenter,
     viewSize,
     viewToUser,
     type Color,
@@ -178,15 +179,6 @@ async function drawOverlay(doc: PDFDocument, page: PDFPage, o: Overlay, fonts: F
             return;
         }
     }
-}
-
-function stampCenter(stamp: Stamp, view: { width: number; height: number }, w: number) {
-    const m = stamp.margin;
-    const h = stamp.size;
-    const [vertical, horizontal] = stamp.position === "middle-center" ? ["middle", "center"] : stamp.position.split("-");
-    const x = horizontal === "left" ? m + w / 2 : horizontal === "right" ? view.width - m - w / 2 : view.width / 2;
-    const y = vertical === "top" ? m + h / 2 : vertical === "bottom" ? view.height - m - h / 2 : view.height / 2;
-    return [x, y] as const;
 }
 
 function drawStamp(page: PDFPage, font: PDFFont, stamp: Stamp, text: string) {
@@ -332,10 +324,13 @@ function flattenAnnotations(doc: PDFDocument, page: PDFPage, isolated: Set<PDFPa
 /**
  * Builds the output PDF. The first source is edited in place so its outline,
  * metadata and form stay attached; pages from other sources are copied in.
+ * Form values apply to that base file.
  */
 export async function buildPdf(sources: Uint8Array[], plan: EditPlan): Promise<Uint8Array> {
     if (!plan.pages.length) throw new PdfEditError("The output has no pages.");
-    const doc = await load(sources[0]);
+    // Edit the first file in place when it is used; otherwise start from the first page's file.
+    const baseSource = plan.pages.some((p) => p.source === 0) ? 0 : plan.pages[0].source;
+    const doc = await load(sources[baseSource]);
     const others = new Map<number, PDFDocument>();
 
     if (plan.formValues && Object.keys(plan.formValues).length) {
@@ -357,7 +352,7 @@ export async function buildPdf(sources: Uint8Array[], plan: EditPlan): Promise<U
     const used = new Set<number>();
     const pages: PDFPage[] = [];
     for (const item of plan.pages) {
-        if (item.source === 0) {
+        if (item.source === baseSource) {
             if (item.index >= original.length) throw new PdfEditError(`Page ${item.index + 1} does not exist.`);
             if (!used.has(item.index)) {
                 used.add(item.index);
