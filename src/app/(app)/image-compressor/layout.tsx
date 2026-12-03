@@ -1,49 +1,34 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-    title: "Free Private Image Compressor | bylouis.io",
-    description: "Compress JPEG, PNG, and WebP images directly in your browser. No uploads, 100% private and fast.",
+const description = "Compress JPEG, PNG, and WebP images directly in your browser. No uploads, 100% private and fast.";
+
+export const metadata: Metadata = toolMetadata("image-compressor", {
+    title: "Free Private Image Compressor",
+    description,
     keywords: ["private image compressor", "browser-based image compression", "bulk image optimizer"],
-    alternates: {
-        canonical: "/image-compressor",
-    },
-};
+});
+
+const jsonLd = toolJsonLd("image-compressor", {
+    name: "Image Compressor",
+    description,
+    featureList: [
+        "Bulk image compression",
+        "Browser-based processing",
+        "Privacy-focused, no uploads",
+        "Support for JPEG, PNG, and WebP",
+    ],
+});
 
 export default function ImageCompressorLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Image Compressor",
-        "description": "Compress JPEG, PNG, and WebP images directly in your browser. No uploads, 100% private and fast.",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Any",
-        "featureList": [
-            "Bulk image compression",
-            "Browser-based processing",
-            "Privacy-focused, no uploads",
-            "Support for JPEG, PNG, and WebP"
-        ],
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Person",
-            "name": "Louis"
-        }
-    };
-
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={jsonLd} />
             {children}
         </>
     );

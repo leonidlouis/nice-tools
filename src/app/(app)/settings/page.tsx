@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import { LocalSettings } from '@/components/local-settings';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Settings' };
+// Per-browser preferences: no search value, so keep it out of the index but let crawlers follow links.
+export const metadata: Metadata = pageMetadata({
+  title: 'Settings',
+  description: 'Manage preferences and local data on this browser.',
+  path: '/settings',
+  index: false,
+});
 
 export default function SettingsPage() {
   return (

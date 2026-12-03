@@ -1,49 +1,34 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-    title: "Free Private EXIF & Metadata Stripper | bylouis.io",
-    description: "Remove sensitive EXIF data, GPS coordinates, and camera info from your images directly in your browser. 100% private, no uploads.",
+const description = "Remove sensitive EXIF data, GPS coordinates, and camera info from your images directly in your browser. 100% private, no uploads.";
+
+export const metadata: Metadata = toolMetadata("exif-stripper", {
+    title: "Free Private EXIF & Metadata Stripper",
+    description,
     keywords: ["private exif stripper", "browser-based metadata removal", "bulk exif cleaner", "image privacy tool"],
-    alternates: {
-        canonical: "/exif-stripper",
-    },
-};
+});
+
+const jsonLd = toolJsonLd("exif-stripper", {
+    name: "EXIF & Metadata Stripper",
+    description,
+    featureList: [
+        "Bulk metadata stripping",
+        "Browser-based local processing",
+        "Privacy-focused, no uploads",
+        "Support for JPEG, PNG, and WebP",
+    ],
+});
 
 export default function ExifStripperLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "EXIF & Metadata Stripper",
-        "description": "Remove sensitive EXIF data, GPS coordinates, and camera info from your images directly in your browser. 100% private, no uploads.",
-        "applicationCategory": "PrivacyApplication",
-        "operatingSystem": "Any",
-        "featureList": [
-            "Bulk metadata stripping",
-            "Browser-based local processing",
-            "Privacy-focused, no uploads",
-            "Support for JPEG, PNG, and WebP"
-        ],
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "author": {
-            "@type": "Person",
-            "name": "Louis"
-        }
-    };
-
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={jsonLd} />
             {children}
         </>
     );

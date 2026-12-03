@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { TOOLS, getTool } from "@/lib/catalog";
+import { toolJsonLd, toolMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 import { WebImagesRecipe } from "@/components/recipe/web-images-recipe";
 
 export const dynamicParams = false;
@@ -15,7 +17,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tool = getTool((await params).slug);
     if (!tool) return {};
-    return { title: tool.title, description: tool.description, alternates: { canonical: tool.href } };
+    return toolMetadata(tool.slug);
 }
 
 export default async function RecipePage({ params }: Props) {
@@ -24,6 +26,7 @@ export default async function RecipePage({ params }: Props) {
 
     return (
         <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+            <JsonLd data={toolJsonLd(tool.slug)} />
             <header className="space-y-1">
                 <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-primary">
                     <Sparkles className="size-3.5" /> Recipe
