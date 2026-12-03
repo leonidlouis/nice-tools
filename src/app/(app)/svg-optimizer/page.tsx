@@ -22,6 +22,8 @@ import { optimizeSvg, defaultSettings } from '@/lib/svg-optimizer';
 import type { SVGOptimizerSettings, SVGOptimizerResponse } from '@/types/svg-optimizer';
 import { sendEvent } from '@/lib/analytics';
 import { formatBytes, cn } from '@/lib/utils';
+import { sanitizeSvg } from '@/lib/image-engine';
+import { checkerboard } from '@/components/image/shared';
 
 export default function SVGOptimizerPage() {
     const [originalSvg, setOriginalSvg] = useState<string | null>(null);
@@ -59,7 +61,14 @@ export default function SVGOptimizerPage() {
         setFileName(file.name);
         const reader = new FileReader();
         reader.onload = async (e) => {
-            const content = e.target?.result as string;
+            // Sanitize before anything else sees the markup: previews, SVGO and the download.
+            let content: string;
+            try {
+                content = sanitizeSvg(e.target?.result as string).svg;
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Could not read this SVG.');
+                return;
+            }
             setOriginalSvg(content);
             setOptimizedSvg(null);
 
@@ -83,14 +92,16 @@ export default function SVGOptimizerPage() {
         try {
             const result = await optimizeSvg(svg, currentSettings);
             if (result.status === 'success' && result.optimizedSvgString) {
-                setOptimizedSvg(result.optimizedSvgString);
+                // Re-sanitize SVGO's output so the preview and download carry the same safe markup.
+                const safe = sanitizeSvg(result.optimizedSvgString).svg;
+                setOptimizedSvg(safe);
 
                 if (optimizedUrl) URL.revokeObjectURL(optimizedUrl);
-                setOptimizedUrl(URL.createObjectURL(new Blob([result.optimizedSvgString], { type: 'image/svg+xml' })));
+                setOptimizedUrl(URL.createObjectURL(new Blob([safe], { type: 'image/svg+xml' })));
 
                 setStats({
                     originalSize: result.originalSize,
-                    optimizedSize: result.optimizedSize!,
+                    optimizedSize: safe.length, // same unit as the worker's originalSize
                 });
             } else {
                 setError(result.error || 'Failed to optimize SVG');
@@ -202,7 +213,7 @@ export default function SVGOptimizerPage() {
                                         )}
                                     </div>
                                 </CardHeader>
-                                <CardContent className="p-0 relative aspect-square sm:aspect-video bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-muted/10 flex items-center justify-center overflow-hidden">
+                                <CardContent className={cn("p-0 relative aspect-square sm:aspect-video flex items-center justify-center overflow-hidden", checkerboard)}>
                                     {isProcessing && !optimizedSvg && (
                                         <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/50 backdrop-blur-sm">
                                             <Loader2 className="size-8 animate-spin text-primary" />

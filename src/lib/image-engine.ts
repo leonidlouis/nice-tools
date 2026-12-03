@@ -84,7 +84,7 @@ export async function readKind(file: Blob): Promise<SourceKind> {
 // ------------------------------------------------------------------ SVG safety
 
 export type SvgReport = {
-    /** Serialized SVG with scripts, handlers and external references removed. */
+    /** The serialized <svg> root with scripts, handlers and external references removed. */
     svg: string;
     removed: string[];
     width: number;
@@ -97,10 +97,28 @@ export type SvgReport = {
 };
 
 const BLOCKED_ELEMENTS = new Set(["script", "foreignobject", "iframe", "embed", "object", "audio", "video", "canvas", "handler", "listener"]);
+const ANIMATION_ELEMENTS = new Set(["set", "animate", "animatemotion", "animatetransform", "animatecolor"]);
 const SAFE_DATA_URL = /^data:image\/(png|jpe?g|gif|webp|avif);/i;
-const EXTERNAL_URL = /url\(\s*(['"]?)(?!#|data:image\/(?:png|jpe?g|gif|webp|avif);)[^)]*\)/gi;
+const isLocalRef = (target: string) => target.startsWith("#") || SAFE_DATA_URL.test(target);
+const isLinkAttr = (name: string) => name === "href" || name.endsWith(":href") || name === "src";
+// CSS escapes and these image functions can hide or carry a URL; such CSS is dropped rather than parsed.
+const OPAQUE_CSS = /\\|image-set\s*\(|cross-fade\s*\(|(?:^|[^\w-])image\s*\(/i;
 
-/** Parse untrusted SVG markup and strip anything that can run code or load other resources. */
+/** Neutralize CSS that could load another resource. Returns null when the CSS cannot be made safe. */
+function cleanCss(css: string): string | null {
+    if (OPAQUE_CSS.test(css)) return null;
+    return css.replace(/@import\b[^;]*;?/gi, "").replace(/url\(([^)]*)\)?/gi, (match, inner: string) => {
+        const target = inner.trim().replace(/^(['"])([\s\S]*)\1$/, "$2").trim();
+        return isLocalRef(target) ? match : "none";
+    });
+}
+
+/**
+ * Parse untrusted SVG markup and strip anything that can run code or load other resources:
+ * processing instructions (xml-stylesheet), scripts, event handlers, links, @import and
+ * non-local url() in CSS or presentation attributes. Local #fragment paints and data:image
+ * references stay. Only the cleaned <svg> root is serialized.
+ */
 export function sanitizeSvg(markup: string): SvgReport {
     const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
     const root = doc.documentElement;
@@ -112,15 +130,33 @@ export function sanitizeSvg(markup: string): SvgReport {
     const counts = new Map<string, number>();
     let idCount = 0;
 
+    // Processing instructions (e.g. <?xml-stylesheet href="https://…"?>) can load stylesheets.
+    // Those before the root are dropped by serializing only the root; those inside it are removed here.
+    for (const node of Array.from(doc.childNodes)) {
+        if (node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) removed.push("processing instruction");
+    }
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_PROCESSING_INSTRUCTION);
+    const innerPis: Node[] = [];
+    while (walker.nextNode()) innerPis.push(walker.currentNode);
+    for (const pi of innerPis) {
+        removed.push("processing instruction");
+        pi.parentNode?.removeChild(pi);
+    }
+
     for (const el of Array.from(root.querySelectorAll("*")).concat(root)) {
+        if (!root.contains(el)) continue; // inside an element already removed
         const tag = el.localName.toLowerCase();
         if (BLOCKED_ELEMENTS.has(tag)) {
             removed.push(`<${el.localName}> element`);
             el.remove();
             continue;
         }
-        counts.set(el.localName, (counts.get(el.localName) ?? 0) + 1);
-        if (el.hasAttribute("id")) idCount++;
+        // SMIL can swap a link in after load, e.g. <set attributeName="href" to="https://…">.
+        if (ANIMATION_ELEMENTS.has(tag) && isLinkAttr((el.getAttribute("attributeName") ?? "").toLowerCase())) {
+            removed.push(`<${el.localName}> of a link`);
+            el.remove();
+            continue;
+        }
 
         for (const attr of Array.from(el.attributes)) {
             const name = attr.name.toLowerCase();
@@ -128,24 +164,32 @@ export function sanitizeSvg(markup: string): SvgReport {
             if (name.startsWith("on")) {
                 removed.push(`${attr.name} handler on <${el.localName}>`);
                 el.removeAttribute(attr.name);
-            } else if ((name === "href" || name.endsWith(":href") || name === "src") && !value.startsWith("#") && !SAFE_DATA_URL.test(value)) {
+            } else if (isLinkAttr(name) && !isLocalRef(value)) {
                 removed.push(`external reference on <${el.localName}>`);
                 el.removeAttribute(attr.name);
-            } else if (name === "style" && EXTERNAL_URL.test(value)) {
-                removed.push(`external url() in style on <${el.localName}>`);
-                el.setAttribute(attr.name, value.replace(EXTERNAL_URL, "none"));
+            } else if (name === "xml:base") {
+                el.removeAttribute(attr.name);
+            } else if (name === "style" || /url\(|\\|image-set|cross-fade|image\s*\(/i.test(value)) {
+                // style="" and presentation attributes such as fill="url(…)" or filter="url(…)".
+                const cleaned = cleanCss(value);
+                if (cleaned === value) continue;
+                removed.push(`external url() in ${attr.name} on <${el.localName}>`);
+                if (cleaned === null) el.removeAttribute(attr.name);
+                else el.setAttribute(attr.name, cleaned);
             }
-            EXTERNAL_URL.lastIndex = 0;
         }
 
         if (tag === "style" && el.textContent) {
             const css = el.textContent;
-            const cleaned = css.replace(/@import[^;]*;?/gi, "").replace(EXTERNAL_URL, "none");
+            const cleaned = cleanCss(css);
             if (cleaned !== css) {
                 removed.push("external url() or @import in <style>");
-                el.textContent = cleaned;
+                el.textContent = cleaned ?? "";
             }
         }
+
+        counts.set(el.localName, (counts.get(el.localName) ?? 0) + 1);
+        if (el.hasAttribute("id")) idCount++;
     }
 
     const viewBox = root.getAttribute("viewBox");
@@ -160,7 +204,7 @@ export function sanitizeSvg(markup: string): SvgReport {
     if (absoluteLength(heightAttr) === null && absoluteLength(widthAttr) !== null && vbW && vbH) height = (width * vbH) / vbW;
 
     return {
-        svg: new XMLSerializer().serializeToString(doc),
+        svg: new XMLSerializer().serializeToString(root),
         removed,
         width: Math.max(1, Math.round(width)),
         height: Math.max(1, Math.round(height)),

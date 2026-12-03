@@ -20,7 +20,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
     const [source, setSource] = useState("");
     const [report, setReport] = useState<SvgReport | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [optimized, setOptimized] = useState<{ svg: string; report: SvgReport } | null>(null);
+    const [optimized, setOptimized] = useState<SvgReport | null>(null);
     const [busy, setBusy] = useState(false);
 
     const inspect = (markup: string) => {
@@ -46,7 +46,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
         try {
             const res = await optimizeSvg(report.svg, defaultSettings);
             if (res.status !== "success" || !res.optimizedSvgString) throw new Error(res.error || "SVG optimization failed.");
-            setOptimized({ svg: res.optimizedSvgString, report: sanitizeSvg(res.optimizedSvgString) });
+            setOptimized(sanitizeSvg(res.optimizedSvgString)); // previews and downloads use the re-sanitized output
         } catch (e) {
             setError(e instanceof Error ? e.message : "SVG optimization failed.");
         } finally {
@@ -88,7 +88,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
             <div className="flex min-w-0 flex-col gap-3">
                 {report ? (
                     <>
-                        <SafePreview report={optimized?.report ?? report} label={optimized ? "Optimized preview" : "Sanitized preview"} />
+                        <SafePreview report={optimized ?? report} label={optimized ? "Optimized preview" : "Sanitized preview"} />
                         <div className="flex flex-wrap gap-2">
                             {optimize && (
                                 <Button onClick={runOptimize} disabled={busy}>
@@ -97,7 +97,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
                             )}
                             <Button
                                 variant="outline"
-                                onClick={() => downloadBlob(new Blob([optimized?.svg ?? report.svg], { type: "image/svg+xml" }), name.replace(/\.svg$/i, "") + (optimized ? ".min.svg" : ".safe.svg"))}
+                                onClick={() => downloadBlob(new Blob([(optimized ?? report).svg], { type: "image/svg+xml" }), name.replace(/\.svg$/i, "") + (optimized ? ".min.svg" : ".safe.svg"))}
                             >
                                 <Download /> Download {optimized ? "optimized" : "sanitized"} SVG
                             </Button>
@@ -110,7 +110,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
                                 <Stat label="Before" value={formatBytes(bytes(source))} />
                                 <Stat label="After" value={formatBytes(bytes(optimized.svg))} />
                                 <Stat label="Saved" value={`${Math.round((1 - bytes(optimized.svg) / bytes(source)) * 100)}%`} />
-                                <Stat label="viewBox" value={optimized.report.viewBox ?? "none"} />
+                                <Stat label="viewBox" value={optimized.viewBox ?? "none"} />
                             </dl>
                         )}
                     </>
