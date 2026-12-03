@@ -247,7 +247,7 @@ export function renderSocial(image: DecodedImage | null, design: SocialDesign): 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    ctx.fillStyle = design.overlay && !image ? design.overlay.palette.background : design.background;
+    ctx.fillStyle = design.background;
     ctx.fillRect(0, 0, width, height);
     if (image) {
         const p = placeSource(image, { width, height }, design.fit, design.focus, design.zoom);
