@@ -5,8 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { CLIP_LIMITS, type ClipVideoFormat, type Flip, type PixelRect, type QuarterTurn, type TimeRange } from '@/lib/clip-types';
-import { IMAGE_FORMATS, type ImageFormat } from '@/lib/clip-frames';
+import { CLIP_LIMITS, IMAGE_FORMATS, type ClipVideoFormat, type Flip, type ImageFormat, type PixelRect, type QuarterTurn, type TimeRange } from '@/lib/clip-types';
 import { MEDIA_OUTPUTS } from '@/lib/media-formats';
 import {
   baseName,

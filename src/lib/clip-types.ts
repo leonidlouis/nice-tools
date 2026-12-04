@@ -1,5 +1,21 @@
 import type { MediaAudioFormat } from './media-formats'
 
+export type ImageFormat = 'png' | 'jpeg' | 'webp'
+
+export const IMAGE_FORMATS: Record<ImageFormat, { label: string; mimeType: string; extension: string }> = {
+  png: { label: 'PNG', mimeType: 'image/png', extension: 'png' },
+  jpeg: { label: 'JPEG', mimeType: 'image/jpeg', extension: 'jpg' },
+  webp: { label: 'WebP', mimeType: 'image/webp', extension: 'webp' },
+}
+
+export type PackVariant = 'webm' | 'webp' | 'poster'
+
+export const PACK_LABELS: Record<PackVariant, string> = {
+  webm: 'WebM video',
+  webp: 'Animated WebP',
+  poster: 'Poster image',
+}
+
 /** Seconds from the start of the source media. `end` is exclusive. */
 export type TimeRange = { start: number; end: number }
 

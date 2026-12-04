@@ -72,8 +72,9 @@ self.addEventListener('message', event => {
       const pending = [...resources];
       await Promise.all(Array.from({ length: 4 }, async () => {
         for (let href; (href = pending.shift());) {
-          const existing = href.startsWith(`${origin}/_next/static/`) && await cache.match(href);
-          if (!existing) await cache.add(new Request(href, { cache: 'reload' }));
+          const immutable = href.startsWith(`${origin}/_next/static/`);
+          if (immutable && await cache.match(href)) continue;
+          await cache.add(new Request(href, { cache: immutable ? 'force-cache' : 'reload' }));
         }
       }));
       await cache.add(new Request(page.href, { cache: 'reload' }));

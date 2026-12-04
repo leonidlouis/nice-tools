@@ -1,7 +1,7 @@
 import { decodeImage, zipFiles } from './image-engine';
 import { checkInputSize } from './image-composition';
 import { DEFAULT_STYLE, exportKit, outputName, slotName, TARGET_PRESETS, type Target } from './screenshot-kit';
-import { CLIP_LIMITS } from './clip-types';
+import { CLIP_LIMITS, PACK_LABELS } from './clip-types';
 
 const TARGET_FOLDERS = {
     'phone-listing': 'app-listing',
@@ -97,7 +97,7 @@ export async function buildReleasePack({
         signal?.throwIfAborted();
         onProgress?.('Preparing the demo clip…');
         try {
-            const [{ inspectMedia }, { exportDemoClipPack, PACK_LABELS }] = await Promise.all([
+            const [{ inspectMedia }, { exportDemoClipPack }] = await Promise.all([
                 import('./media-inspection'), import('./clip-pack'),
             ]);
             const info = await inspectMedia(clip.file, 'video');
