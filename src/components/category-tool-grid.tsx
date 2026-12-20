@@ -67,17 +67,23 @@ export function CategoryExplorer() {
                         value={query ? filter.text : ""} onChange={e => setFilter({ category: selected, text: e.target.value })}
                         className="h-9.5 w-full border-border bg-background text-sm md:w-56 md:text-sm" />
                 </div>
-                <ul className="-mr-2 grid max-h-[34rem] gap-x-2.5 gap-y-1.5 overflow-y-auto pr-2 sm:grid-cols-2">
-                    {tools.map(tool => (
-                        <li key={tool.slug} className="min-w-0">
-                            <Link href={tool.href} prefetch={false}
-                                className="flex flex-col gap-0.5 rounded-md border border-border bg-background px-3 py-2 transition-colors hover:border-frame hover:bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset">
-                                <span className="text-sm font-bold">{tool.title}</span>
-                                <span className="truncate text-[13px] text-muted-foreground">{tool.description}</span>
-                            </Link>
-                        </li>
+                {/* Closed drawers stay in the HTML (hidden) so every tool link is still on the home page. */}
+                <div>
+                    {groups.map(g => (
+                        <ul key={g.id} data-category={g.id} hidden={g.id !== group.id}
+                            className="-mr-2 grid max-h-[34rem] gap-x-2.5 gap-y-1.5 overflow-y-auto pr-2 sm:grid-cols-2">
+                            {(g.id === group.id ? tools : g.tools).map(tool => (
+                                <li key={tool.slug} className="min-w-0">
+                                    <Link href={tool.href} prefetch={false}
+                                        className="flex flex-col gap-0.5 rounded-md border border-border bg-background px-3 py-2 transition-colors hover:border-frame hover:bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset">
+                                        <span className="text-sm font-bold">{tool.title}</span>
+                                        <span className="truncate text-[13px] text-muted-foreground">{tool.description}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
                     ))}
-                </ul>
+                </div>
                 {tools.length === 0 && <p className="text-sm text-muted-foreground">No {group.label} tools match “{filter.text.trim()}”.</p>}
                 <p className="border-t border-border pt-3 text-[13.5px] text-muted-foreground" aria-live="polite">
                     Showing {tools.length} of {group.tools.length} {group.label} tools. Press ⌘K to search all {TOOLS.length}.
