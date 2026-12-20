@@ -12,13 +12,21 @@ import { Download, Play, Pause, Volume2, VolumeX, SwitchCamera, Maximize, Loader
 import type { VideoFile } from '@/types/video-conversion';
 import { formatBytes } from '@/lib/video-conversion';
 
+/** Object URLs for a previewed file; the opener creates them and revokes them on close. */
+export interface VideoPreviewUrls {
+    original: string;
+    converted: string | null;
+}
+
 interface VideoPreviewProps {
     file: VideoFile | null;
+    urls: VideoPreviewUrls | null;
     isOpen: boolean;
     onClose: () => void;
 }
 
-export function VideoPreview({ file, isOpen, onClose }: VideoPreviewProps) {
+/** Render with `key={file.id}` so playback state starts fresh for each file. */
+export function VideoPreview({ file, urls, isOpen, onClose }: VideoPreviewProps) {
     const [showOriginal, setShowOriginal] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isMuted, setIsMuted] = useState(true);
@@ -26,7 +34,6 @@ export function VideoPreview({ file, isOpen, onClose }: VideoPreviewProps) {
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
-    const [videoReady, setVideoReady] = useState(false);
     
     const videoRef = useRef<HTMLVideoElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -37,50 +44,8 @@ export function VideoPreview({ file, isOpen, onClose }: VideoPreviewProps) {
         wasPlaying: false,
     });
 
-    // Object URLs stored in ref to prevent recreation
-    const urlsRef = useRef<{ original: string | null; converted: string | null }>({
-        original: null,
-        converted: null,
-    });
-
-    // Reset state when dialog opens with a new file
-    useEffect(() => {
-        if (isOpen && file) {
-            // Reset all state for new file
-            setShowOriginal(false);
-            setIsPlaying(false);
-            setIsMuted(true);
-            setVolume(1);
-            setDuration(0);
-            setCurrentTime(0);
-            setIsLoading(false);
-            savedStateRef.current = { currentTime: 0, wasPlaying: false };
-            
-            // Create new URLs
-            urlsRef.current.original = URL.createObjectURL(file.file);
-            if (file.outputBlob) {
-                urlsRef.current.converted = URL.createObjectURL(file.outputBlob);
-            }
-            setVideoReady(true);
-        }
-        
-        return () => {
-            if (urlsRef.current.original) {
-                URL.revokeObjectURL(urlsRef.current.original);
-                urlsRef.current.original = null;
-            }
-            if (urlsRef.current.converted) {
-                URL.revokeObjectURL(urlsRef.current.converted);
-                urlsRef.current.converted = null;
-            }
-            setVideoReady(false);
-        };
-    }, [isOpen, file]);
-
     // Determine current source
-    const currentSrc = showOriginal 
-        ? urlsRef.current.original 
-        : urlsRef.current.converted;
+    const currentSrc = showOriginal ? urls?.original : urls?.converted;
 
     // Check if output is an image format
     const isImageFormat = !showOriginal && file && 
@@ -235,14 +200,14 @@ export function VideoPreview({ file, isOpen, onClose }: VideoPreviewProps) {
                     >
                         {isImageFormat ? (
                             <img
-                                src={urlsRef.current.converted || ''}
+                                src={urls?.converted || ''}
                                 alt={file.name}
                                 className="w-full h-full object-contain"
                             />
                         ) : (
                             <>
                                 {/* SINGLE VIDEO ELEMENT */}
-                                {videoReady && (
+                                {urls && (
                                     <video
                                         key={file.id + (showOriginal ? '-original' : '-converted')}
                                         ref={videoRef}
