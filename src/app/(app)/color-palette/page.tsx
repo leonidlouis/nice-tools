@@ -13,64 +13,65 @@ import { sendEvent } from "@/lib/analytics";
 
 type PaletteMode = 'monochromatic' | 'analogous' | 'triadic' | 'complementary';
 
+function buildPalette(seedColor: string, mode: PaletteMode) {
+    try {
+        if (!chroma.valid(seedColor)) return [];
+
+        let colors: chroma.Color[] = [];
+        const base = chroma(seedColor);
+
+        switch (mode) {
+            case 'monochromatic':
+                colors = chroma.scale([base.darken(2), base, base.brighten(2)]).colors(5, null);
+                break;
+            case 'analogous':
+                colors = [
+                    base.set('hsl.h', '-30'),
+                    base.set('hsl.h', '-15'),
+                    base,
+                    base.set('hsl.h', '+15'),
+                    base.set('hsl.h', '+30'),
+                ];
+                break;
+            case 'triadic':
+                colors = [
+                    base.set('hsl.h', '-120'),
+                    base.set('hsl.h', '-60'),
+                    base,
+                    base.set('hsl.h', '+60'),
+                    base.set('hsl.h', '+120'),
+                ];
+                break;
+            case 'complementary':
+                colors = [
+                    base,
+                    base.set('hsl.h', '+180').desaturate(0.5),
+                    base.set('hsl.h', '+180'),
+                    base.set('hsl.h', '+180').brighten(0.5),
+                    base.brighten(1),
+                ];
+                break;
+        }
+
+        return colors.map(c => ({
+            hex: c.hex(),
+            rgb: c.css(),
+            hsl: c.css('hsl'),
+            isDark: c.luminance() < 0.5,
+            contrastOnWhite: chroma.contrast(c, 'white'),
+            contrastOnBlack: chroma.contrast(c, 'black'),
+        }));
+    } catch (e) {
+        return [];
+    }
+}
+
 export default function ColorPalettePage() {
     const [seedColor, setSeedColor] = useState("#3b82f6");
     const [copied, setCopied] = useState<string | null>(null);
     const [mode, setMode] = useState<PaletteMode>('monochromatic');
 
-    const palette = useMemo(() => {
-        try {
-            if (!chroma.valid(seedColor)) return [];
-
-            let colors: chroma.Color[] = [];
-            const base = chroma(seedColor);
-
-            switch (mode) {
-                case 'monochromatic':
-                    // @ts-ignore
-                    colors = chroma.scale([base.darken(2), base, base.brighten(2)]).colors(5, 'color');
-                    break;
-                case 'analogous':
-                    colors = [
-                        base.set('hsl.h', '-30'),
-                        base.set('hsl.h', '-15'),
-                        base,
-                        base.set('hsl.h', '+15'),
-                        base.set('hsl.h', '+30'),
-                    ];
-                    break;
-                case 'triadic':
-                    colors = [
-                        base.set('hsl.h', '-120'),
-                        base.set('hsl.h', '-60'),
-                        base,
-                        base.set('hsl.h', '+60'),
-                        base.set('hsl.h', '+120'),
-                    ];
-                    break;
-                case 'complementary':
-                    colors = [
-                        base,
-                        base.set('hsl.h', '+180').desaturate(0.5),
-                        base.set('hsl.h', '+180'),
-                        base.set('hsl.h', '+180').brighten(0.5),
-                        base.brighten(1),
-                    ];
-                    break;
-            }
-
-            return colors.map(c => ({
-                hex: c.hex(),
-                rgb: c.css(),
-                hsl: c.css('hsl'),
-                isDark: c.luminance() < 0.5,
-                contrastOnWhite: chroma.contrast(c, 'white'),
-                contrastOnBlack: chroma.contrast(c, 'black'),
-            }));
-        } catch (e) {
-            return [];
-        }
-    }, [seedColor, mode]);
+    const palette = useMemo(() => buildPalette(seedColor, mode), [seedColor, mode]);
 
     const handleCopy = (text: string, id: string) => {
         navigator.clipboard.writeText(text);

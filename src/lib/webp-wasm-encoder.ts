@@ -108,7 +108,7 @@ export async function encodeFramesToWebP(
     throw new Error('No frames to encode');
   }
   
-  const module = await initWebpWasm();
+  const webp = await initWebpWasm();
   
   const { width, height } = frames[0];
   const webpFrames: WebPAnimationFrame[] = frames.map((frame) => ({
@@ -120,7 +120,7 @@ export async function encodeFramesToWebP(
     },
   }));
   
-  const result = await module.encodeAnimation(width, height, true, webpFrames);
+  const result = await webp.encodeAnimation(width, height, true, webpFrames);
   
   if (!result) {
     throw new Error('WebP encoding failed - no output generated');
