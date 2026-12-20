@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { downloadBlob } from '@/lib/download';
 import { baseName, formatBytes } from '@/lib/image-engine';
 import { checkPrintFacts, type PreflightOptions, type PrintFacts, type PrintFinding } from '@/lib/pdf/preflight';
+import { panel } from '@/components/workbench';
 
 type Severity = PrintFinding['severity'];
 type Loaded = { file: File; facts: PrintFacts };
@@ -21,7 +22,7 @@ const MAX_BLEED_MM = 25;
 const SCOPE = 'Checks page geometry, bleed boxes, font embedding and output intent. Ask your printer to confirm artwork bleed, colour and PDF/X compliance.';
 const SEVERITIES: { key: Severity; label: string; icon: typeof CircleAlert; tone: string }[] = [
   { key: 'error', label: 'Errors', icon: CircleAlert, tone: 'text-destructive' },
-  { key: 'warning', label: 'Warnings', icon: AlertTriangle, tone: 'text-amber-600 dark:text-amber-400' },
+  { key: 'warning', label: 'Warnings', icon: AlertTriangle, tone: 'text-fam-sec' },
   { key: 'info', label: 'Notes', icon: Info, tone: 'text-muted-foreground' },
 ];
 
@@ -103,8 +104,8 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
   const blocking = findings?.some(f => f.severity !== 'info');
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-      <div className="flex min-w-0 flex-col gap-4">
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         <DropZone
           inputId={`${id}-file`}
           disabled={busy}
@@ -148,7 +149,7 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
         <p className="text-xs text-muted-foreground" data-testid="pdf-preflight-scope">{SCOPE}</p>
       </div>
 
-      <section aria-label="Preflight report" className="flex min-w-0 flex-col gap-4">
+      <section aria-label="Preflight report" className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         <h2 className="text-sm font-semibold">Preflight report</h2>
         {busy && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Reading the PDF…</p>}
         {error && <Alert role="alert" variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
@@ -165,8 +166,8 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
             {findings && (
               <div className="flex flex-col gap-3" data-testid="pdf-preflight-findings" aria-live="polite">
                 {!blocking ? (
-                  <p className="flex items-start gap-2 border p-3 text-sm" data-testid="pdf-preflight-clean">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <p className="flex items-start gap-2 rounded-md border bg-surface-alt p-3 text-sm" data-testid="pdf-preflight-clean">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                     <span>No errors or warnings within these checks.</span>
                   </p>
                 ) : null}
@@ -178,7 +179,7 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
                       <h3 className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${tone}`}>
                         <Icon className="size-3.5" />{label} ({group.length})
                       </h3>
-                      <ul className="flex flex-col divide-y border">
+                      <ul className="flex flex-col divide-y rounded-md border">
                         {group.map((finding, index) => (
                           <li key={`${finding.code}-${index}`} className="flex flex-col gap-0.5 px-3 py-2 text-sm" data-code={finding.code}>
                             <span>{finding.message}</span>
@@ -195,11 +196,11 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
               </div>
             )}
 
-            <details className="border text-xs" open={facts.pages.length <= 12}>
+            <details className="rounded-md border text-xs" open={facts.pages.length <= 12}>
               <summary className="cursor-pointer px-3 py-2 font-medium">Pages and trim sizes</summary>
               <div className="max-h-72 overflow-auto border-t">
                 <table className="w-full text-left" data-testid="pdf-preflight-pages">
-                  <thead className="sticky top-0 bg-background text-muted-foreground">
+                  <thead className="sticky top-0 bg-card text-muted-foreground">
                     <tr>
                       <th className="px-3 py-1 font-medium">Page</th>
                       <th className="px-3 py-1 font-medium">Trim (mm)</th>
@@ -223,7 +224,7 @@ export function PdfPreflightWorkspace({ slug }: { slug: string }) {
               </div>
             </details>
 
-            <details className="border text-xs" open>
+            <details className="rounded-md border text-xs" open>
               <summary className="cursor-pointer px-3 py-2 font-medium">Fonts ({facts.fonts.length})</summary>
               {facts.fonts.length ? (
                 <ul className="max-h-72 divide-y overflow-auto border-t" data-testid="pdf-preflight-fonts">

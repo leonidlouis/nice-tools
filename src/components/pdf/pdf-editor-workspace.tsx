@@ -20,7 +20,7 @@ import {
 import { DropZone } from "@/components/drop-zone";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,6 +54,7 @@ import { SignaturePad, type SignatureImage } from "./editor/signature-pad";
 import { FormPanel, type FormValues } from "./editor/form-panel";
 import { StampPanel, makeStamp } from "./editor/stamp-panel";
 import { closeSource, isPdf, loadSource, pageInk, pdfError, type PdfSource } from "./editor/sources";
+import { panel } from "@/components/workbench";
 
 type Snapshot = { pages: PageItem[]; overlays: Record<string, Overlay[]> };
 type Saved = { name: string; size: number; count: number; at: number };
@@ -468,21 +469,21 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
             <Badge variant="secondary">
                 {pages.length} page{pages.length === 1 ? "" : "s"}
             </Badge>
-            <div className="ml-auto flex flex-wrap gap-1">
+            <div className="ml-auto flex flex-wrap gap-2">
                 {mode.multi && (mode.panel !== "interleave" || sources.length < 2) && (
                     <label className="inline-flex">
                         <input
                             type="file"
                             accept={accept}
                             multiple
-                            className="sr-only"
+                            className="peer sr-only"
                             onChange={(e) => {
                                 const files = Array.from(e.target.files ?? []).filter(isPdf);
                                 e.target.value = "";
                                 if (files.length) void addFiles(files);
                             }}
                         />
-                        <span className={cn("inline-flex h-7 cursor-pointer items-center gap-1 border px-2.5 text-xs font-medium hover:bg-muted", loading && "opacity-50")}>
+                        <span className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer peer-focus-visible:ring-2", loading && "opacity-50")}>
                             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <FilePlus2 className="size-3.5" />}
                             Add PDF
                         </span>
@@ -515,7 +516,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
         <div className="flex flex-wrap items-end gap-2">
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor={`${id}-range`}>Select pages</Label>
-                <div className="flex gap-1">
+                <div className="flex gap-2">
                     <Input
                         id={`${id}-range`}
                         className="w-44"
@@ -544,7 +545,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
     const organizeTools = (
         <div className="flex flex-col gap-3">
             {selectionTools}
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => rotate(-90)}>
                     <RotateCcw />
                     Rotate left
@@ -586,7 +587,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
         return (
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor={`${id}-order`}>Set the full order</Label>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-2">
                     <Input
                         id={`${id}-order`}
                         className="w-64"
@@ -709,7 +710,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
             controls = (
                 <div className="flex flex-col gap-3">
                     {orderControl()}
-                    <div className="flex gap-1">
+                    <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={() => commit({ pages: pages.slice().reverse() })}>
                             <ArrowDownUp />
                             Reverse
@@ -725,7 +726,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
             controls = (
                 <div className="flex flex-col gap-3">
                     {selectionTools}
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => rotate(-90)}>
                             <RotateCcw />
                             Left 90°
@@ -890,7 +891,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
                         {mode.panel === "editor" && <TabsTrigger value="form">Form{fields?.length ? ` (${fields.length})` : ""}</TabsTrigger>}
                     </TabsList>
                     <TabsContent value="pages" className="flex flex-col gap-4 pt-2">
-                        {organizeTools}
+                        <div className={panel}>{organizeTools}</div>
                         {grid()}
                     </TabsContent>
                     <TabsContent value="edit" className="pt-2">
@@ -920,7 +921,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
     return (
         <div className="flex flex-col gap-4">
             {fileBar}
-            {controls && <div className="border p-3">{controls}</div>}
+            {controls && <div className={panel}>{controls}</div>}
             {error && <ErrorAlert message={error} />}
             {body}
             <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t bg-background/95 py-3 backdrop-blur">
@@ -961,7 +962,7 @@ function DateControls({ id, iso, onIso, format, onFormat }: {
     onFormat: (v: DateFormat) => void;
 }) {
     return (
-        <div className="grid grid-cols-2 gap-3 border p-3">
+        <div className="grid grid-cols-2 gap-3 rounded-md border bg-card p-3">
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor={`${id}-date`}>Date</Label>
                 <Input id={`${id}-date`} type="date" value={iso} onChange={(e) => onIso(e.target.value)} />
@@ -1005,7 +1006,7 @@ function PageStrip({ pages, sources, current, onPick, overlays }: {
                         type="button"
                         aria-current={p.id === current ? "page" : undefined}
                         onClick={() => onPick(p.id)}
-                        className={cn("flex shrink-0 flex-col items-center gap-1 border p-1 text-[10px] tabular-nums", p.id === current ? "border-primary" : "border-transparent hover:bg-muted/50")}
+                        className={cn("flex shrink-0 flex-col items-center gap-1 rounded-md border-[1.5px] p-1 text-[10px] tabular-nums", p.id === current ? "border-primary" : "border-transparent hover:bg-muted")}
                     >
                         <PageImage source={source} index={p.index} rotation={p.rotation} width={size.width * k} renderSize={120} />
                         {i + 1}

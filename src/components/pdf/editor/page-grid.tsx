@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { normalizeRotation, type PageItem } from "@/lib/pdf/editor-pages";
 import { PageImage, shownSize } from "./page-image";
 import type { PdfSource } from "./sources";
+import { stage } from "@/components/workbench";
 
 const THUMB = 132;
 
@@ -37,10 +38,11 @@ export function PageGrid({ items, sources, selected, onSelect, actions = {}, dim
     const [dragging, setDragging] = useState<number | null>(null);
     const [over, setOver] = useState<number | null>(null);
 
-    if (!items.length) return <p className="py-10 text-center text-sm text-muted-foreground">No pages left.</p>;
+    if (!items.length) return <p className={cn(stage, "py-10 text-center text-sm text-on-chassis-muted")}>No pages left.</p>;
 
     return (
-        <ol aria-label="Pages" className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+        <div className={cn(stage, "p-3 sm:p-4")}>
+        <ol aria-label="Pages" className="dark grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
             {items.map((item, i) => {
                 const source = sources[item.source];
                 if (!source) return null;
@@ -74,8 +76,8 @@ export function PageGrid({ items, sources, selected, onSelect, actions = {}, dim
                             setOver(null);
                         }}
                         className={cn(
-                            "group relative flex flex-col items-center gap-1.5 border p-2 transition-colors",
-                            isSelected ? "border-primary bg-primary/5" : "border-transparent hover:bg-muted/50",
+                            "group relative flex flex-col items-center gap-1.5 rounded-md border-[1.5px] p-2 transition-colors",
+                            isSelected ? "border-primary bg-primary/10" : "border-transparent hover:bg-chassis-2",
                             over === i && dragging !== i && "border-dashed border-primary",
                             dragging === i && "opacity-40",
                         )}
@@ -135,7 +137,7 @@ export function PageGrid({ items, sources, selected, onSelect, actions = {}, dim
                             )}
                         </div>
                         {item.rotation !== 0 && (
-                            <span className="absolute top-1 right-1 bg-background/90 px-1 text-[10px] text-muted-foreground">
+                            <span className="absolute top-1 right-1 rounded-sm bg-chassis-2 px-1 font-mono text-[10px] text-muted-foreground">
                                 {normalizeRotation(item.rotation)}°
                             </span>
                         )}
@@ -143,6 +145,7 @@ export function PageGrid({ items, sources, selected, onSelect, actions = {}, dim
                 );
             })}
         </ol>
+        </div>
     );
 }
 
