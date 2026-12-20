@@ -924,7 +924,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
             {controls && <div className={panel}>{controls}</div>}
             {error && <ErrorAlert message={error} />}
             {body}
-            <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t bg-background/95 py-3 backdrop-blur">
+            <div className="flex flex-wrap items-center gap-3 border-t bg-background/95 py-3 backdrop-blur sm:sticky sm:bottom-0 sm:z-10">
                 <Button onClick={() => void save()} disabled={!canSave}>
                     {busy ? <Loader2 className="animate-spin" /> : <Download />}
                     {mode.action}
