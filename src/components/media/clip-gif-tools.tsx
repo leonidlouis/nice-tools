@@ -24,6 +24,7 @@ import {
   useJob,
   type ClipOutput,
 } from './clip-controls';
+import { panel } from '@/components/workbench';
 
 const totalMs = (info: GifInfo) => info.delaysMs.reduce((sum, delay) => sum + delay, 0);
 
@@ -98,7 +99,7 @@ export function GifFramesTool() {
           </section>
         )}
       </div>
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <p className="text-sm text-muted-foreground">Each frame is saved as a full PNG, with earlier frames composited underneath as the GIF shows them. Up to {CLIP_LIMITS.maxGifFrames} frames.</p>
         <RunButtons job={job} label="Extract frames" disabled={!ready || support.status !== 'ready'} />
         <section aria-label="Result" aria-live="polite" className="grid gap-3">
@@ -242,7 +243,7 @@ export function GifMakerTool() {
         )}
         <FramePreview frames={ready} delay={delay} width={width} height={height} fit={fit} background={transparent ? null : background} />
       </div>
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <fieldset disabled={job.busy} className="grid gap-4">
           <div className="grid grid-cols-2 gap-3">
             <NumberField label="Width" suffix="px" value={width} min={16} max={CLIP_LIMITS.animatedMaxWidth} onValue={setWidth} />

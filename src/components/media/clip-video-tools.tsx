@@ -28,6 +28,7 @@ import {
   type ClipSource,
 } from './clip-controls';
 import { formatClock } from './media-details';
+import { panel } from '@/components/workbench';
 
 const IMAGE_FORMAT_OPTIONS = (Object.keys(IMAGE_FORMATS) as ImageFormat[]).map(value => ({ value, label: IMAGE_FORMATS[value].label }));
 
@@ -95,7 +96,7 @@ export function VideoFramesTool() {
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-2">
       <SourcePanel kind="video" source={source} disabled={job.busy} playerRef={player} />
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <DecodeWarning source={source} />
         <fieldset disabled={job.busy || !source.duration} className="grid gap-4">
           <ToggleGroup type="single" variant="outline" value={mode} onValueChange={value => value && setMode(value as typeof mode)} aria-label="Which frames">
@@ -188,7 +189,7 @@ export function VideoThumbnailsTool() {
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-2">
       <SourcePanel kind="video" source={source} disabled={job.busy} playerRef={player} />
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <DecodeWarning source={source} />
         <fieldset disabled={job.busy || !source.duration} className="grid gap-4">
           <RangeField label="Take thumbnails from" range={range} duration={source.duration || 1} onRange={setRange} playerRef={player} />
@@ -367,7 +368,7 @@ export function VideoEditTool({ tool }: { tool: VideoEditTool }) {
           <TransformPreview playerRef={player} src={source.url} rotate={rotate} flip={flip} aspect={width / height} />
         )}
       </SourcePanel>
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <fieldset disabled={job.busy || !source.duration} className="grid gap-4">
           {tool === 'trim' && <RangeField label="Keep" range={range} duration={source.duration || 1} onRange={setRange} playerRef={player} />}
           {tool === 'crop' && (
@@ -476,7 +477,7 @@ export function VideoGifTool() {
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-2">
       <SourcePanel kind="video" source={source} disabled={job.busy} playerRef={player} />
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <fieldset disabled={job.busy || !source.duration} className="grid gap-4">
           <RangeField range={range} duration={source.duration || 1} maxLength={CLIP_LIMITS.animatedSeconds} onRange={setRange} playerRef={player} />
           <div className="grid grid-cols-2 gap-3">

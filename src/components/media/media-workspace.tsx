@@ -29,6 +29,7 @@ import {
   type VideoQuality,
 } from '@/types/video-conversion';
 import { MediaDetails } from './media-details';
+import { panel, stage } from '@/components/workbench';
 
 type Action = 'inspect' | 'video-compress' | 'video-resize' | 'audio-converter';
 
@@ -215,10 +216,11 @@ function Workspace({ media, action }: { media: 'video' | 'audio'; action: Action
         />
 
         {file && (
-          <section aria-label="Source" className="grid gap-3">
-            <p className="text-sm break-all">{file.name} · {formatBytes(file.size)}</p>
+          <section aria-label="Source" className={`overflow-hidden p-3 sm:p-4 ${stage}`}>
+            <div className="dark grid gap-3">
+            <p className="font-mono text-sm break-all">{file.name} · {formatBytes(file.size)}</p>
             {sourceUrl && inspection.status !== 'error' && (media === 'video'
-              ? <video src={sourceUrl} controls playsInline className="max-h-80 w-full bg-black" />
+              ? <video src={sourceUrl} controls playsInline className="max-h-80 w-full rounded-sm bg-black" />
               : <audio src={sourceUrl} controls className="w-full" />)}
             {inspection.status === 'loading' && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Reading tracks…</p>
@@ -227,12 +229,13 @@ function Workspace({ media, action }: { media: 'video' | 'audio'; action: Action
               <Alert role="alert" variant="destructive"><AlertDescription>{inspection.error}</AlertDescription></Alert>
             )}
             {inspection.status === 'ready' && <MediaDetails inspection={inspection.data} />}
+            </div>
           </section>
         )}
       </div>
 
       {exports && (
-        <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void runExport(); }}>
+        <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void runExport(); }}>
           <fieldset disabled={busy} className="grid gap-4">
             <div className="grid gap-1.5">
               <Label htmlFor={`${id}-format`}>Output format</Label>
