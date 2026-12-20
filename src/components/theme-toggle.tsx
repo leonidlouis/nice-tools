@@ -21,9 +21,10 @@ export function ThemeToggle() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Theme">
-                    <Sun className="dark:hidden" />
-                    <Moon className="hidden dark:block" />
+                <Button variant="outline" size="sm" aria-label="Theme" className="h-9 gap-2 px-2.5 shadow-none active:translate-0">
+                    <span aria-hidden className="size-2.5 rounded-full border-[1.5px] border-frame bg-primary" />
+                    <span className="hidden sm:inline dark:hidden">Light</span>
+                    <span className="hidden sm:dark:inline">Dark</span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
