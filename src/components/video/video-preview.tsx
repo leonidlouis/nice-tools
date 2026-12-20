@@ -230,7 +230,7 @@ export function VideoPreview({ file, isOpen, onClose }: VideoPreviewProps) {
                     {/* Video Container */}
                     <div 
                         ref={containerRef}
-                        className="relative bg-black rounded-lg overflow-hidden"
+                        className="relative bg-black rounded-lg overflow-hidden border-[1.5px] border-frame shadow-plate"
                         style={{ aspectRatio: '16/9', minHeight: '200px' }}
                     >
                         {isImageFormat ? (
@@ -354,7 +354,7 @@ export function VideoPreview({ file, isOpen, onClose }: VideoPreviewProps) {
                         {file.outputSize && (
                             <div>
                                 <span className="text-muted-foreground">Size change: </span>
-                                <span className={`font-medium ${file.outputSize < file.originalSize ? 'text-green-600' : 'text-amber-600'}`}>
+                                <span className={`font-medium ${file.outputSize < file.originalSize ? 'text-success' : 'text-fam-sec'}`}>
                                     {file.outputSize < file.originalSize ? '-' : '+'}
                                     {Math.abs(Math.round(((file.outputSize - file.originalSize) / file.originalSize) * 100))}%
                                 </span>

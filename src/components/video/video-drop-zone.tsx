@@ -65,17 +65,21 @@ export function VideoDropZone({ onFilesAdded, disabled }: VideoDropZoneProps) {
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            className={`
-        relative flex flex-col items-center justify-center
-        min-h-[180px] sm:min-h-[240px] md:min-h-[280px] rounded-2xl border-2 border-dashed
-        transition-all duration-300 ease-out cursor-pointer
-        ${isDragActive
-                    ? 'border-primary bg-primary/5 scale-[1.02]'
-                    : 'border-border hover:border-primary/50 hover:bg-muted/30'
-                }
-        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
-      `}
+            className={`rounded-lg border-[1.5px] border-frame bg-chassis p-2 text-on-chassis shadow-plate-sm ${disabled ? 'opacity-50' : ''}`}
         >
+            <div
+                className={`
+        relative flex flex-col items-center justify-center rounded-md
+        min-h-[180px] sm:min-h-[240px] md:min-h-[280px] border-2 border-dashed
+        transition-colors duration-200
+        focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-chassis
+        ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
+        ${isDragActive
+                    ? 'border-primary bg-primary/10'
+                    : 'border-chassis-border bg-chassis-2 hover:border-on-chassis-muted'
+                }
+      `}
+            >
             <label htmlFor="video-upload-input" className="sr-only">
                 Select videos to convert
             </label>
@@ -88,37 +92,31 @@ export function VideoDropZone({ onFilesAdded, disabled }: VideoDropZoneProps) {
                 disabled={disabled}
                 aria-label="Select videos to convert"
                 aria-describedby="video-upload-instructions"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                className={`absolute inset-0 w-full h-full opacity-0 ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
             />
 
-            <div className={`
-        flex flex-col items-center gap-3 sm:gap-4 p-6 sm:p-8 text-center
-        transition-transform duration-300
-        ${isDragActive ? 'scale-110' : ''}
-      `}>
-                <div className={`
-          p-3 sm:p-4 rounded-full transition-colors duration-300
-          ${isDragActive ? 'bg-primary text-primary-foreground' : 'bg-muted'}
-        `}>
+            <div className="pointer-events-none flex flex-col items-center gap-3 p-5 text-center sm:p-6">
+                <div className={`grid size-11 place-items-center rounded-md border-[1.5px] transition-colors duration-200 ${isDragActive ? 'border-primary bg-primary text-primary-foreground' : 'border-chassis-border bg-chassis text-on-chassis'}`}>
                     {isDragActive ? (
-                        <FileVideo className="w-8 h-8 sm:w-10 sm:h-10" />
+                        <FileVideo className="size-5" />
                     ) : (
-                        <Upload className="w-8 h-8 sm:w-10 sm:h-10" />
+                        <Upload className="size-5" />
                     )}
                 </div>
 
                 <div>
-                    <h3 className="text-base sm:text-lg font-semibold mb-1">
+                    <h3 className="font-heading text-base font-bold sm:text-lg">
                         {isDragActive ? 'Drop videos here' : 'Drag & drop videos'}
                     </h3>
-                    <p className="text-sm text-muted-foreground">
-                        or tap to browse files
+                    <p className="text-sm text-on-chassis-muted">
+                        or <span className="font-semibold text-on-chassis underline underline-offset-2">tap to browse files</span>
                     </p>
                 </div>
 
-                <p id="video-upload-instructions" className="text-xs text-muted-foreground">
+                <p id="video-upload-instructions" className="font-mono text-xs text-on-chassis-muted">
                     Supports MP4, WebM, MOV, AVI, MKV
                 </p>
+            </div>
             </div>
         </div>
     );

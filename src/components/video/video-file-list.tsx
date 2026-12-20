@@ -171,7 +171,7 @@ export function VideoFileList({
                                 {cancelledCount > 0 && ` • ${cancelledCount} cancelled`}
                             </span>
                             {totalSaved !== 0 && completedCount > 0 && (
-                                <span className={`font-medium ${totalSaved > 0 ? 'text-green-600 dark:text-green-400' : 'text-amber-600'}`}>
+                                <span className={`font-medium ${totalSaved > 0 ? 'text-success' : 'text-fam-sec'}`}>
                                     {totalSaved > 0 ? `-${totalSaved}%` : `+${Math.abs(totalSaved)}%`}
                                 </span>
                             )}
@@ -398,7 +398,7 @@ const VideoFileItem = React.memo(function VideoFileItem({
                     <Loader2 className="w-5 h-5 text-primary animate-spin" />
                 )}
                 {file.status === 'done' && (
-                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                    <CheckCircle2 className="w-5 h-5 text-success" />
                 )}
                 {file.status === 'error' && (
                     <AlertCircle className="w-5 h-5 text-destructive" />
@@ -430,7 +430,7 @@ const VideoFileItem = React.memo(function VideoFileItem({
                         </>
                     )}
                     {file.status === 'processing' && file.estimatedTimeRemaining !== undefined && (
-                        <span className="text-primary">
+                        <span className="text-accent-text">
                             ~{formatDuration(file.estimatedTimeRemaining)} remaining
                         </span>
                     )}
@@ -438,14 +438,14 @@ const VideoFileItem = React.memo(function VideoFileItem({
                         <span className="text-destructive truncate max-w-[100px]">{file.error}</span>
                     )}
                     {file.status === 'cancelled' && (
-                        <span className="text-amber-500">Cancelled</span>
+                        <span className="text-fam-sec">Cancelled</span>
                     )}
                 </div>
                 {/* Progress bar for processing */}
                 {file.status === 'processing' && (
                     <div className="mt-2 space-y-1">
                         <div className="flex justify-between text-xs">
-                            <span className="text-primary font-medium">
+                            <span className="text-accent-text font-medium">
                                 {file.phase ? PHASE_DISPLAY_NAMES[file.phase] : 'Processing...'}
                                 {queuePosition && totalQueue && totalQueue > 1 && (
                                     <span className="ml-2 text-muted-foreground">
@@ -471,7 +471,7 @@ const VideoFileItem = React.memo(function VideoFileItem({
                 {file.status === 'done' && file.outputSize && (
                     <Badge
                         variant={file.outputSize < file.originalSize ? 'default' : 'secondary'}
-                        className={file.outputSize < file.originalSize ? 'bg-green-600 hover:bg-green-700' : ''}
+                        className={file.outputSize < file.originalSize ? 'border-transparent bg-success text-background' : ''}
                     >
                         {file.outputSize < file.originalSize
                             ? `-${Math.round(((file.originalSize - file.outputSize) / file.originalSize) * 100)}%`
@@ -486,7 +486,7 @@ const VideoFileItem = React.memo(function VideoFileItem({
                     <Badge variant="destructive" className="hidden sm:inline-flex">Failed</Badge>
                 )}
                 {file.status === 'cancelled' && (
-                    <Badge variant="secondary" className="hidden sm:inline-flex bg-amber-500/10 text-amber-600">Cancelled</Badge>
+                    <Badge variant="secondary" className="hidden sm:inline-flex bg-fam-sec-bg text-fam-sec">Cancelled</Badge>
                 )}
             </div>
 

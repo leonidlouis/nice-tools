@@ -211,7 +211,7 @@ export function ImagePreview({ file, isOpen, onClose }: ImagePreviewProps) {
                             <div className="flex items-center gap-2">
                                 <p className="text-xs sm:text-sm font-medium">{compressedSize ? formatBytes(compressedSize) : '---'}</p>
                                 {percentSaved !== undefined && (
-                                    <Badge variant={percentSaved > 0 ? 'default' : 'secondary'} className="text-2xs h-4 sm:h-5 px-1 sm:px-1.5 bg-green-500/15 text-green-600 dark:text-green-400 hover:bg-green-500/25 border-green-500/20">
+                                    <Badge variant={percentSaved > 0 ? 'default' : 'secondary'} className="text-2xs h-4 sm:h-5 px-1 sm:px-1.5 bg-success/15 text-success hover:bg-success/25 border-success/20">
                                         -{percentSaved}%
                                     </Badge>
                                 )}

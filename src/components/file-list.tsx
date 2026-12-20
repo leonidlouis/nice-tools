@@ -131,7 +131,7 @@ export function FileList({ files, onRemoveFile, onClearAll, onRetryFile, onPrevi
                             {errorCount > 0 && ` • ${errorCount} failed`}
                         </span>
                         {totalSaved > 0 && (
-                            <span className="font-medium text-green-600 dark:text-green-400">
+                            <span className="font-medium text-success">
                                 -{totalSaved}% saved
                             </span>
                         )}
@@ -208,7 +208,7 @@ const FileItem = React.memo(function FileItem({ file, onRemove, onRetry, onPrevi
                     <Loader2 className="w-5 h-5 text-primary animate-spin" />
                 )}
                 {file.status === 'done' && (
-                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                    <CheckCircle2 className="w-5 h-5 text-success" />
                 )}
                 {file.status === 'error' && (
                     <AlertCircle className="w-5 h-5 text-destructive" />
@@ -247,7 +247,7 @@ const FileItem = React.memo(function FileItem({ file, onRemove, onRetry, onPrevi
                 {file.status === 'done' && file.percentSaved !== undefined && (
                     <Badge
                         variant={file.percentSaved > 0 ? 'default' : 'secondary'}
-                        className={file.percentSaved > 0 ? 'bg-green-600 hover:bg-green-700' : ''}
+                        className={file.percentSaved > 0 ? 'border-transparent bg-success text-background' : ''}
                     >
                         {file.percentSaved > 0 ? `-${file.percentSaved}%` : 'Same'}
                     </Badge>

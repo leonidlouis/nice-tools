@@ -96,7 +96,7 @@ export function SettingsPanel({ settings, onSettingsChange, disabled }: Settings
                                     sendEvent('help_clicked');
                                 }
                             }}
-                            className="flex items-center gap-1.5 text-xs text-primary font-medium hover:underline focus:outline-none"
+                            className="flex items-center gap-1.5 text-xs text-accent-text font-medium hover:underline focus:outline-none"
                         >
                             <Info className="w-3 h-3" />
                             <span>How to choose?</span>
@@ -209,7 +209,7 @@ export function SettingsPanel({ settings, onSettingsChange, disabled }: Settings
                                     sendEvent('help_clicked');
                                 }
                             }}
-                            className="flex items-center gap-1.5 text-xs text-primary font-medium hover:underline focus:outline-none"
+                            className="flex items-center gap-1.5 text-xs text-accent-text font-medium hover:underline focus:outline-none"
                         >
                             <Info className="w-3 h-3" />
                             <span>What is this?</span>
