@@ -182,7 +182,7 @@ function FontDetails({ loaded }: { loaded: Loaded }) {
                     )}
                 </Group>
             )}
-            <dl className="grid gap-x-4 gap-y-2 border p-3 text-xs sm:grid-cols-2">
+            <dl className="grid gap-x-4 gap-y-2 rounded-md border p-3 text-xs sm:grid-cols-2">
                 {facts.map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2">
                         <dt className="text-muted-foreground">{k}</dt>

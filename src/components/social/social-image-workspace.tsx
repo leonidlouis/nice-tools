@@ -459,7 +459,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
     return (
         <div className="flex items-center justify-between gap-2">
             <Label htmlFor={id}>{label}</Label>
-            <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 cursor-pointer border bg-transparent" />
+            <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 cursor-pointer rounded-md border bg-transparent" />
         </div>
     );
 }

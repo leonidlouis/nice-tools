@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { v4 as uuidv4, v7 as uuidv7 } from "uuid";
 import { Copy, Check, RefreshCw, Settings2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,43 +8,49 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+type UuidVersion = "v4" | "v7";
+type UuidOptions = { version: UuidVersion; quantity: number; hyphens: boolean };
+
+const DEFAULT_OPTIONS: UuidOptions = { version: "v4", quantity: 1, hyphens: true };
+
+function createUuids({ version, quantity, hyphens }: UuidOptions): string[] {
+    const newUuids = [];
+    const count = Math.min(Math.max(1, quantity), 10000); // hard limit 10,000
+
+    for (let i = 0; i < count; i++) {
+        let id = version === "v4" ? uuidv4() : uuidv7();
+        if (!hyphens) {
+            id = id.replace(/-/g, "");
+        }
+        newUuids.push(id);
+    }
+    return newUuids;
+}
+
+const noopSubscribe = () => () => {};
+
 export default function UuidGeneratorPage() {
-    const [uuids, setUuids] = useState<string[]>([]);
-    const [version, setVersion] = useState<"v4" | "v7">("v4");
-    const [quantity, setQuantity] = useState(1);
-    const [hyphens, setHyphens] = useState(true);
+    // Random, so only the browser generates the first batch.
+    const [uuids, setUuids] = useState<string[]>(() => (typeof window === "undefined" ? [] : createUuids(DEFAULT_OPTIONS)));
+    // Hydrate with the server's empty list, then show the generated one.
+    const inBrowser = useSyncExternalStore(noopSubscribe, () => true, () => false);
+    const shownUuids = inBrowser ? uuids : [];
+    const [version, setVersion] = useState<UuidVersion>(DEFAULT_OPTIONS.version);
+    const [quantity, setQuantity] = useState(DEFAULT_OPTIONS.quantity);
+    const [hyphens, setHyphens] = useState(DEFAULT_OPTIONS.hyphens);
     const [copied, setCopied] = useState(false);
 
-    const generateUuids = useCallback(() => {
-        const newUuids = [];
-        const count = Math.min(Math.max(1, quantity), 10000); // hard limit 10,000
-
-        for (let i = 0; i < count; i++) {
-            let id = version === "v4" ? uuidv4() : uuidv7();
-            if (!hyphens) {
-                id = id.replace(/-/g, "");
-            }
-            newUuids.push(id);
-        }
-        
-        setUuids(newUuids);
+    // Settings changes regenerate the list with the new value.
+    const generateUuids = (changed: Partial<UuidOptions> = {}) => {
+        setUuids(createUuids({ version, quantity, hyphens, ...changed }));
         setCopied(false);
-    }, [version, quantity, hyphens]);
+    };
 
-    // Initial mount generation
-    useEffect(() => {
-        generateUuids();
-    }, []); // Run once on mount
-
-    // Regenerate when dependencies change, but only if not the first mount
-    const isFirstMount = useRef(true);
-    useEffect(() => {
-        if (isFirstMount.current) {
-            isFirstMount.current = false;
-            return;
-        }
-        generateUuids();
-    }, [generateUuids]);
+    const changeVersion = (next: UuidVersion) => {
+        if (next === version) return;
+        setVersion(next);
+        generateUuids({ version: next });
+    };
 
     const handleCopy = async () => {
         if (uuids.length === 0) return;
@@ -89,14 +95,14 @@ export default function UuidGeneratorPage() {
                                 <Button
                                     variant={version === "v4" ? "default" : "outline"}
                                     size="sm"
-                                    onClick={() => setVersion("v4")}
+                                    onClick={() => changeVersion("v4")}
                                 >
                                     v4 (Random)
                                 </Button>
                                 <Button
                                     variant={version === "v7" ? "default" : "outline"}
                                     size="sm"
-                                    onClick={() => setVersion("v7")}
+                                    onClick={() => changeVersion("v7")}
                                 >
                                     v7 (Time-based)
                                 </Button>
@@ -112,7 +118,10 @@ export default function UuidGeneratorPage() {
                                 value={quantity}
                                 onChange={(e) => {
                                     const val = parseInt(e.target.value);
-                                    if (!isNaN(val)) setQuantity(val);
+                                    if (!isNaN(val) && val !== quantity) {
+                                        setQuantity(val);
+                                        generateUuids({ quantity: val });
+                                    }
                                 }}
                                 className="w-24 text-right"
                             />
@@ -122,7 +131,10 @@ export default function UuidGeneratorPage() {
                             <label className="text-sm font-medium">Include Hyphens</label>
                             <Switch
                                 checked={hyphens}
-                                onCheckedChange={setHyphens}
+                                onCheckedChange={(checked) => {
+                                    setHyphens(checked);
+                                    generateUuids({ hyphens: checked });
+                                }}
                             />
                         </div>
                     </div>
@@ -130,7 +142,7 @@ export default function UuidGeneratorPage() {
                     {/* Output Area */}
                     <div className="relative group mt-4">
                         <div className="bg-muted/50 rounded-lg border border-border/40 p-4 pr-28 h-[200px] overflow-y-auto font-mono text-sm">
-                            {uuids.map((id, index) => (
+                            {shownUuids.map((id, index) => (
                                 <div key={index} className="break-all text-foreground">{id}</div>
                             ))}
                         </div>
@@ -138,7 +150,7 @@ export default function UuidGeneratorPage() {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={generateUuids}
+                                onClick={() => generateUuids()}
                                 title="Regenerate"
                                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             >
@@ -166,7 +178,7 @@ export default function UuidGeneratorPage() {
                     </div>
                     
                     <div className="text-xs text-muted-foreground text-center">
-                        {uuids.length} UUID{uuids.length !== 1 ? 's' : ''} generated
+                        {shownUuids.length} UUID{shownUuids.length !== 1 ? 's' : ''} generated
                     </div>
                 </CardContent>
             </Card>

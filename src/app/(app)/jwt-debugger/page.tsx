@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { decodeJwt, decodeProtectedHeader, JWTPayload } from "jose";
+import { decodeJwt, decodeProtectedHeader, type JWTPayload, type ProtectedHeaderParameters } from "jose";
 import { Clock, Copy, Check, AlertCircle, Info, FileCode, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { sendEvent } from "@/lib/analytics";
 
 interface DecodedToken {
-    header: any;
+    header: ProtectedHeaderParameters | null;
     payload: JWTPayload | null;
     isValid: boolean;
     error: string | null;
@@ -21,6 +21,8 @@ interface DecodedToken {
 export default function JwtDebuggerPage() {
     const [token, setToken] = useState("");
     const [copied, setCopied] = useState<string | null>(null);
+    // When the token was last edited; expiry is judged against this moment.
+    const [checkedAt, setCheckedAt] = useState(0);
 
     const decoded = useMemo<DecodedToken>(() => {
         if (!token) {
@@ -65,7 +67,7 @@ export default function JwtDebuggerPage() {
         return new Date(seconds * 1000).toLocaleString();
     };
 
-    const isExpired = decoded.payload?.exp ? Date.now() >= decoded.payload.exp * 1000 : false;
+    const isExpired = decoded.payload?.exp ? checkedAt >= decoded.payload.exp * 1000 : false;
 
     return (
         <div className="flex flex-col flex-1">
@@ -85,7 +87,10 @@ export default function JwtDebuggerPage() {
                                     placeholder="Paste your JWT here..."
                                     className="min-h-[300px] font-mono text-xs resize-none bg-muted/10 border-muted-foreground/20 focus-visible:ring-primary/30"
                                     value={token}
-                                    onChange={(e) => setToken(e.target.value.trim())}
+                                    onChange={(e) => {
+                                        setToken(e.target.value.trim());
+                                        setCheckedAt(Date.now());
+                                    }}
                                 />
                                 <Alert className="bg-amber-500/5 border-amber-500/20 py-2">
                                     <AlertCircle className="size-4 text-fam-sec" />

@@ -35,6 +35,7 @@ import {
     type TextOptions,
 } from "@/lib/quick-image-tools";
 import { cn } from "@/lib/utils";
+import { panel } from "@/components/workbench";
 import { checkerboard, ImageDrop, Stat, useObjectUrl } from "./shared";
 
 type Output = { blob: Blob; name: string; width: number; height: number; note?: string; extra?: { blob: Blob; name: string; label: string } };
@@ -183,7 +184,7 @@ export function QuickImageWorkspace({ slug }: { slug: string }) {
 
     return (
         <form className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" onSubmit={(event) => { event.preventDefault(); void run(); }}>
-            <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+            <fieldset disabled={busy} className={cn(panel, "flex min-w-0 flex-col gap-4")}>
                 {mode === "sprite-sheet-generator" ? (
                     <SpriteList id={id} sprites={sprites} onChange={(next) => { setSprites(next); reset(); }} />
                 ) : mode !== "placeholder-image" && (
@@ -305,7 +306,7 @@ function Color({ id, label, value, onChange }: { id: string; label: string; valu
         <div className="grid gap-1.5">
             <Label htmlFor={id}>{label}</Label>
             <div className="flex items-center gap-2">
-                <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer border bg-transparent p-0.5" />
+                <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded-md border bg-transparent p-0.5" />
                 <span className="font-mono text-xs">{value}</span>
             </div>
         </div>
@@ -366,7 +367,7 @@ function SpriteList({ id, sprites, onChange }: { id: string; sprites: Sprite[]; 
                 compact
             />
             {sprites.length > 0 && (
-                <ol className="flex max-h-72 flex-col gap-1 overflow-auto border p-1" aria-label="Frame order">
+                <ol className="flex max-h-72 flex-col gap-1 overflow-auto rounded-md border p-1" aria-label="Frame order">
                     {sprites.map((s, i) => (
                         <li key={s.id} className="flex items-center gap-2 px-1 text-sm">
                             <span className="w-8 shrink-0 font-mono text-xs text-muted-foreground">{i + 1}</span>
@@ -385,7 +386,7 @@ function SpriteList({ id, sprites, onChange }: { id: string; sprites: Sprite[]; 
 // ------------------------------------------------------------------ previews
 
 function Frame({ children, transparent = true }: { children: React.ReactNode; transparent?: boolean }) {
-    return <div className={cn("flex min-h-48 items-center justify-center overflow-hidden border p-2", transparent && checkerboard)}>{children}</div>;
+    return <div className={cn("flex min-h-48 items-center justify-center overflow-hidden rounded-md border p-2", transparent && checkerboard)}>{children}</div>;
 }
 
 function BlobPreview({ blob, label }: { blob: Blob; label: string }) {
@@ -491,7 +492,7 @@ function Base64View({ file, result }: { file: File; result: Base64Result }) {
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
             <div className="flex min-w-0 flex-col gap-3">
                 <BlobPreview blob={file} label={file.name} />
-                <dl className="grid grid-cols-2 gap-3 border p-3" aria-label="Encoding details">
+                <dl className="grid grid-cols-2 gap-3 rounded-md border p-3" aria-label="Encoding details">
                     <Stat label="Type" value={result.mime} />
                     <Stat label="Pixels" value={result.size ? `${result.size.width} × ${result.size.height}` : "—"} />
                     <Stat label="File" value={formatBytes(result.bytes)} />

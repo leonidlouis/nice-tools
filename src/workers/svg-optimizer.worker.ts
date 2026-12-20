@@ -1,5 +1,5 @@
 // Web Worker for SVG optimization using SVGO
-import { optimize } from 'svgo/browser';
+import { optimize, type PluginConfig } from 'svgo/browser';
 import type { 
     SVGOptimizerWorkerMessage, 
     SVGOptimizerWorkerResponse, 
@@ -60,7 +60,7 @@ async function optimizeSvg(request: SVGOptimizerRequest): Promise<SVGOptimizerRe
         // and handle the SVGO v3 optimization format correctly
         const plugins = Object.entries(settings)
             .filter(([name, enabled]) => enabled && VALID_PLUGINS.has(name))
-            .map(([name]) => ({ name: name as any }));
+            .map(([name]) => ({ name }) as PluginConfig);
 
         const result = optimize(svgString, {
             multipass: true,
@@ -77,8 +77,8 @@ async function optimizeSvg(request: SVGOptimizerRequest): Promise<SVGOptimizerRe
             };
         } else {
             // Handle error in v3 structure
-            const anyResult = result as any;
-            throw new Error(anyResult.error || 'SVG optimization failed');
+            const failed = result as { error?: string };
+            throw new Error(failed.error || 'SVG optimization failed');
         }
     } catch (error) {
         console.error('[Worker] SVGO Error:', error);

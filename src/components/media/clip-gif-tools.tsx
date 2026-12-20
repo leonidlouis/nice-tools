@@ -114,7 +114,7 @@ export function GifFramesTool() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border px-2 py-1.5">
+    <div className="rounded-md border px-2 py-1.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="font-mono">{value}</dd>
     </div>

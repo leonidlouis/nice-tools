@@ -106,7 +106,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
                             </Button>
                         </div>
                         {optimized && (
-                            <dl className="flex flex-wrap gap-x-6 gap-y-1 border p-3" aria-live="polite">
+                            <dl className="flex flex-wrap gap-x-6 gap-y-1 rounded-md border p-3" aria-live="polite">
                                 <Stat label="Before" value={formatBytes(bytes(source))} />
                                 <Stat label="After" value={formatBytes(bytes(optimized.svg))} />
                                 <Stat label="Saved" value={`${Math.round((1 - bytes(optimized.svg) / bytes(source)) * 100)}%`} />
@@ -139,7 +139,7 @@ function SafePreview({ report, label }: { report: SvgReport; label: string }) {
 
 function Inspection({ report, size }: { report: SvgReport; size: number }) {
     return (
-        <section aria-label="SVG inspection" className="flex flex-col gap-3 border p-3">
+        <section aria-label="SVG inspection" className="flex flex-col gap-3 rounded-md border p-3">
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                 <Stat label="File size" value={formatBytes(size)} />
                 <Stat label="viewBox" value={report.viewBox ?? "none"} />

@@ -119,7 +119,7 @@ function BackgroundControl({ settings, onChange }: Part) {
                 type="color"
                 value={settings.background}
                 onChange={(e) => onChange({ background: e.target.value })}
-                className="h-8 w-12 cursor-pointer border bg-transparent"
+                className="h-8 w-12 cursor-pointer rounded-md border bg-transparent"
             />
         </div>
     );

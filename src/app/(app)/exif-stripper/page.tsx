@@ -254,7 +254,7 @@ export default function ExifStripperPage() {
                                     <div className="space-y-1">
                                         <p className="text-xs font-semibold">Privacy Note</p>
                                         <p className="text-[10px] text-muted-foreground leading-relaxed">
-                                            This tool removes EXIF, XMP, and GPS data. Image content remains unchanged, but all "hidden" identifiers are purged.
+                                            This tool removes EXIF, XMP, and GPS data. Image content remains unchanged, but all &quot;hidden&quot; identifiers are purged.
                                         </p>
                                     </div>
                                 </CardContent>

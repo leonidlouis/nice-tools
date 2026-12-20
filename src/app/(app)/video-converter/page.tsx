@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import { VideoDropZone } from '@/components/video/video-drop-zone';
 import { VideoSettingsPanel } from '@/components/video/video-settings-panel';
 import { VideoFileList } from '@/components/video/video-file-list';
-import { VideoPreview } from '@/components/video/video-preview';
+import { VideoPreview, type VideoPreviewUrls } from '@/components/video/video-preview';
 import { Button } from '@/components/ui/button';
 
 import { Play, RefreshCw, Loader2, AlertTriangle, Smartphone, Download } from 'lucide-react';
@@ -27,7 +27,7 @@ export default function VideoConverterPage() {
     const [settings, setSettings] = useState<VideoConversionSettings>(getDefaultVideoSettings);
     const [lastRunSettings, setLastRunSettings] = useState<VideoConversionSettings | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
-    const [previewFileId, setPreviewFileId] = useState<string | null>(null);
+    const [preview, setPreview] = useState<{ fileId: string; urls: VideoPreviewUrls } | null>(null);
     const [isLoadingFFmpeg, setIsLoadingFFmpeg] = useState(false);
     const [mobileWarningDismissed, setMobileWarningDismissed] = useState(false);
 
@@ -177,10 +177,23 @@ export default function VideoConverterPage() {
     // Preview a file
     const handlePreview = useCallback((file: VideoFile) => {
         if (file.status === 'done') {
-            setPreviewFileId(file.id);
+            setPreview({
+                fileId: file.id,
+                urls: {
+                    original: URL.createObjectURL(file.file),
+                    converted: file.outputBlob ? URL.createObjectURL(file.outputBlob) : null,
+                },
+            });
             sendEvent('video_preview_opened');
         }
     }, []);
+
+    const closePreview = useCallback(() => {
+        if (!preview) return;
+        URL.revokeObjectURL(preview.urls.original);
+        if (preview.urls.converted) URL.revokeObjectURL(preview.urls.converted);
+        setPreview(null);
+    }, [preview]);
 
     // Retry a failed or cancelled file
     const handleRetryFile = useCallback(async (file: VideoFile) => {
@@ -431,9 +444,11 @@ export default function VideoConverterPage() {
             </div>
 
             <VideoPreview
-                file={files.find(f => f.id === previewFileId) || null}
-                isOpen={!!previewFileId}
-                onClose={() => setPreviewFileId(null)}
+                key={preview?.fileId}
+                file={files.find(f => f.id === preview?.fileId) || null}
+                urls={preview?.urls ?? null}
+                isOpen={!!preview}
+                onClose={closePreview}
             />
         </div>
     );
