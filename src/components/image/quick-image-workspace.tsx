@@ -35,6 +35,7 @@ import {
     type TextOptions,
 } from "@/lib/quick-image-tools";
 import { cn } from "@/lib/utils";
+import { panel } from "@/components/workbench";
 import { checkerboard, ImageDrop, Stat, useObjectUrl } from "./shared";
 
 type Output = { blob: Blob; name: string; width: number; height: number; note?: string; extra?: { blob: Blob; name: string; label: string } };
@@ -183,7 +184,7 @@ export function QuickImageWorkspace({ slug }: { slug: string }) {
 
     return (
         <form className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" onSubmit={(event) => { event.preventDefault(); void run(); }}>
-            <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+            <fieldset disabled={busy} className={cn(panel, "flex min-w-0 flex-col gap-4")}>
                 {mode === "sprite-sheet-generator" ? (
                     <SpriteList id={id} sprites={sprites} onChange={(next) => { setSprites(next); reset(); }} />
                 ) : mode !== "placeholder-image" && (
@@ -385,7 +386,7 @@ function SpriteList({ id, sprites, onChange }: { id: string; sprites: Sprite[]; 
 // ------------------------------------------------------------------ previews
 
 function Frame({ children, transparent = true }: { children: React.ReactNode; transparent?: boolean }) {
-    return <div className={cn("flex min-h-48 items-center justify-center overflow-hidden border p-2", transparent && checkerboard)}>{children}</div>;
+    return <div className={cn("flex min-h-48 items-center justify-center overflow-hidden rounded-md border p-2", transparent && checkerboard)}>{children}</div>;
 }
 
 function BlobPreview({ blob, label }: { blob: Blob; label: string }) {
