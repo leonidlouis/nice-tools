@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Copy, Check, RefreshCw, AlertCircle, Settings2 } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -45,69 +45,74 @@ function calculateStrength(password: string): { score: number; label: string; co
     return { score: 100, label: "Excellent", color: "bg-success" };
 }
 
+type PasswordOptions = {
+    length: number;
+    useLower: boolean;
+    useUpper: boolean;
+    useNumbers: boolean;
+    useSymbols: boolean;
+    excludeSimilar: boolean;
+};
+
+const DEFAULT_OPTIONS: PasswordOptions = {
+    length: 16,
+    useLower: true,
+    useUpper: true,
+    useNumbers: true,
+    useSymbols: true,
+    excludeSimilar: false,
+};
+
+function createPassword({ length, useLower, useUpper, useNumbers, useSymbols, excludeSimilar }: PasswordOptions): string {
+    // Enforce at least one option is selected.
+    // If all are false, we force lowercase temporarily for generation.
+    const actualLower = useLower || (!useUpper && !useNumbers && !useSymbols);
+
+    let chars = "";
+    if (actualLower) chars += LOWER_CHARS;
+    if (useUpper) chars += UPPER_CHARS;
+    if (useNumbers) chars += NUMBER_CHARS;
+    if (useSymbols) chars += SYMBOL_CHARS;
+
+    if (excludeSimilar) {
+        chars = chars.replace(SIMILAR_CHARS, "");
+    }
+
+    const array = new Uint32Array(length);
+    window.crypto.getRandomValues(array);
+    let generated = "";
+    for (let i = 0; i < length; i++) {
+        generated += chars[array[i] % chars.length];
+    }
+    return generated;
+}
+
+const noopSubscribe = () => () => {};
+
 export default function PasswordGeneratorPage() {
-    const [password, setPassword] = useState(() => {
-        // Initial generation
-        const length = 16;
-        const chars = LOWER_CHARS + UPPER_CHARS + NUMBER_CHARS + SYMBOL_CHARS;
-        const array = new Uint32Array(length);
-        if (typeof window !== 'undefined') {
-            window.crypto.getRandomValues(array);
-            let generated = "";
-            for (let i = 0; i < length; i++) {
-                generated += chars[array[i] % chars.length];
-            }
-            return generated;
-        }
-        return "";
-    });
-    const [length, setLength] = useState(16);
-    const [useLower, setUseLower] = useState(true);
-    const [useUpper, setUseUpper] = useState(true);
-    const [useNumbers, setUseNumbers] = useState(true);
-    const [useSymbols, setUseSymbols] = useState(true);
-    const [excludeSimilar, setExcludeSimilar] = useState(false);
+    // Random, so only the browser generates the first password.
+    const [password, setPassword] = useState(() => (typeof window === "undefined" ? "" : createPassword(DEFAULT_OPTIONS)));
+    // Hydrate with the server's empty value, then show the generated one.
+    const inBrowser = useSyncExternalStore(noopSubscribe, () => true, () => false);
+    const shownPassword = inBrowser ? password : "";
+    const [length, setLength] = useState(DEFAULT_OPTIONS.length);
+    const [useLower, setUseLower] = useState(DEFAULT_OPTIONS.useLower);
+    const [useUpper, setUseUpper] = useState(DEFAULT_OPTIONS.useUpper);
+    const [useNumbers, setUseNumbers] = useState(DEFAULT_OPTIONS.useNumbers);
+    const [useSymbols, setUseSymbols] = useState(DEFAULT_OPTIONS.useSymbols);
+    const [excludeSimilar, setExcludeSimilar] = useState(DEFAULT_OPTIONS.excludeSimilar);
     const [copied, setCopied] = useState(false);
 
-    const generatePassword = useCallback(() => {
-        // Enforce at least one option is selected.
-        // If all are false, we force lowercase temporarily for generation.
-        const actualLower = useLower || (!useUpper && !useNumbers && !useSymbols);
-        
-        let chars = "";
-        if (actualLower) chars += LOWER_CHARS;
-        if (useUpper) chars += UPPER_CHARS;
-        if (useNumbers) chars += NUMBER_CHARS;
-        if (useSymbols) chars += SYMBOL_CHARS;
-
-        if (excludeSimilar) {
-            chars = chars.replace(SIMILAR_CHARS, "");
-        }
-
-        const array = new Uint32Array(length);
-        window.crypto.getRandomValues(array);
-        let generated = "";
-        for (let i = 0; i < length; i++) {
-            generated += chars[array[i] % chars.length];
-        }
-        setPassword(generated);
+    // Settings changes regenerate the password with the new value.
+    const generatePassword = (changed: Partial<PasswordOptions> = {}) => {
+        setPassword(createPassword({ length, useLower, useUpper, useNumbers, useSymbols, excludeSimilar, ...changed }));
         setCopied(false);
-    }, [length, useLower, useUpper, useNumbers, useSymbols, excludeSimilar]);
-
-    // Only regenerate if settings change, but not on first mount if we already initialized
-    const isFirstMount = useRef(true);
-    useEffect(() => {
-        if (isFirstMount.current) {
-            isFirstMount.current = false;
-            return;
-        }
-        generatePassword();
-    }, [generatePassword]);
+    };
 
     const handleCopy = async () => {
-        if (!password) return;
+        if (!shownPassword) return;
         try {
-            await navigator.clipboard.writeText(password);
+            await navigator.clipboard.writeText(shownPassword);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
@@ -115,10 +120,14 @@ export default function PasswordGeneratorPage() {
         }
     };
 
-    const strength = calculateStrength(password);
+    const strength = calculateStrength(shownPassword);
 
     // Prevent turning off the last active switch
-    const handleSwitchChange = (setter: React.Dispatch<React.SetStateAction<boolean>>, currentVal: boolean) => {
+    const handleSwitchChange = (
+        option: "useLower" | "useUpper" | "useNumbers" | "useSymbols",
+        setter: React.Dispatch<React.SetStateAction<boolean>>,
+        currentVal: boolean,
+    ) => {
         return (checked: boolean) => {
             const activeCount = [useLower, useUpper, useNumbers, useSymbols].filter(Boolean).length;
             if (!checked && activeCount === 1 && currentVal) {
@@ -126,6 +135,7 @@ export default function PasswordGeneratorPage() {
                 return;
             }
             setter(checked);
+            generatePassword({ [option]: checked });
         };
     };
 
@@ -143,14 +153,14 @@ export default function PasswordGeneratorPage() {
                     <div className="relative group">
                         <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg border border-border/40 min-h-[5rem] overflow-x-auto">
                             <span className="text-2xl font-mono tracking-wider text-foreground break-all pr-24">
-                                {password}
+                                {shownPassword}
                             </span>
                         </div>
                         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1 bg-muted/80 backdrop-blur-sm p-1 rounded-md shadow-sm">
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={generatePassword}
+                                onClick={() => generatePassword()}
                                 title="Regenerate Password"
                                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             >
@@ -184,7 +194,10 @@ export default function PasswordGeneratorPage() {
                             </div>
                             <Slider
                                 value={[length]}
-                                onValueChange={(val) => setLength(val[0])}
+                                onValueChange={(val) => {
+                                    setLength(val[0]);
+                                    generatePassword({ length: val[0] });
+                                }}
                                 min={6}
                                 max={128}
                                 step={1}
@@ -200,7 +213,7 @@ export default function PasswordGeneratorPage() {
                                 <Switch
                                     id="lowercase"
                                     checked={useLower}
-                                    onCheckedChange={handleSwitchChange(setUseLower, useLower)}
+                                    onCheckedChange={handleSwitchChange("useLower", setUseLower, useLower)}
                                 />
                             </div>
                             <div className="flex items-center justify-between space-x-2 border border-border/40 rounded-lg p-3">
@@ -210,7 +223,7 @@ export default function PasswordGeneratorPage() {
                                 <Switch
                                     id="uppercase"
                                     checked={useUpper}
-                                    onCheckedChange={handleSwitchChange(setUseUpper, useUpper)}
+                                    onCheckedChange={handleSwitchChange("useUpper", setUseUpper, useUpper)}
                                 />
                             </div>
                             <div className="flex items-center justify-between space-x-2 border border-border/40 rounded-lg p-3">
@@ -220,7 +233,7 @@ export default function PasswordGeneratorPage() {
                                 <Switch
                                     id="numbers"
                                     checked={useNumbers}
-                                    onCheckedChange={handleSwitchChange(setUseNumbers, useNumbers)}
+                                    onCheckedChange={handleSwitchChange("useNumbers", setUseNumbers, useNumbers)}
                                 />
                             </div>
                             <div className="flex items-center justify-between space-x-2 border border-border/40 rounded-lg p-3">
@@ -230,7 +243,7 @@ export default function PasswordGeneratorPage() {
                                 <Switch
                                     id="symbols"
                                     checked={useSymbols}
-                                    onCheckedChange={handleSwitchChange(setUseSymbols, useSymbols)}
+                                    onCheckedChange={handleSwitchChange("useSymbols", setUseSymbols, useSymbols)}
                                 />
                             </div>
                             <div className="flex items-center justify-between space-x-2 border border-border/40 rounded-lg p-3">
@@ -240,7 +253,10 @@ export default function PasswordGeneratorPage() {
                                 <Switch
                                     id="excludeSimilar"
                                     checked={excludeSimilar}
-                                    onCheckedChange={setExcludeSimilar}
+                                    onCheckedChange={(checked) => {
+                                        setExcludeSimilar(checked);
+                                        generatePassword({ excludeSimilar: checked });
+                                    }}
                                 />
                             </div>
                         </div>
