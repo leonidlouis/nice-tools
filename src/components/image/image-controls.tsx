@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -40,36 +39,50 @@ export function ImageControls({ controls, settings, onChange, source }: Props) {
 
 type Part = { settings: ImageSettings; onChange: Props["onChange"] };
 
+const FORMAT_CARDS: { value: OutputFormat; label: string; note: string }[] = [
+    { value: "webp", label: FORMAT_INFO.webp.label, note: "Keeps transparency" },
+    { value: "jpeg", label: FORMAT_INFO.jpeg.label, note: "No transparency" },
+    { value: "png", label: FORMAT_INFO.png.label, note: "Lossless" },
+    { value: "original", label: "Same as input", note: "PNG for GIF, BMP, AVIF, HEIC" },
+];
+
 function FormatControl({ settings, onChange }: Part) {
-    const id = useId();
+    const name = useId();
     return (
-        <div className="flex flex-col gap-1.5">
-            <Label htmlFor={id}>Output format</Label>
-            <Select value={settings.format} onValueChange={(v) => onChange({ format: v as OutputFormat })}>
-                <SelectTrigger id={id} className="w-full">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="original">Same as input (PNG for GIF, BMP, AVIF, HEIC)</SelectItem>
-                    {(Object.keys(FORMAT_INFO) as (keyof typeof FORMAT_INFO)[]).map((f) => (
-                        <SelectItem key={f} value={f}>
-                            {FORMAT_INFO[f].label}
-                            {FORMAT_INFO[f].alpha ? " · keeps transparency" : " · no transparency"}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </div>
+        <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-semibold">Output format</legend>
+            <div className="grid grid-cols-2 gap-2">
+                {FORMAT_CARDS.map((f) => (
+                    <label
+                        key={f.value}
+                        className="flex cursor-pointer flex-col gap-0.5 rounded-md border-[1.5px] border-border bg-surface-alt px-3 py-2.5 transition-colors hover:border-frame has-checked:border-frame has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-1"
+                    >
+                        <input
+                            type="radio"
+                            name={name}
+                            value={f.value}
+                            checked={settings.format === f.value}
+                            onChange={() => onChange({ format: f.value })}
+                            className="sr-only"
+                        />
+                        <span className="text-sm font-bold">{f.label}</span>
+                        <span className="text-xs opacity-75">{f.note}</span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
     );
 }
+
+const QUALITY_PRESETS = [50, 75, 85, 95];
 
 function QualityControl({ settings, onChange }: Part) {
     const id = useId();
     return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-                <Label id={id}>Quality (JPEG, WebP)</Label>
-                <span className="font-mono text-xs">{settings.quality}</span>
+                <Label id={id} className="text-sm font-semibold">Quality (JPEG, WebP)</Label>
+                <span className="font-mono text-base font-semibold text-accent-text">{settings.quality}</span>
             </div>
             <Slider
                 aria-labelledby={id}
@@ -79,6 +92,19 @@ function QualityControl({ settings, onChange }: Part) {
                 value={[settings.quality]}
                 onValueChange={([q]) => onChange({ quality: q })}
             />
+            <div className="grid grid-cols-4 gap-2" role="group" aria-label="Quality presets">
+                {QUALITY_PRESETS.map((q) => (
+                    <button
+                        key={q}
+                        type="button"
+                        aria-pressed={settings.quality === q}
+                        onClick={() => onChange({ quality: q })}
+                        className="h-8 rounded-md border-[1.5px] border-border bg-surface-alt font-mono text-xs font-semibold outline-none hover:border-frame focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-frame aria-pressed:bg-foreground aria-pressed:text-background"
+                    >
+                        {q}
+                    </button>
+                ))}
+            </div>
         </div>
     );
 }

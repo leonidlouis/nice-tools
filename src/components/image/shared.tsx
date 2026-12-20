@@ -44,13 +44,17 @@ export function ImageDrop({
             validator={() => true}
             instructionText={label}
             descriptionText={hint}
-            className={compact ? "min-h-[120px]" : "min-h-[160px] sm:min-h-[200px]"}
+            className={compact ? "min-h-[100px]" : "min-h-[180px] sm:min-h-[260px]"}
         />
     );
 }
 
 export const checkerboard =
     "bg-[length:16px_16px] bg-[linear-gradient(45deg,var(--muted)_25%,transparent_25%),linear-gradient(-45deg,var(--muted)_25%,transparent_25%),linear-gradient(45deg,transparent_75%,var(--muted)_75%),linear-gradient(-45deg,transparent_75%,var(--muted)_75%)] bg-[position:0_0,0_8px,8px_-8px,-8px_0]";
+
+/** Transparency checkerboard for dark stages. */
+export const checkerboardDark =
+    "bg-[#242830] bg-[length:16px_16px] bg-[linear-gradient(45deg,#1b1e25_25%,transparent_25%),linear-gradient(-45deg,#1b1e25_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#1b1e25_75%),linear-gradient(-45deg,transparent_75%,#1b1e25_75%)] bg-[position:0_0,0_8px,8px_-8px,-8px_0]";
 
 export function Stat({ label, value }: { label: string; value: React.ReactNode }) {
     return (

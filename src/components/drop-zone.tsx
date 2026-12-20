@@ -83,60 +83,55 @@ export function DropZone({
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            className={`
-        relative flex flex-col items-center justify-center
-        ${className} border-2 border-dashed focus-within:ring-2 focus-within:ring-ring
-        transition-all duration-300 ease-out cursor-pointer
-        ${isDragActive
-                    ? 'border-primary bg-primary/5 scale-[1.02]'
-                    : 'border-border hover:border-primary/50 hover:bg-muted/30'
-                }
-        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
-      `}
+            className={`rounded-lg border-[1.5px] border-frame bg-chassis p-2 text-on-chassis shadow-plate-sm ${disabled ? 'opacity-50' : ''}`}
         >
-            <label htmlFor={inputId} className="sr-only">
-                {instructionText}
-            </label>
-            <input
-                id={inputId}
-                type="file"
-                multiple={multiple}
-                accept={accept}
-                onChange={handleFileInput}
-                disabled={disabled}
-                aria-label={instructionText}
-                aria-describedby={`${inputId}-instructions`}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-            />
+            <div
+                className={`
+        relative flex flex-col items-center justify-center rounded-md
+        ${className} border-2 border-dashed transition-colors duration-200
+        focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-chassis
+        ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
+        ${isDragActive
+                    ? 'border-primary bg-primary/10'
+                    : 'border-chassis-border bg-chassis-2 hover:border-on-chassis-muted'
+                }
+      `}
+            >
+                <label htmlFor={inputId} className="sr-only">
+                    {instructionText}
+                </label>
+                <input
+                    id={inputId}
+                    type="file"
+                    multiple={multiple}
+                    accept={accept}
+                    onChange={handleFileInput}
+                    disabled={disabled}
+                    aria-label={instructionText}
+                    aria-describedby={`${inputId}-instructions`}
+                    className={`absolute inset-0 h-full w-full opacity-0 ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                />
 
-            <div className={`
-        flex flex-col items-center gap-3 sm:gap-4 p-6 sm:p-8 text-center
-        transition-transform duration-300
-        ${isDragActive ? 'scale-110' : ''}
-      `}>
-                <div className={`
-          p-3 sm:p-4 rounded-full transition-colors duration-300
-          ${isDragActive ? 'bg-primary text-primary-foreground' : 'bg-muted'}
-        `}>
-                    {isDragActive ? (
-                        <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10" />
-                    ) : (
-                        <Upload className="w-8 h-8 sm:w-10 sm:h-10" />
-                    )}
-                </div>
+                <div className="pointer-events-none flex flex-col items-center gap-3 p-5 text-center sm:p-6">
+                    <div
+                        className={`grid size-11 place-items-center rounded-md border-[1.5px] transition-colors duration-200 ${isDragActive ? 'border-primary bg-primary text-primary-foreground' : 'border-chassis-border bg-chassis text-on-chassis'}`}
+                    >
+                        {isDragActive ? <ImageIcon className="size-5" /> : <Upload className="size-5" />}
+                    </div>
 
-                <div>
-                    <h3 className="text-base sm:text-lg font-semibold mb-1">
-                        {isDragActive ? 'Drop file here' : instructionText}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                        or tap to browse files
+                    <div>
+                        <h3 className="font-heading text-base font-bold sm:text-lg">
+                            {isDragActive ? 'Drop file here' : instructionText}
+                        </h3>
+                        <p className="text-sm text-on-chassis-muted">
+                            or <span className="font-semibold text-on-chassis underline underline-offset-2">click to browse</span>
+                        </p>
+                    </div>
+
+                    <p id={`${inputId}-instructions`} className="font-mono text-xs text-on-chassis-muted">
+                        {descriptionText}
                     </p>
                 </div>
-
-                <p id={`${inputId}-instructions`} className="text-xs text-muted-foreground">
-                    {descriptionText}
-                </p>
             </div>
         </div>
     );
