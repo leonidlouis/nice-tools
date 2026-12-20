@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { makeQr, scanQr, vcardPayload, wifiPayload } from "@/lib/code-tools";
 import { downloadBlob } from "@/lib/download";
 import { Check, CodePreview, useGenerated } from "./shared";
+import { panel } from "@/components/workbench";
 
 /** Renders the QR, then decodes the exported PNG to prove it reads back exactly. */
 async function verifiedQr(payload: string) {
@@ -67,8 +68,8 @@ export function QrGenerator() {
     const [text, setText] = useState("https://example.com");
     const bytes = new TextEncoder().encode(text).length;
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            <div className={`flex flex-col gap-1.5 ${panel}`}>
                 <Label htmlFor={`${id}-text`}>Text or link</Label>
                 <Textarea id={`${id}-text`} value={text} onChange={(event) => setText(event.target.value)} className="min-h-40 font-mono text-xs" spellCheck={false} />
                 <p className="text-xs text-muted-foreground">{bytes.toLocaleString()} bytes · error correction M</p>
@@ -90,8 +91,8 @@ export function WifiQr() {
 
     // Credentials stay in component state only: no storage, URL or autocomplete history.
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-            <form className="flex flex-col gap-3" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            <form className={`flex flex-col gap-3 ${panel}`} autoComplete="off" onSubmit={(event) => event.preventDefault()}>
                 <Field id={`${id}-ssid`} label="Network name (SSID)">
                     {(fieldId) => <Input id={fieldId} value={ssid} onChange={(event) => setSsid(event.target.value)} autoComplete="off" spellCheck={false} data-1p-ignore data-lpignore="true" />}
                 </Field>
@@ -144,8 +145,8 @@ export function VCardQr() {
     const { value, error } = attempt(() => vcardPayload(contact));
 
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-            <div className="flex flex-col gap-3">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            <div className={`flex flex-col gap-3 ${panel}`}>
                 <div className="grid gap-3 sm:grid-cols-2">
                     {contactFields.map(([key, label]) => (
                         <Field key={key} id={`${id}-${key}`} label={label}>
@@ -163,7 +164,7 @@ export function VCardQr() {
                 </div>
                 {value && (
                     <>
-                        <pre className="max-h-48 overflow-auto border bg-muted/30 p-2 font-mono text-[11px]">{value}</pre>
+                        <pre className="max-h-48 overflow-auto rounded-md border bg-muted/30 p-2 font-mono text-[11px]">{value}</pre>
                         <Button variant="outline" className="self-start" onClick={() => downloadBlob(new Blob([value], { type: "text/vcard" }), "contact.vcf")}>
                             <Download /> Download .vcf
                         </Button>
@@ -222,11 +223,11 @@ export function QrScanner() {
 
     const info = result?.text ? describe(result.text) : null;
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-            <div className="flex flex-col gap-3">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            <div className={`flex flex-col gap-3 ${panel}`}>
                 <FileDrop id={id} accept="image/*" label="Drop an image with a QR code" hint="PNG, JPEG, WebP, GIF, BMP or AVIF · scanned on this device" onFiles={choose} />
                 {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-                {preview && <img src={preview} alt="Image being scanned" className="max-h-72 self-center border object-contain" />}
+                {preview && <img src={preview} alt="Image being scanned" className="max-h-72 self-center rounded-sm border border-frame object-contain" />}
             </div>
             <div className="flex min-w-0 flex-col gap-3">
                 <ErrorNote message={error} />
@@ -234,7 +235,7 @@ export function QrScanner() {
                 {result?.text && info && (
                     <>
                         <div className="flex items-center gap-2"><Badge variant="secondary">{info.kind}</Badge><span className="text-xs text-muted-foreground">{result.text.length.toLocaleString()} characters</span></div>
-                        <pre aria-label="Decoded content" className="max-h-80 overflow-auto whitespace-pre-wrap break-all border bg-muted/30 p-3 font-mono text-xs">{result.text}</pre>
+                        <pre aria-label="Decoded content" className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/30 p-3 font-mono text-xs">{result.text}</pre>
                         <div className="flex flex-wrap items-center gap-2">
                             <Button variant="outline" onClick={() => copy(result.text!)}><Copy /> Copy</Button>
                             {info.url && (

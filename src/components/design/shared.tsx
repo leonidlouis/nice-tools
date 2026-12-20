@@ -14,16 +14,17 @@ import { downloadBlob } from "@/lib/download";
 import { exportTokens, isColor, randomSeed, toHexColor, TOKEN_FORMATS, VIEWPORTS, type TokenFormat, type TokenSet } from "@/lib/design-wave-4";
 import { formatBytes } from "@/lib/image-engine";
 import { cn } from "@/lib/utils";
+import { panel, stage } from "@/components/workbench";
 
 // ------------------------------------------------------------------ layout
 
-/** Controls on the left, preview and code on the right; stacks on phones. */
+/** Controls in a framed panel on the left, preview and code on the dark stage; stacks on phones. */
 export function ToolLayout({ controls, preview }: { controls: ReactNode; preview: ReactNode }) {
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-            <div className="flex min-w-0 flex-col gap-4">{controls}</div>
-            <section aria-label="Preview and code" className="flex min-w-0 flex-col gap-4">
-                {preview}
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+            <div className={cn(panel, "flex min-w-0 flex-col gap-4")}>{controls}</div>
+            <section aria-label="Preview and code" className={cn(stage, "min-w-0 p-3 sm:p-4")}>
+                <div className="dark flex min-w-0 flex-col gap-4 text-foreground">{preview}</div>
             </section>
         </div>
     );
@@ -31,7 +32,7 @@ export function ToolLayout({ controls, preview }: { controls: ReactNode; preview
 
 export function Group({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
     return (
-        <fieldset className="flex min-w-0 flex-col gap-3 border p-3">
+        <fieldset className="flex min-w-0 flex-col gap-3 rounded-md border p-3">
             <legend className="flex w-full items-center justify-between gap-2 px-1 text-xs font-medium">
                 <span>{title}</span>
                 {actions}
@@ -254,7 +255,7 @@ export function useCopy() {
 export function CodeOutput({ title = "CSS", code, filename, mime = "text/css" }: { title?: string; code: string; filename?: string; mime?: string }) {
     const { copied, copy } = useCopy();
     return (
-        <div className="flex min-w-0 flex-col border">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-md border">
             <div className="flex items-center justify-between gap-2 border-b bg-muted/40 px-3 py-1.5">
                 <h3 className="text-xs font-medium">{title}</h3>
                 <div className="flex gap-1">
@@ -336,7 +337,7 @@ export const surfaceClass: Record<Surface, string> = {
 
 export function PreviewBox({ surface = "light", children, className, label = "Preview" }: { surface?: Surface; children: ReactNode; className?: string; label?: string }) {
     return (
-        <div role="img" aria-label={label} className={cn("relative flex min-h-56 items-center justify-center overflow-hidden border p-6 sm:min-h-72", surfaceClass[surface], className)}>
+        <div role="img" aria-label={label} className={cn("relative flex min-h-56 items-center justify-center overflow-hidden rounded-sm p-6 sm:min-h-72", surfaceClass[surface], className)}>
             {children}
         </div>
     );
@@ -359,7 +360,7 @@ export function ViewportFrame({ width, height, css, body, title }: { width: numb
     const scale = available ? Math.min(1, available / width) : 1;
     const doc = `<!doctype html><html><head><meta charset="utf-8"><style>*,*::before,*::after{box-sizing:border-box}html{color-scheme:light}body{margin:0;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#18181b;background:#fff}${css}</style></head><body>${body}</body></html>`;
     return (
-        <div ref={outer} className="min-w-0 overflow-hidden border bg-muted/30" style={{ height: height * scale }}>
+        <div ref={outer} className="min-w-0 overflow-hidden rounded-sm bg-white" style={{ height: height * scale }}>
             <iframe
                 title={title}
                 sandbox=""
