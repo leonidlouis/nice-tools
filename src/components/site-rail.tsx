@@ -1,9 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SearchButton } from "@/components/tool-search";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { CurrentToolPin } from "@/components/tool-library";
-import { OfflineTool } from "@/components/offline-tool";
+import { RailActions } from "@/components/rail-actions";
 
 const links = [
     { href: "/#categories", label: "Categories" },
@@ -34,11 +32,7 @@ export function SiteRail() {
                         </Link>
                     ))}
                 </nav>
-                <div className="flex shrink-0 items-center gap-1">
-                    <CurrentToolPin />
-                    <OfflineTool />
-                    <ThemeToggle />
-                </div>
+                <RailActions />
             </div>
         </header>
     );
