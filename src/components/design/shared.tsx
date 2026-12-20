@@ -134,7 +134,7 @@ export function ColorControl({ label, value, onChange }: { label: string; value:
                         setDraft(null);
                         onChange(e.target.value);
                     }}
-                    className="h-8 w-10 shrink-0 cursor-pointer border bg-transparent p-0.5"
+                    className="h-8 w-10 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5"
                 />
                 <Input
                     id={id}

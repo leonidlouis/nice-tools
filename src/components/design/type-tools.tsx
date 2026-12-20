@@ -119,7 +119,7 @@ function FluidChart({ input, at }: { input: FluidInput; at: (v: number) => numbe
     const x = (v: number) => 24 + ((v - xs[0]) / (xs[1] - xs[0])) * (w - 36);
     const points = [xs[0], input.minViewport, input.maxViewport, xs[1]].map((v) => `${x(v).toFixed(1)},${y(at(v)).toFixed(1)}`).join(" ");
     return (
-        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Value by viewport width" className="w-full border bg-background text-foreground">
+        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Value by viewport width" className="w-full rounded-md border bg-background text-foreground">
             <line x1={24} x2={w - 12} y1={h - 16} y2={h - 16} stroke="currentColor" strokeOpacity={0.2} />
             {[input.minViewport, input.maxViewport].map((v) => (
                 <g key={v}>
@@ -270,7 +270,7 @@ export function SpacingTool() {
             preview={
                 <>
                     {result.error && <Notice tone="error">{result.error}</Notice>}
-                    <ul className="flex flex-col gap-1.5 border p-3" aria-label="Spacing scale">
+                    <ul className="flex flex-col gap-1.5 rounded-md border p-3" aria-label="Spacing scale">
                         {steps.map((s) => (
                             <li key={s.name} className="grid grid-cols-[4rem_minmax(0,1fr)_5.5rem] items-center gap-3 text-xs">
                                 <span className="font-mono">{s.name}</span>
@@ -311,7 +311,7 @@ export function GridTool() {
                     {result.error && <Notice tone="error">{result.error}</Notice>}
                     {grid && (
                         <>
-                            <dl className="grid grid-cols-2 gap-3 border p-3 text-xs sm:grid-cols-4">
+                            <dl className="grid grid-cols-2 gap-3 rounded-md border p-3 text-xs sm:grid-cols-4">
                                 {[
                                     ["Column", `${num(grid.column, 2)}px`],
                                     ["Content", `${num(grid.content, 2)}px`],

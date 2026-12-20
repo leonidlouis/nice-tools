@@ -262,7 +262,7 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                                     controls
                                     preload="metadata"
                                     aria-label={`Preview of ${clip.file.name}`}
-                                    className="h-24 w-40 shrink-0 border bg-muted object-contain"
+                                    className="h-24 w-40 shrink-0 rounded-md border bg-muted object-contain"
                                     onLoadedMetadata={(e) => {
                                         const duration = e.currentTarget.duration;
                                         if (Number.isFinite(duration)) setClip((c) => (c && c.url === clip.url ? { ...c, duration } : c));
@@ -328,7 +328,7 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                             type="color"
                             value={settings.background}
                             onChange={(e) => change({ background: e.target.value })}
-                            className="h-8 w-12 cursor-pointer border bg-transparent"
+                            className="h-8 w-12 cursor-pointer rounded-md border bg-transparent"
                         />
                     </div>
                 </fieldset>
@@ -449,7 +449,7 @@ function ShotRow({
         <li className="flex gap-3 px-3 py-2 text-xs">
             <span className="w-6 shrink-0 pt-1 font-mono text-muted-foreground">{String(n).padStart(2, "0")}</span>
             {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-            <img src={shot.url} alt={`Screenshot ${n}: ${shot.file.name}`} className="h-20 w-14 shrink-0 border bg-muted object-contain" />
+            <img src={shot.url} alt={`Screenshot ${n}: ${shot.file.name}`} className="h-20 w-14 shrink-0 rounded-md border bg-muted object-contain" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-muted-foreground">{shot.file.name}</span>
                 <Label htmlFor={id} className="sr-only">

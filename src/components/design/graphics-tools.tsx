@@ -239,7 +239,7 @@ export function ImageColorBlindnessTool() {
                                         })}
                                     </div>
                                 )}
-                                <dl className="grid grid-cols-2 gap-3 border p-3 text-xs sm:grid-cols-4">
+                                <dl className="grid grid-cols-2 gap-3 rounded-md border p-3 text-xs sm:grid-cols-4">
                                     <div>
                                         <dt className="text-muted-foreground">Pixels changed</dt>
                                         <dd className="font-mono">{num(result.stats.changedShare * 100, 2)}%</dd>

@@ -92,7 +92,7 @@ export function CompareView({ slug }: { slug: string }) {
                 ))}
             </div>
             {sa && sb && (
-                <dl aria-live="polite" className="flex flex-wrap gap-x-8 gap-y-2 border p-3">
+                <dl aria-live="polite" className="flex flex-wrap gap-x-8 gap-y-2 rounded-md border p-3">
                     <Stat label="Size difference" value={`${sb.size - sa.size >= 0 ? "+" : ""}${formatBytes(Math.abs(sb.size - sa.size))} (${Math.round(((sb.size - sa.size) / sa.size) * 100)}%)`} />
                     <Stat label="Dimensions" value={sa.width === sb.width && sa.height === sb.height ? "Identical" : `${sa.width}×${sa.height} vs ${sb.width}×${sb.height}`} />
                     {diff && <Stat label="Pixels changed" value={`${(diff.changedShare * 100).toFixed(2)}%`} />}

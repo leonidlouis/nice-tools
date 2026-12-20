@@ -427,7 +427,7 @@ export function PageEditor({ source, item, overlays, onChange, tools, images, on
                                 type="color"
                                 value={color}
                                 onChange={(e) => setColors({ ...colors, [tool]: e.target.value })}
-                                className="h-7 w-10 cursor-pointer border bg-transparent"
+                                className="h-7 w-10 cursor-pointer rounded-md border bg-transparent"
                             />
                         </div>
                         {(tool === "text" || tool === "note") && (

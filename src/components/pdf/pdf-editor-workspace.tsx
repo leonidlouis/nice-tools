@@ -643,7 +643,7 @@ export function PdfEditorWorkspace({ slug }: { slug: string }) {
                             commit({ pages: order.flatMap((src) => pages.filter((p) => p.source === src)) });
                         };
                         return (
-                            <li key={s.key} className="flex items-center gap-2 border px-2 py-1 text-sm" style={{ order: at }}>
+                            <li key={s.key} className="flex items-center gap-2 rounded-md border px-2 py-1 text-sm" style={{ order: at }}>
                                 <span className="w-5 text-xs text-muted-foreground">{String.fromCharCode(65 + (i % 26))}</span>
                                 <span className="min-w-0 flex-1 truncate">{s.name}</span>
                                 <span className="text-xs text-muted-foreground">{count} p.</span>

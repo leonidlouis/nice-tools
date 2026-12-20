@@ -88,7 +88,7 @@ function StampEditor({ stamp, pageCount, onChange, onRemove }: {
     const range = pageSet(stamp.pages, pageCount);
     const numbered = stamp.kind === "page-number" || stamp.text.includes("{n}");
     return (
-        <fieldset className="grid gap-3 border p-3 sm:grid-cols-2">
+        <fieldset className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
             <legend className="flex items-center gap-2 px-1 text-xs font-medium">
                 {LABELS[stamp.kind]}
                 {onRemove && (
@@ -136,7 +136,7 @@ function StampEditor({ stamp, pageCount, onChange, onRemove }: {
             )}
             <div className="flex items-center gap-2">
                 <Label htmlFor={`${id}-color`}>Color</Label>
-                <input id={`${id}-color`} type="color" value={colorToHex(stamp.color)} onChange={(e) => onChange({ color: hexToColor(e.target.value) })} className="h-7 w-10 border bg-transparent" />
+                <input id={`${id}-color`} type="color" value={colorToHex(stamp.color)} onChange={(e) => onChange({ color: hexToColor(e.target.value) })} className="h-7 w-10 rounded-md border bg-transparent" />
             </div>
             <Range label="Size" value={stamp.size} min={6} max={120} onChange={(size) => onChange({ size })} unit="pt" />
             <Range label="Opacity" value={Math.round(stamp.opacity * 100)} min={5} max={100} onChange={(v) => onChange({ opacity: v / 100 })} unit="%" />

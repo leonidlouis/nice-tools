@@ -119,7 +119,7 @@ export function CodeImageTool() {
                 <>
                     {!family && <Notice>Loading the code font…</Notice>}
                     {drawn.error && <Notice tone="error">{drawn.error}</Notice>}
-                    <div className="flex min-h-40 items-center justify-center overflow-auto border bg-[length:16px_16px] bg-[linear-gradient(45deg,var(--muted)_25%,transparent_25%),linear-gradient(-45deg,var(--muted)_25%,transparent_25%),linear-gradient(45deg,transparent_75%,var(--muted)_75%),linear-gradient(-45deg,transparent_75%,var(--muted)_75%)] bg-[position:0_0,0_8px,8px_-8px,-8px_0] p-2">
+                    <div className="flex min-h-40 items-center justify-center overflow-auto rounded-md border bg-[length:16px_16px] bg-[linear-gradient(45deg,var(--muted)_25%,transparent_25%),linear-gradient(-45deg,var(--muted)_25%,transparent_25%),linear-gradient(45deg,transparent_75%,var(--muted)_75%),linear-gradient(-45deg,transparent_75%,var(--muted)_75%)] bg-[position:0_0,0_8px,8px_-8px,-8px_0] p-2">
                         {drawn.canvas && (
                             <canvas
                                 ref={preview}

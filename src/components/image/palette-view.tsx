@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { panel } from "@/components/workbench";
 import { checkerboard, ImageDrop, useObjectUrl } from "./shared";
 
 type Loaded = { preview: Blob; full: HTMLCanvasElement; small: HTMLCanvasElement };
@@ -77,7 +78,7 @@ export function PaletteView({ slug, sampling, initialCount }: { slug: string; sa
                 {sampling && loaded && <p className="text-xs text-muted-foreground">Click anywhere on the image to sample the exact pixel color.</p>}
             </div>
 
-            <aside className="flex flex-col gap-5 border p-4 lg:sticky lg:top-16 lg:self-start">
+            <aside className={`flex flex-col gap-5 lg:sticky lg:top-16 lg:self-start ${panel}`}>
                 {sampling && (
                     <section className="flex flex-col gap-2" aria-label="Sampled colors">
                         <div className="flex items-center justify-between">

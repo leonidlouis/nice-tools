@@ -149,7 +149,7 @@ export function SignaturePad({ open, onOpenChange, onDone }: {
                             width={PAD_W}
                             height={PAD_H}
                             aria-label="Signature drawing area"
-                            className="w-full touch-none border bg-white"
+                            className="w-full touch-none rounded-md border bg-white"
                             style={{ aspectRatio: `${PAD_W} / ${PAD_H}` }}
                             onPointerDown={(e) => {
                                 const c = ctx();
@@ -176,7 +176,7 @@ export function SignaturePad({ open, onOpenChange, onDone }: {
                         />
                         <div className="flex items-center gap-2">
                             <Label htmlFor={`${id}-ink`}>Ink</Label>
-                            <input id={`${id}-ink`} type="color" value={ink} onChange={(e) => setInk(e.target.value)} className="h-7 w-10 border bg-transparent" />
+                            <input id={`${id}-ink`} type="color" value={ink} onChange={(e) => setInk(e.target.value)} className="h-7 w-10 rounded-md border bg-transparent" />
                             <Button variant="ghost" size="sm" onClick={clear} disabled={!dirty}>
                                 <Eraser />
                                 Clear
@@ -186,7 +186,7 @@ export function SignaturePad({ open, onOpenChange, onDone }: {
                     <TabsContent value="type" className="flex flex-col gap-2">
                         <Label htmlFor={`${id}-typed`}>Your name</Label>
                         <Input id={`${id}-typed`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Ada Lovelace" />
-                        <p className="border bg-white px-3 py-4 text-3xl text-[#0b1f66] italic" style={{ fontFamily: "'Snell Roundhand', 'Segoe Script', 'Brush Script MT', cursive", color: ink }}>
+                        <p className="rounded-md border bg-white px-3 py-4 text-3xl text-[#0b1f66] italic" style={{ fontFamily: "'Snell Roundhand', 'Segoe Script', 'Brush Script MT', cursive", color: ink }}>
                             {typed || "Preview"}
                         </p>
                     </TabsContent>

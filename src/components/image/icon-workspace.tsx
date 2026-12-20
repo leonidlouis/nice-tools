@@ -36,6 +36,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { checkerboard, ImageDrop } from "./shared";
+import { panel } from "@/components/workbench";
 
 type Kind = "favicon" | "text" | "ico" | "app";
 
@@ -162,7 +163,7 @@ export function IconWorkspace({ slug }: { slug: string }) {
                         ))}
                     </div>
                 ) : (
-                    <p className="border p-6 text-center text-xs text-muted-foreground">
+                    <p className="rounded-md border bg-card p-6 text-center text-xs text-muted-foreground">
                         {kind === "text" ? "Type one to three characters to see the icon." : "Add an image to preview each icon size."}
                     </p>
                 )}
@@ -195,7 +196,7 @@ export function IconWorkspace({ slug }: { slug: string }) {
                 )}
             </div>
 
-            <aside className="flex flex-col gap-5 border p-4 lg:sticky lg:top-16 lg:self-start">
+            <aside className={cn(panel, "flex flex-col gap-5 lg:sticky lg:top-16 lg:self-start")}>
                 {kind === "text" && <TextControls value={text} onChange={setText} />}
 
                 <Range label="Padding" value={Math.round(style.padding * 100)} max={40} unit="%" onChange={(v) => patch({ padding: v / 100 })} />
@@ -328,7 +329,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
     return (
         <div className="flex items-center justify-between gap-2">
             <Label htmlFor={id} className="text-xs">{label}</Label>
-            <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 cursor-pointer border bg-transparent" />
+            <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 cursor-pointer rounded-md border bg-transparent" />
         </div>
     );
 }

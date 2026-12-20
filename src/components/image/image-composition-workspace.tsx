@@ -50,6 +50,7 @@ import {
 } from "@/lib/image-engine";
 import { cn } from "@/lib/utils";
 import { checkerboard, ImageDrop, useObjectUrl } from "./shared";
+import { panel } from "@/components/workbench";
 
 // ------------------------------------------------------------------ model
 
@@ -311,7 +312,7 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
                 {!multipleFor(kind) && errors.length > 0 && <p className="text-sm text-destructive">{errors[0].error}</p>}
 
                 {items.length > 0 && (
-                    <div className="flex flex-col gap-5 border p-4">
+                    <div className={cn(panel, "flex flex-col gap-5")}>
                         <ModeControls mode={mode} settings={settings} change={change} source={first?.info} />
                         <FormatControls formats={formats} settings={settings} change={change} />
                     </div>
@@ -491,7 +492,7 @@ function ColorField({ label, value, onValue }: { label: string; value: string; o
     return (
         <div className="flex items-center justify-between gap-2">
             <Label htmlFor={id}>{label}</Label>
-            <input id={id} type="color" value={value} onChange={(e) => onValue(e.target.value)} className="h-8 w-12 cursor-pointer border bg-transparent" />
+            <input id={id} type="color" value={value} onChange={(e) => onValue(e.target.value)} className="h-8 w-12 cursor-pointer rounded-md border bg-transparent" />
         </div>
     );
 }

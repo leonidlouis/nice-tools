@@ -41,6 +41,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ImageControls } from "./image-controls";
 import { checkerboard, ImageDrop } from "./shared";
+import { panel } from "@/components/workbench";
 
 const PREVIEW_SIDE = 1200;
 const GRAIN_SEED = 1;
@@ -213,7 +214,7 @@ export function PhotoWorkspace({ slug }: { slug: string }) {
                 )}
             </div>
 
-            <aside className="flex flex-col gap-5 border p-4 lg:sticky lg:top-16 lg:self-start">
+            <aside className={cn(panel, "flex flex-col gap-5 lg:sticky lg:top-16 lg:self-start")}>
                 <div className="flex gap-1">
                     <Button variant="outline" size="sm" onClick={history.undo} disabled={!history.canUndo}>
                         <Undo2 /> Undo
@@ -316,7 +317,7 @@ function SourceNote({ image }: { image: DecodedImage }) {
               : image.kind === "gif"
                 ? "GIF input is edited from its first frame only."
                 : "";
-    return note ? <p className="border p-2 text-xs text-muted-foreground">{note}</p> : null;
+    return note ? <p className="rounded-md border p-2 text-xs text-muted-foreground">{note}</p> : null;
 }
 
 type SetFn = (key: keyof Adjustments, value: Adjustments[keyof Adjustments], commit: boolean) => void;
@@ -385,14 +386,14 @@ function DuotoneControl({ adj, onSet }: { adj: Adjustments; onSet: SetFn }) {
             {duo && (
                 <div className="grid grid-cols-2 gap-2">
                     {(["shadow", "highlight"] as const).map((k) => (
-                        <label key={k} className="flex items-center justify-between gap-2 border px-2 py-1 text-xs capitalize">
+                        <label key={k} className="flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-xs capitalize">
                             {k}
                             <input
                                 type="color"
                                 value={duo[k]}
                                 onChange={(e) => onSet("duotone", { ...duo, [k]: e.target.value }, false)}
                                 onBlur={(e) => onSet("duotone", { ...duo, [k]: e.target.value }, true)}
-                                className="h-6 w-10 cursor-pointer border bg-transparent"
+                                className="h-6 w-10 cursor-pointer rounded-sm border bg-transparent"
                             />
                         </label>
                     ))}
