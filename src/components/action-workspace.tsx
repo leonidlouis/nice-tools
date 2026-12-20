@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { downloadBlob } from "@/lib/download";
 import { sendEvent } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 
 /**
  * Generic single-tool workspace for text/file actions. Field values and files
@@ -96,9 +97,35 @@ export function ActionWorkspace({ slug, fields, module }: { slug: string; fields
         );
     }
 
+    // Big inputs (text areas, files) go in the input pane and small settings in the strip.
+    // Tools with only small fields (calculators, generators) show them all in the input pane.
+    const hasBig = fields.some(isBig);
+    const paneFields = hasBig ? fields.filter(isBig) : fields;
+    const stripFields = hasBig ? fields.filter((f) => !isBig(f)) : [];
+    const showError = Boolean(error && touched);
+    const status = pending ? "Running…" : showError ? "Error" : output ? "Ready" : "";
+
+    const control = (field: ToolField, layout: Layout) => (
+        <FieldControl
+            key={field.name}
+            field={field}
+            layout={layout}
+            value={values[field.name] ?? ""}
+            file={files[field.name]}
+            onValue={(v) => setValue(field.name, v)}
+            onFile={(f) => setFile(field.name, f)}
+        />
+    );
+
     return (
-        <div
-            className="grid gap-6 lg:grid-cols-2"
+        <form
+            className="flex flex-col gap-4"
+            autoComplete="off"
+            onSubmit={(e) => {
+                e.preventDefault();
+                setTouched(true);
+                void run(true);
+            }}
             onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                     e.preventDefault();
@@ -107,72 +134,99 @@ export function ActionWorkspace({ slug, fields, module }: { slug: string; fields
                 }
             }}
         >
-            <form
-                className="flex flex-col gap-4"
-                autoComplete="off"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    setTouched(true);
-                    void run(true);
-                }}
-            >
-                {fields.map((field) => (
-                    <FieldControl
-                        key={field.name}
-                        field={field}
-                        value={values[field.name] ?? ""}
-                        file={files[field.name]}
-                        onValue={(v) => setValue(field.name, v)}
-                        onFile={(f) => setFile(field.name, f)}
-                    />
-                ))}
-                <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border-[1.5px] border-frame bg-card px-4 py-3 shadow-plate">
+                {stripFields.map((f) => control(f, "strip"))}
+                <div className="ml-auto flex items-center gap-3">
+                    <span className="hidden text-xs text-muted-foreground sm:inline">
+                        Updates as you type · <Kbd>⌘</Kbd> <Kbd>Enter</Kbd> to rerun
+                    </span>
+                    <span className="min-w-14 font-mono text-xs text-muted-foreground" aria-hidden>
+                        {status}
+                    </span>
                     <Button type="submit" disabled={pending}>
                         {pending ? <Loader2 className="animate-spin" /> : <Play />}
                         Run
                     </Button>
-                    <span className="hidden text-xs text-muted-foreground sm:inline">
-                        Updates as you type · <Kbd>⌘</Kbd> <Kbd>Enter</Kbd> to rerun
-                    </span>
                 </div>
-            </form>
+            </div>
 
-            <section aria-label="Result" className="flex min-w-0 flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold">Result</h2>
-                    <div className="flex gap-1">
-                        <Button variant="outline" size="sm" onClick={copy} disabled={!output}>
-                            {copied ? <Check /> : <Copy />}
-                            {copied ? "Copied" : "Copy"}
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={download} disabled={!output}>
-                            <Download />
-                            Download
-                        </Button>
+            <div className="grid gap-4 lg:grid-cols-2">
+                <section
+                    aria-label="Input"
+                    className="flex min-w-0 flex-col overflow-hidden rounded-lg border-[1.5px] border-frame bg-card shadow-plate"
+                >
+                    {hasBig ? (
+                        paneFields.map((f) => control(f, "pane"))
+                    ) : (
+                        <>
+                            <PaneHeader>
+                                <h2 className="text-sm font-bold">Inputs</h2>
+                            </PaneHeader>
+                            <div className="grid content-start gap-4 p-4 sm:grid-cols-2">{paneFields.map((f) => control(f, "stack"))}</div>
+                        </>
+                    )}
+                </section>
+
+                <section
+                    aria-label="Result"
+                    className="flex min-w-0 flex-col overflow-hidden rounded-lg border-[1.5px] border-frame bg-chassis text-on-chassis shadow-plate"
+                >
+                    <div className="flex min-h-12 items-center justify-between gap-2 border-b border-chassis-border bg-chassis-2 px-4 py-2">
+                        <h2 className="text-sm font-bold">Result</h2>
+                        <div className="flex gap-2">
+                            <Button variant="outline" size="sm" onClick={copy} disabled={!output} className={onChassisButton}>
+                                {copied ? <Check /> : <Copy />}
+                                {copied ? "Copied" : "Copy"}
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={download} disabled={!output} className={onChassisButton}>
+                                <Download />
+                                Download{output?.extension ? ` .${output.extension}` : ""}
+                            </Button>
+                        </div>
                     </div>
-                </div>
-                <p aria-live="polite" className="text-xs text-muted-foreground empty:sr-only">
-                    {output?.summary ?? ""}
-                </p>
-                {error && touched ? (
-                    <div ref={errorRef} tabIndex={-1} className="outline-none">
-                        <Alert variant="destructive" role="alert">
-                            <AlertDescription>{error}</AlertDescription>
-                        </Alert>
+                    {/* Dark tokens inside the stage so error and success colors keep their contrast in light mode. */}
+                    <div className="dark flex flex-1 flex-col">
+                        {showError ? (
+                            <div ref={errorRef} tabIndex={-1} className="flex-1 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                                <Alert variant="destructive" role="alert">
+                                    <AlertDescription className="font-mono">{error}</AlertDescription>
+                                </Alert>
+                            </div>
+                        ) : (
+                            <Textarea
+                                readOnly
+                                aria-label="Output"
+                                value={output?.text ?? ""}
+                                placeholder="Output appears here."
+                                className={cn(
+                                    "max-h-[70vh] flex-1 resize-none rounded-none border-0 bg-transparent px-4 py-3 font-mono text-xs leading-relaxed text-on-chassis placeholder:text-on-chassis-muted focus-visible:ring-2 focus-visible:ring-inset md:text-xs",
+                                    hasBig ? "min-h-64 lg:min-h-96" : "min-h-40",
+                                )}
+                            />
+                        )}
+                        <p
+                            aria-live="polite"
+                            className={cn(
+                                "border-t border-chassis-border px-4 py-2 font-mono text-xs empty:hidden",
+                                showError ? "text-destructive" : "text-success",
+                            )}
+                        >
+                            {showError ? "" : (output?.summary ?? "")}
+                        </p>
                     </div>
-                ) : (
-                    <Textarea
-                        readOnly
-                        aria-label="Output"
-                        value={output?.text ?? ""}
-                        placeholder="Output appears here."
-                        className="min-h-64 flex-1 font-mono text-xs lg:min-h-96"
-                    />
-                )}
-            </section>
-        </div>
+                </section>
+            </div>
+        </form>
     );
 }
+
+type Layout = "strip" | "pane" | "stack";
+
+/** Light plates on the dark stage; disabled ones sink into it instead of turning grey-on-grey. */
+const onChassisButton =
+    "text-foreground disabled:border-chassis-border disabled:bg-chassis-2 disabled:text-on-chassis-muted disabled:opacity-100 disabled:shadow-none";
+
+const isBig = (f: ToolField) => f.kind === "textarea" || f.kind === "file";
 
 function initialValue(field: ToolField) {
     if (field.initial !== undefined) return field.initial;
@@ -181,35 +235,52 @@ function initialValue(field: ToolField) {
     return "";
 }
 
+function PaneHeader({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">{children}</div>
+    );
+}
+
 function FieldControl({
     field,
+    layout,
     value,
     file,
     onValue,
     onFile,
 }: {
     field: ToolField;
+    layout: Layout;
     value: string;
     file?: File;
     onValue: (value: string) => void;
     onFile: (file: File | undefined) => void;
 }) {
     const id = useId();
+    const inline = layout === "strip";
+    const wrap = inline ? "flex items-center gap-2" : "flex flex-col gap-1.5";
+    const label = (
+        <Label htmlFor={id} className={inline ? "text-xs font-semibold" : undefined}>
+            {field.label}
+        </Label>
+    );
 
     switch (field.kind) {
         case "checkbox":
             return (
                 <div className="flex items-center gap-2">
                     <Checkbox id={id} checked={value === "true"} onCheckedChange={(c) => onValue(c === true ? "true" : "false")} />
-                    <Label htmlFor={id}>{field.label}</Label>
+                    <Label htmlFor={id} className={inline ? "text-xs font-semibold" : undefined}>
+                        {field.label}
+                    </Label>
                 </div>
             );
         case "select":
             return (
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={id}>{field.label}</Label>
+                <div className={wrap}>
+                    {label}
                     <Select value={value} onValueChange={onValue}>
-                        <SelectTrigger id={id} className="w-full sm:w-64">
+                        <SelectTrigger id={id} className={inline ? "w-auto min-w-28 max-w-64" : "w-full"}>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -224,30 +295,46 @@ function FieldControl({
             );
         case "textarea":
             return (
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={id}>{field.label}</Label>
+                <div className="flex flex-1 flex-col border-b border-border last:border-b-0">
+                    <PaneHeader>
+                        <Label htmlFor={id} className="text-sm font-bold">
+                            {field.label}
+                        </Label>
+                        <Button variant="outline" size="xs" onClick={() => onValue("")} disabled={!value}>
+                            Clear
+                        </Button>
+                    </PaneHeader>
                     <Textarea
                         id={id}
                         value={value}
                         placeholder={field.placeholder}
                         onChange={(e) => onValue(e.target.value)}
                         spellCheck={false}
-                        className="min-h-40 font-mono text-xs"
+                        className="max-h-[70vh] min-h-40 flex-1 rounded-none border-0 bg-transparent px-4 py-3 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-inset md:text-xs lg:min-h-96"
                     />
+                    <p className="border-t border-border bg-surface-alt px-4 py-1.5 font-mono text-xs text-muted-foreground">
+                        {value.length.toLocaleString()} chars
+                    </p>
                 </div>
             );
         case "file":
             return (
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={id}>{field.label}</Label>
-                    <Input id={id} type="file" accept={field.accept} onChange={(e) => onFile(e.target.files?.[0])} />
-                    {file && <span className="text-xs text-muted-foreground">{file.size.toLocaleString()} bytes loaded locally</span>}
+                <div className="flex flex-col border-b border-border last:border-b-0">
+                    <PaneHeader>
+                        <Label htmlFor={id} className="text-sm font-bold">
+                            {field.label}
+                        </Label>
+                        {file && <span className="font-mono text-xs text-muted-foreground">{file.size.toLocaleString()} bytes loaded locally</span>}
+                    </PaneHeader>
+                    <div className="p-4">
+                        <Input id={id} type="file" accept={field.accept} onChange={(e) => onFile(e.target.files?.[0])} />
+                    </div>
                 </div>
             );
         default:
             return (
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={id}>{field.label}</Label>
+                <div className={wrap}>
+                    {label}
                     <Input
                         id={id}
                         type={field.kind}
@@ -256,7 +343,10 @@ function FieldControl({
                         onChange={(e) => onValue(e.target.value)}
                         autoComplete={field.kind === "password" ? "new-password" : "off"}
                         spellCheck={false}
-                        className={field.kind === "password" ? "font-mono" : undefined}
+                        className={cn(
+                            field.kind === "password" && "font-mono",
+                            inline && (field.kind === "number" ? "w-24" : "w-44 sm:w-56"),
+                        )}
                     />
                 </div>
             );

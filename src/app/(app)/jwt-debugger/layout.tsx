@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Decode and analyze JSON Web Tokens locally in your browser. Fast, secure, and zero-upload.";
@@ -20,6 +21,7 @@ export default function JwtDebuggerLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="jwt-debugger" />
             {children}
         </>
     );

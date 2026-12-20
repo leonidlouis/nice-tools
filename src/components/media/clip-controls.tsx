@@ -19,6 +19,7 @@ import type { MediaInspection, MediaTrack } from '@/lib/media-inspection';
 import { formatBytes } from '@/lib/video-conversion';
 import { MAX_FILE_SIZE_MB, PHASE_DISPLAY_NAMES, type VideoConversionProgress } from '@/types/video-conversion';
 import { formatClock, MediaDetails } from './media-details';
+import { stage } from '@/components/workbench';
 
 export const errorMessage = (error: unknown, fallback: string) => (error instanceof Error && error.message) || fallback;
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
@@ -123,12 +124,13 @@ export function SourcePanel({
         onFilesAdded={source.choose}
       />
       {file && (
-        <section aria-label="Source" className="grid gap-3">
-          <p className="text-sm break-all">{file.name} · {formatBytes(file.size)}</p>
+        <section aria-label="Source" className={`overflow-hidden p-3 sm:p-4 ${stage}`}>
+          <div className="dark grid gap-3">
+          <p className="font-mono text-sm break-all">{file.name} · {formatBytes(file.size)}</p>
           {url && inspection.status !== 'error' && (kind === 'video'
             ? (
               <div className="relative">
-                <video ref={playerRef as RefObject<HTMLVideoElement>} src={url} controls playsInline className="max-h-80 w-full bg-black" />
+                <video ref={playerRef as RefObject<HTMLVideoElement>} src={url} controls playsInline className="max-h-80 w-full rounded-sm bg-black" />
                 {overlay}
               </div>
             )
@@ -141,6 +143,7 @@ export function SourcePanel({
             <Alert role="alert" variant="destructive"><AlertDescription>{inspection.error}</AlertDescription></Alert>
           )}
           {details && inspection.status === 'ready' && <MediaDetails inspection={inspection.data} />}
+          </div>
         </section>
       )}
     </div>
@@ -437,7 +440,7 @@ function OutputPreview({ output }: { output: ClipOutput }) {
   if (output.blob.type.startsWith('video/')) return <video src={url} controls playsInline className="max-h-80 w-full bg-black" />;
   if (output.blob.type.startsWith('audio/')) return <audio src={url} controls className="w-full" />;
   return (
-    <div className={`flex justify-center border ${checkerboard}`}>
+    <div className={`flex justify-center rounded-md border border-frame ${checkerboard}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
       <img src={url} alt={`Result: ${output.name}`} className="max-h-80 max-w-full object-contain" />
     </div>
@@ -468,7 +471,7 @@ export function ClipResults({ outputs, zipName, empty = 'Your export will appear
         )}
       </div>
       {outputs.length > 1 && (
-        <ul className="max-h-72 divide-y overflow-y-auto border" aria-label={`Exported files, ${formatBytes(total)} in total`}>
+        <ul className="max-h-72 divide-y overflow-y-auto rounded-md border" aria-label={`Exported files, ${formatBytes(total)} in total`}>
           {outputs.map((output, index) => (
             <li key={output.name} className="flex items-center gap-2 px-3 py-1.5 text-sm">
               <button

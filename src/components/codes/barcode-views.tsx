@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { makeBarcode, normalizeBarcode, type BarcodeFormat } from "@/lib/code-tools";
 import { Check, CodePreview, useGenerated } from "./shared";
+import { panel } from "@/components/workbench";
 
 const FORMATS: Record<BarcodeFormat, { label: string; example: string; hint: string }> = {
     CODE128: { label: "Code 128", example: "NICE-TOOLS-128", hint: "Printable ASCII, up to 80 characters." },
@@ -46,8 +47,8 @@ function BarcodeTool({ formats }: { formats: BarcodeFormat[] }) {
     }
 
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-            <div className="flex flex-col gap-3">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            <div className={`flex flex-col gap-3 ${panel}`}>
                 {formats.length > 1 && (
                     <div className="flex flex-col gap-1.5">
                         <span className="text-xs font-medium">Format</span>

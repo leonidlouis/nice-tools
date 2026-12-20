@@ -25,6 +25,7 @@ import {
   type SubtitleDocument,
   type SubtitleFormat,
 } from '@/lib/subtitles';
+import { panel, stage } from '@/components/workbench';
 
 const PAGE_SIZE = 100;
 const NEW_CUE_MS = 2000;
@@ -283,7 +284,7 @@ function Workspace() {
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-2" data-testid="subtitle-workspace">
       <div className="flex min-w-0 flex-col gap-4">
-        <section aria-label="Subtitle source" className="grid gap-3">
+        <section aria-label="Subtitle source" className={`grid gap-3 ${panel}`}>
           <DropZone
             inputId={`${id}-file`}
             accept=".srt,.vtt,text/vtt,application/x-subrip"
@@ -318,7 +319,8 @@ function Workspace() {
           </div>
         </section>
 
-        <section aria-label="Video preview" className="grid gap-3">
+        <section aria-label="Video preview" className={`p-3 sm:p-4 ${stage}`}>
+          <div className="dark grid gap-3">
           <div className="grid gap-1.5">
             <Label htmlFor={`${id}-video`}>Preview video (optional)</Label>
             <div className="flex min-w-0 items-center gap-2">
@@ -336,7 +338,7 @@ function Workspace() {
             <p className="text-xs text-muted-foreground">{videoName ? `${videoName} · plays locally` : 'Plays locally; captions show as plain text.'}</p>
           </div>
           {videoUrl && (
-            <div className="relative bg-black" data-testid="subtitle-video-preview">
+            <div className="relative overflow-hidden rounded-sm bg-black" data-testid="subtitle-video-preview">
               <video
                 ref={videoRef}
                 src={videoUrl}
@@ -357,10 +359,11 @@ function Workspace() {
             </div>
           )}
           {videoError && <p role="status" className="text-xs text-muted-foreground">This video could not play in your browser. You can still edit and download the subtitles.</p>}
+          </div>
         </section>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className={`flex min-w-0 flex-col gap-4 self-start ${panel}`}>
         {!doc ? (
           <p className="text-sm text-muted-foreground">Import a file, paste subtitles or start blank to edit cues here.</p>
         ) : (
@@ -382,7 +385,7 @@ function Workspace() {
               {rows.length > 0 && (
                 <ul
                   aria-label="Subtitle cues"
-                  className="max-h-96 divide-y overflow-y-auto border"
+                  className="max-h-96 divide-y overflow-y-auto rounded-md border"
                   onKeyDown={listKeys}
                   data-testid="subtitle-cue-list"
                 >
@@ -426,7 +429,7 @@ function Workspace() {
             </section>
 
             {selectedRow && (
-              <form aria-label="Edit cue" className="grid gap-3 border p-3" onSubmit={event => event.preventDefault()} data-testid="subtitle-editor">
+              <form aria-label="Edit cue" className="grid gap-3 rounded-md border bg-surface-alt p-3" onSubmit={event => event.preventDefault()} data-testid="subtitle-editor">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-medium">Cue #{selectedIndex + 1}</h2>
                   <div className="flex gap-1">

@@ -14,6 +14,7 @@ import { downloadBlob } from '@/lib/download';
 import { baseName, formatBytes } from '@/lib/image-engine';
 import { planImposition, type ImpositionOptions } from '@/lib/pdf/imposition';
 import { ptToMm } from '@/lib/pdf/layout-tools';
+import { panel, stage } from '@/components/workbench';
 
 type Paper = ImpositionOptions['paper'];
 type Grid = '2' | '4' | '6' | '9';
@@ -151,8 +152,8 @@ export function PdfImpositionWorkspace({ slug }: { slug: string }) {
   );
 
   return (
-    <form className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" onSubmit={event => { event.preventDefault(); void run(); }}>
-      <fieldset disabled={!!busy} className="flex min-w-0 flex-col gap-4">
+    <form className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <fieldset disabled={!!busy} className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         <DropZone
           inputId={`${id}-file`}
           disabled={!!busy}
@@ -214,7 +215,7 @@ export function PdfImpositionWorkspace({ slug }: { slug: string }) {
         </Button>
       </fieldset>
 
-      <section aria-label="Layout plan and result" className="flex min-w-0 flex-col gap-3">
+      <section aria-label="Layout plan and result" className={`flex min-w-0 flex-col gap-3 ${panel}`}>
         <h2 className="text-sm font-semibold">Layout plan</h2>
         {busy === 'reading' && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Reading the PDF…</p>}
         {error && <Alert role="alert" variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
@@ -233,7 +234,7 @@ export function PdfImpositionWorkspace({ slug }: { slug: string }) {
               <Stat label={booklet ? 'Sheets' : 'Output pages'} value={booklet ? layout.sides.length / 2 : layout.sides.length} />
               <Stat label="Blank slots" value={layout.sides.flat().filter(page => page === null).length} />
             </dl>
-            <details className="border text-xs">
+            <details className="rounded-md border text-xs">
               <summary className="cursor-pointer px-3 py-2 font-medium">Page order on every {booklet ? 'side' : 'page'}</summary>
               <ol className="max-h-64 overflow-auto border-t">
                 {layout.sides.map((slots, index) => (
@@ -249,12 +250,12 @@ export function PdfImpositionWorkspace({ slug }: { slug: string }) {
           </>
         )}
         {output && (
-          <div className="flex flex-col gap-2 border p-3">
-            <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /><span className="break-all">{output.name}</span></p>
+          <div className="flex flex-col gap-2 rounded-md border bg-surface-alt p-3">
+            <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /><span className="break-all">{output.name}</span></p>
             <p aria-live="polite" className="text-xs text-muted-foreground">{output.summary}</p>
             {output.preview && (
               // eslint-disable-next-line @next/next/no-img-element -- local object URL
-              <img src={output.preview} alt="First sheet of the exported PDF" className="mx-auto max-h-96 w-auto border bg-white" />
+              <img src={output.preview} alt="First sheet of the exported PDF" className="mx-auto max-h-96 w-auto border border-frame bg-white" />
             )}
             <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => downloadBlob(output.blob, output.name)}><Download />Download PDF</Button>
           </div>
@@ -268,11 +269,11 @@ export function PdfImpositionWorkspace({ slug }: { slug: string }) {
 function SheetPlan({ layout, slots, label }: { layout: ReturnType<typeof planImposition>; slots: (number | null)[]; label: string }) {
   const { width, height, columns, margin, gap, cellWidth, cellHeight } = layout;
   return (
-    <div className="flex justify-center bg-muted/40 p-4">
+    <div className={`flex justify-center p-4 ${stage}`}>
       <div
         role="img"
         aria-label={`${label}: ${slots.map(page => (page === null ? 'blank' : `page ${page}`)).join(', ')}`}
-        className="relative w-full max-w-md border bg-white shadow-sm"
+        className="relative w-full max-w-md bg-white"
         style={{ aspectRatio: `${width} / ${height}` }}
         data-testid="imposition-plan"
       >

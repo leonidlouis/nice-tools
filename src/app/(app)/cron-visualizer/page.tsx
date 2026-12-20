@@ -10,7 +10,6 @@ import {
     LayoutGrid,
     List,
     Play,
-    Timer,
     CalendarDays,
     Settings2,
     RotateCcw,
@@ -153,18 +152,8 @@ export default function CronVisualizerPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <Timer className="size-5" />
-                            Cron Visualizer
-                        </h1>
-                        <p className="text-xs text-muted-foreground">
-                            Translate crontab syntax into human language and build schedules visually.
-                        </p>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="flex items-center justify-end gap-3">
                     <div className="hidden sm:flex items-center gap-1 bg-muted p-1 rounded-lg border w-fit">
                         <Button
                             variant={!isUtc ? "secondary" : "ghost"}
@@ -233,7 +222,7 @@ export default function CronVisualizerPage() {
                     </CardContent>
                 </Card>
 
-                <div className="grid  lg:grid-cols-[1fr_320px]">
+                <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
                     <div className="space-y-6">
                         {/* Visual Token Builder */}
                         <div className="grid grid-cols-5 gap-2">

@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ImageDrop } from "@/components/image/shared";
+import { panel } from "@/components/workbench";
 
 export function WebImagesRecipe() {
     const [saved, setSaved] = useState<SavedRecipe[]>([]);
@@ -110,7 +111,7 @@ export function WebImagesRecipe() {
 
     return (
         <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-            <aside aria-label="Recipe settings" className="flex flex-col gap-4 border p-4 lg:sticky lg:top-16 lg:self-start">
+            <aside aria-label="Recipe settings" className={`flex flex-col gap-4 lg:sticky lg:top-16 lg:self-start ${panel}`}>
                 {saved.length > 0 && (
                     <div className="flex flex-col gap-1.5">
                         <Label htmlFor={ids.saved}>Saved recipes</Label>
@@ -221,7 +222,7 @@ export function WebImagesRecipe() {
                 )}
 
                 {files.length > 0 && (
-                    <ul className="divide-y border" aria-label="Batch files">
+                    <ul className="divide-y rounded-md border bg-card" aria-label="Batch files">
                         {files.map((file, i) => {
                             const r = results[i];
                             return (
@@ -233,9 +234,9 @@ export function WebImagesRecipe() {
                                             {r?.status === "ok" && ` → ${r.output} · ${r.width}×${r.height} · ${formatBytes(r.blob!.size)}`}
                                         </span>
                                         {r?.error && <span className="text-destructive">{r.error}</span>}
-                                        {r?.metadataVerified && <span className="text-primary">Metadata removal verified</span>}
+                                        {r?.metadataVerified && <span className="text-success">Metadata removal verified</span>}
                                     </div>
-                                    {r?.status === "ok" && <CheckCircle2 className="size-4 text-primary" aria-label="Done" />}
+                                    {r?.status === "ok" && <CheckCircle2 className="size-4 text-success" aria-label="Done" />}
                                     {r?.status === "error" && <AlertCircle className="size-4 text-destructive" aria-label="Failed" />}
                                     {running && !r && i === results.length && <Loader2 className="size-4 animate-spin" aria-label="Processing" />}
                                     {!running && (

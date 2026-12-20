@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Ruler, Type, Database, Palette, Info, Copy, Check, ArrowRightLeft } from "lucide-react";
+import { Type, Database, Palette, Info, Copy, Check, ArrowRightLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -31,21 +31,8 @@ export default function UnitConverterPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <Ruler className="size-5 text-primary" />
-                            Unit Converter
-                        </h1>
-                        <p className="text-xs text-muted-foreground">
-                            Fast conversion for common developer units.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="grid  md:grid-cols-2">
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="grid gap-6 md:grid-cols-2">
                     {/* Typography */}
                     <Card>
                         <CardHeader className="pb-4">
@@ -78,7 +65,7 @@ export default function UnitConverterPage() {
                             <div className="p-4 rounded-lg bg-muted/20 border flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <p className="text-[10px] font-bold uppercase text-muted-foreground">Result</p>
-                                    <p className="text-xl font-mono font-bold text-primary">{rem}rem</p>
+                                    <p className="text-xl font-mono font-bold text-accent-text">{rem}rem</p>
                                 </div>
                                 <Button variant="ghost" size="icon" onClick={() => handleCopy(rem, 'rem')}>
                                     {copied === 'rem' ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />}
@@ -108,7 +95,7 @@ export default function UnitConverterPage() {
                             <div className="p-4 rounded-lg bg-muted/20 border flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <p className="text-[10px] font-bold uppercase text-muted-foreground">Result</p>
-                                    <p className="text-xl font-mono font-bold text-primary">{gb}GB</p>
+                                    <p className="text-xl font-mono font-bold text-accent-text">{gb}GB</p>
                                 </div>
                                 <Button variant="ghost" size="icon" onClick={() => handleCopy(gb, 'gb')}>
                                     {copied === 'gb' ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />}

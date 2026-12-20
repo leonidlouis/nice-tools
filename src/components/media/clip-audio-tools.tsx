@@ -28,6 +28,7 @@ import {
   type ClipOutput,
 } from './clip-controls';
 import { formatClock } from './media-details';
+import { panel } from '@/components/workbench';
 
 type PeakState = { status: 'idle' | 'loading' } | { status: 'ready'; peaks: Peaks } | { status: 'error'; error: string };
 
@@ -122,7 +123,7 @@ export function AudioWaveformTool() {
       <SourcePanel kind="audio" source={source} disabled={job.busy} playerRef={player}>
         <PeakStatus state={peaks} />
       </SourcePanel>
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         {peaks.status === 'ready' && <WaveformCanvas peaks={peaks.peaks} style={style} label="Waveform preview" checker={transparent} />}
         <fieldset disabled={job.busy || peaks.status !== 'ready'} className="grid gap-4">
           <RangeField label="Show" range={range} duration={source.duration || 1} onRange={setRange} playerRef={player} />
@@ -234,7 +235,7 @@ export function AudioEditTool({ tool }: { tool: AudioEditTool }) {
         <PeakStatus state={peaks} />
         {peaks.status === 'ready' && style && <WaveformCanvas peaks={peaks.peaks} style={style} label="Waveform of the source audio" />}
       </SourcePanel>
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <fieldset disabled={job.busy || !hasAudio} className="grid gap-4">
           {tool === 'trim' && <RangeField label="Keep" range={range} duration={source.duration || 1} onRange={setRange} playerRef={player} />}
           {tool === 'volume' && (

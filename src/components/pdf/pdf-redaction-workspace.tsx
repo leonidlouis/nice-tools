@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { downloadBlob } from '@/lib/download';
 import { baseName } from '@/lib/image-engine';
 import type { Redaction } from '@/lib/pdf/redaction';
+import { panel, stage } from '@/components/workbench';
 
 type Point = { x: number; y: number };
 type Settings = { x: string; y: string; width: string; height: string };
@@ -115,8 +116,8 @@ export function PdfRedactionWorkspace() {
   const pageMasks = masks.filter(mask => mask.page === page);
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-      <div className="flex min-w-0 flex-col gap-4">
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+      <div className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         <DropZone
           inputId={`${id}-file`} accept=".pdf,application/pdf" validator={() => true} multiple={false}
           instructionText="Choose a PDF" descriptionText="Up to 50 pages and 100 MB" className="min-h-32" disabled={busy}
@@ -169,10 +170,10 @@ export function PdfRedactionWorkspace() {
         <p aria-live="polite" className="text-xs text-muted-foreground empty:sr-only">{output ? 'Verified that the exported PDF has no text layer or embedded attachments.' : ''}</p>
       </div>
 
-      <section aria-label="PDF preview" className="min-w-0 space-y-2">
-        <p className="text-xs text-muted-foreground">Drag on the page or enter a rectangle using percentages.</p>
+      <section aria-label="PDF preview" className={`min-w-0 space-y-3 p-3 sm:p-4 ${stage}`}>
+        <p className="text-xs text-on-chassis-muted">Drag on the page or enter a rectangle using percentages.</p>
         {visible && (
-          <div className="relative mx-auto w-fit max-w-full touch-none cursor-crosshair select-none border"
+          <div className="relative mx-auto w-fit max-w-full touch-none cursor-crosshair select-none bg-white"
             onPointerDown={event => {
               if (busy || event.button !== 0) return;
               start.current = pointerPosition(event);

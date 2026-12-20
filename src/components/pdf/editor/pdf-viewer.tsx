@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { normalizeRotation, viewSize, type Rotation } from "@/lib/pdf/editor-pages";
 import { PageImage } from "./page-image";
 import type { PdfSource } from "./sources";
+import { stage } from "@/components/workbench";
 
 type TextItem = { str: string; box: [number, number, number, number] };
 type PageText = { text: string; items: TextItem[] };
@@ -104,7 +105,7 @@ export function PdfViewer({ source }: { source: PdfSource }) {
                             type="button"
                             aria-current={i === current ? "page" : undefined}
                             onClick={() => setCurrent(i)}
-                            className={cn("flex shrink-0 flex-col items-center gap-1 border p-1.5 text-xs", i === current ? "border-primary" : "border-transparent hover:bg-muted/50")}
+                            className={cn("flex shrink-0 flex-col items-center gap-1 rounded-md border-[1.5px] p-1.5 text-xs", i === current ? "border-primary" : "border-transparent hover:bg-muted")}
                         >
                             <PageImage source={source} index={i} rotation={0} width={s.width * k} renderSize={160} />
                             {i + 1}
@@ -152,7 +153,7 @@ export function PdfViewer({ source }: { source: PdfSource }) {
                     </div>
                 </div>
                 {q && (
-                    <div className="max-h-40 overflow-auto border text-xs" aria-live="polite">
+                    <div className="max-h-40 overflow-auto rounded-md border bg-card text-xs" aria-live="polite">
                         {reading ? (
                             <p className="p-2 text-muted-foreground">Reading text…</p>
                         ) : noText ? (
@@ -173,7 +174,7 @@ export function PdfViewer({ source }: { source: PdfSource }) {
                         )}
                     </div>
                 )}
-                <div ref={wrap} className="overflow-auto bg-muted/40 p-3">
+                <div ref={wrap} className={cn(stage, "overflow-auto p-3")}>
                     <PageImage source={source} index={current} rotation={rotation} width={pageWidth} renderSize={Math.min(2400, Math.max(1000, pageWidth))} lazy={false}>
                         {marks.length > 0 && (
                             <svg viewBox={`0 0 ${view.width} ${view.height}`} className="pointer-events-none absolute inset-0 size-full" aria-hidden>

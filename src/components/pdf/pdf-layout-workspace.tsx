@@ -28,6 +28,7 @@ import {
   type PdfReport,
   type SizeCategory,
 } from '@/lib/pdf/layout-tools';
+import { panel, stage } from '@/components/workbench';
 
 type Source = { file: File; bytes: Uint8Array; pdf: PDFDocumentProxy; pages: PageInfo[]; report: PdfReport | null };
 type Output = { blob: Blob; name: string; summary: string };
@@ -206,7 +207,7 @@ export function PdfLayoutWorkspace({ slug }: { slug: string }) {
   if (!layout) {
     return (
       <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-col gap-3">{drop}{fileLine}{status}</div>
+        <div className={`flex flex-col gap-3 ${panel}`}>{drop}{fileLine}{status}</div>
         {source?.report && <Report mode={mode} report={source.report} name={baseName(source.file.name)} />}
       </div>
     );
@@ -221,8 +222,8 @@ export function PdfLayoutWorkspace({ slug }: { slug: string }) {
   );
 
   return (
-    <form className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" onSubmit={(event) => { event.preventDefault(); void run(); }}>
-      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+    <form className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" onSubmit={(event) => { event.preventDefault(); void run(); }}>
+      <fieldset disabled={busy} className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         {drop}
         {fileLine}
         {mode === 'pdf-resize' ? (
@@ -278,7 +279,7 @@ export function PdfLayoutWorkspace({ slug }: { slug: string }) {
         </Button>
       </fieldset>
 
-      <section aria-label="Preview and result" className="flex min-w-0 flex-col gap-3">
+      <section aria-label="Preview and result" className={`flex min-w-0 flex-col gap-3 ${panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Print preview</h2>
           {source && source.pages.length > 1 && (
@@ -313,8 +314,8 @@ export function PdfLayoutWorkspace({ slug }: { slug: string }) {
         {shownPage && plan.error && <p role="status" className="text-sm text-destructive">{plan.error}</p>}
         {!source && !busy && <p className="text-sm text-muted-foreground">Choose a PDF to preview the new page geometry.</p>}
         {output && (
-          <div className="flex flex-col gap-2 border p-3">
-            <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /><span className="break-all">{output.name}</span></p>
+          <div className="flex flex-col gap-2 rounded-md border bg-surface-alt p-3">
+            <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /><span className="break-all">{output.name}</span></p>
             <p aria-live="polite" className="text-xs text-muted-foreground">{output.summary}</p>
             <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => downloadBlob(output.blob, output.name)}><Download />Download PDF</Button>
           </div>
@@ -333,7 +334,8 @@ function PagePreview({ mode, url, page, plan }: { mode: PdfLayoutSlug; url: stri
   if (mode === 'pdf-crop') {
     const { clip } = plan;
     return (
-      <div className="relative mx-auto w-full max-w-md overflow-hidden border bg-white" style={{ aspectRatio: `${page.width} / ${page.height}` }} data-testid="pdf-preview">
+      <div className={`flex justify-center p-4 ${stage}`}>
+      <div className="relative w-full max-w-md overflow-hidden bg-white" style={{ aspectRatio: `${page.width} / ${page.height}` }} data-testid="pdf-preview">
         {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
         {url && <img src={url} alt={`Page ${page.number}`} className="absolute inset-0 size-full" />}
         <div
@@ -342,12 +344,13 @@ function PagePreview({ mode, url, page, plan }: { mode: PdfLayoutSlug; url: stri
           style={{ left: pct(clip.x, page.width), top: pct(clip.y, page.height), width: pct(clip.width, page.width), height: pct(clip.height, page.height) }}
         />
       </div>
+      </div>
     );
   }
   const { content } = plan;
   return (
-    <div className="flex justify-center bg-muted/40 p-4">
-      <div className="relative w-full max-w-md overflow-hidden border bg-white shadow-sm" style={{ aspectRatio: `${plan.width} / ${plan.height}` }} data-testid="pdf-preview">
+    <div className={`flex justify-center p-4 ${stage}`}>
+      <div className="relative w-full max-w-md overflow-hidden bg-white" style={{ aspectRatio: `${plan.width} / ${plan.height}` }} data-testid="pdf-preview">
         <div
           className="absolute outline outline-1 outline-primary/60"
           style={{ left: pct(content.x, plan.width), top: pct(content.y, plan.height), width: pct(content.width, plan.width), height: pct(content.height, plan.height) }}
@@ -373,9 +376,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Table({ head, rows, label }: { head: string[]; rows: React.ReactNode[][]; label: string }) {
   return (
-    <div className="max-h-[28rem] overflow-auto border">
+    <div className="max-h-[28rem] overflow-auto rounded-md border bg-card">
       <table className="w-full text-left text-xs" aria-label={label}>
-        <thead className="sticky top-0 bg-muted">
+        <thead className="sticky top-0 bg-surface-alt">
           <tr>{head.map((h) => <th key={h} scope="col" className="px-2 py-1.5 font-medium">{h}</th>)}</tr>
         </thead>
         <tbody>
@@ -393,7 +396,7 @@ const yes = (value: boolean) => (value ? 'Yes' : 'No');
 function Report({ mode, report, name }: { mode: PdfLayoutSlug; report: PdfReport; name: string }) {
   const groups = sizeGroups(report.pages);
   const summary = (
-    <dl className="grid grid-cols-2 gap-3 border p-3 sm:grid-cols-4" aria-label="Summary">
+    <dl className="grid grid-cols-2 gap-3 rounded-md border bg-card p-3 sm:grid-cols-4" aria-label="Summary">
       <Stat label="File size" value={formatBytes(report.fileSize)} />
       <Stat label="PDF version" value={report.version ?? 'Unknown'} />
       <Stat label="Pages" value={report.pageCount.toLocaleString()} />
@@ -412,7 +415,7 @@ function Report({ mode, report, name }: { mode: PdfLayoutSlug; report: PdfReport
       {report.size.map((s) => (
         <div key={s.category} className="grid gap-1">
           <div className="flex justify-between gap-2 text-xs"><span>{CATEGORY_LABELS[s.category]}</span><span className="font-mono">{formatBytes(s.bytes)} · {((s.bytes / report.fileSize) * 100).toFixed(1)}%</span></div>
-          <div className="h-2 bg-muted"><div className="h-full bg-primary" style={{ width: `${(s.bytes / report.fileSize) * 100}%` }} /></div>
+          <div className="h-2 overflow-hidden rounded-sm bg-muted"><div className="h-full bg-primary" style={{ width: `${(s.bytes / report.fileSize) * 100}%` }} /></div>
         </div>
       ))}
       <p className="text-xs text-muted-foreground">Stream sizes are the compressed bytes stored in the file. Objects inside compressed object streams count as structure.</p>
@@ -447,7 +450,7 @@ function Report({ mode, report, name }: { mode: PdfLayoutSlug; report: PdfReport
   }
 
   const versionDetails = (
-    <dl className="grid grid-cols-2 gap-3 border p-3 sm:grid-cols-3" aria-label="Version details">
+    <dl className="grid grid-cols-2 gap-3 rounded-md border bg-card p-3 sm:grid-cols-3" aria-label="Version details">
       <Stat label="Effective version" value={report.version ?? 'Unknown'} />
       <Stat label="Header" value={report.headerVersion ? `%PDF-${report.headerVersion}` : 'Missing'} />
       <Stat label="Catalog override" value={report.catalogVersion ?? 'None'} />

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ChevronDown } from "lucide-react";
 import { toolsByCategory, type Tool } from "@/lib/catalog";
 import { CATEGORY_ICONS } from "@/components/category-icon";
+import { familyClasses } from "@/lib/category-family";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -81,8 +82,8 @@ export function SearchPanel({ state, update, go }: {
                                     keywords={[tool.title, tool.description, ...tool.keywords, ...tool.covers]}
                                     onSelect={() => go(tool.href)}
                                 >
-                                    <Icon className="text-muted-foreground" />
-                                    <span className="truncate">{tool.title}</span>
+                                    <Icon className={familyClasses(group.id).text} />
+                                    <span className="truncate font-medium">{tool.title}</span>
                                     <span className="ml-auto hidden truncate pl-4 text-muted-foreground sm:block">{tool.description}</span>
                                 </CommandItem>
                             ))}

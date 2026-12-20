@@ -13,6 +13,7 @@ import { downloadBlob } from '@/lib/download';
 import { baseName, formatBytes, type RasterFormat } from '@/lib/image-engine';
 import type { PdfDownload } from '@/lib/pdf/conversion';
 import type { QpdfOperation } from '@/lib/pdf/qpdf';
+import { onChassisButton, panel, stage, stageBar } from '@/components/workbench';
 
 const rasterModes: Readonly<Partial<Record<string, RasterFormat>>> = {
   'pdf-to-images': 'png',
@@ -109,8 +110,8 @@ export function PdfConversionWorkspace({ slug }: { slug: string }) {
   }
 
   return (
-    <form className="grid min-w-0 gap-6 lg:grid-cols-2" onSubmit={event => { event.preventDefault(); void run(); }}>
-      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+    <form className="grid min-w-0 items-start gap-6 lg:grid-cols-2" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <fieldset disabled={busy} className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         {textSource ? (
           <div className="grid gap-1.5">
             <Label htmlFor={`${id}-text`}>{slug === 'markdown-to-pdf' ? 'Markdown' : 'Text'}</Label>
@@ -177,18 +178,20 @@ export function PdfConversionWorkspace({ slug }: { slug: string }) {
         </Button>
       </fieldset>
 
-      <section aria-label="Result" className="flex min-w-0 flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">Result</h2>
-          <Button variant="outline" size="sm" disabled={!result?.output || busy} onClick={() => {
+      <section aria-label="Result" className={`flex min-w-0 flex-col overflow-hidden ${stage}`}>
+        <div className={stageBar}>
+          <h2 className="text-sm font-bold">Result</h2>
+          <Button variant="outline" size="sm" className={onChassisButton} disabled={!result?.output || busy} onClick={() => {
             if (result?.output) downloadBlob(result.output.blob, result.output.name);
           }}><Download />Download</Button>
         </div>
-        <p aria-live="polite" className="text-xs text-muted-foreground empty:sr-only">{result?.summary ?? ''}</p>
-        {error && <Alert role="alert" variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-        {result?.text && <Textarea aria-label="Extracted text" readOnly value={result.text} className="min-h-64 font-mono text-xs" />}
-        {result?.output && <p className="break-all text-sm">{result.output.name} · {formatBytes(result.output.blob.size)}</p>}
-        {!result && !error && <p className="text-sm text-muted-foreground">Your export will appear here.</p>}
+        <div className="dark flex min-h-40 flex-col gap-3 p-4 text-foreground">
+          <p aria-live="polite" className="text-xs text-muted-foreground empty:sr-only">{result?.summary ?? ''}</p>
+          {error && <Alert role="alert" variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+          {result?.text && <Textarea aria-label="Extracted text" readOnly value={result.text} className="min-h-64 font-mono text-xs" />}
+          {result?.output && <p className="break-all font-mono text-sm">{result.output.name} · {formatBytes(result.output.blob.size)}</p>}
+          {!result && !error && <p className="text-sm text-muted-foreground">Your export will appear here.</p>}
+        </div>
       </section>
     </form>
   );

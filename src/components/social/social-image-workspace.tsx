@@ -29,6 +29,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { panel, stage } from "@/components/workbench";
 
 type Mode = {
     presets: readonly string[];
@@ -154,13 +155,15 @@ export function SocialImageWorkspace({ slug }: { slug: string }) {
                     </p>
                 )}
 
-                {canvas ? (
-                    <Preview canvas={canvas} design={deferred} guides={guides} />
-                ) : (
-                    <p className="border p-6 text-center text-xs text-muted-foreground">
-                        {mode.text === "off" ? "Add an image to preview it at the selected size." : "Add an image or some text to see the preview."}
-                    </p>
-                )}
+                <div className={cn(stage, "p-3 sm:p-4")}>
+                    {canvas ? (
+                        <Preview canvas={canvas} design={deferred} guides={guides} />
+                    ) : (
+                        <p className="p-6 text-center text-xs text-on-chassis-muted">
+                            {mode.text === "off" ? "Add an image to preview it at the selected size." : "Add an image or some text to see the preview."}
+                        </p>
+                    )}
+                </div>
 
                 <p className="text-xs text-muted-foreground">
                     <span className="font-mono text-foreground">{preset.width}×{preset.height}</span> ·{" "}
@@ -177,13 +180,13 @@ export function SocialImageWorkspace({ slug }: { slug: string }) {
 
                 {current && (
                     <p className="flex items-center gap-2 text-xs" role="status">
-                        <CheckCircle2 className="size-4 text-primary" />
+                        <CheckCircle2 className="size-4 text-success" />
                         Reopened and checked: {current.width}×{current.height} {current.format.toUpperCase()} · {current.name} · {formatBytes(current.blob.size)}
                     </p>
                 )}
             </div>
 
-            <aside className="flex flex-col gap-5 border p-4 lg:sticky lg:top-16 lg:self-start">
+            <aside className={cn(panel, "flex flex-col gap-5 lg:sticky lg:top-16 lg:self-start")}>
                 {mode.presets.length > 1 && (
                     <div className="flex flex-col gap-1.5">
                         <Label htmlFor={`${id}-preset`}>Size</Label>
@@ -347,7 +350,7 @@ function Preview({ canvas, design, guides }: { canvas: HTMLCanvasElement; design
                             )}
                             style={{ left: pct(z.x, preset.width), top: pct(z.y, preset.height), width: pct(z.width, preset.width), height: pct(z.height, preset.height) }}
                         >
-                            <span className="m-1 bg-background/85 px-1 text-[10px] leading-tight">{z.label}</span>
+                            <span className="m-1 rounded-sm bg-chassis/85 px-1 text-[10px] leading-tight text-on-chassis">{z.label}</span>
                         </div>
                     ))}
                 {showCircle && (

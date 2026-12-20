@@ -41,7 +41,7 @@ export function ErrorNote({ message }: { message: string }) {
 
 export function Stats({ items }: { items: [label: string, value: React.ReactNode][] }) {
     return (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border p-3 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-md border bg-card p-3 sm:grid-cols-3">
             {items.map(([label, value]) => (
                 <div key={label} className="flex min-w-0 flex-col">
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
@@ -63,7 +63,7 @@ export function formatDate(time: number) {
 /** Bordered, horizontally scrollable table wrapper used by every list view. */
 export function TableFrame({ children, caption }: { children: React.ReactNode; caption?: string }) {
     return (
-        <div className="max-h-[32rem] overflow-auto border">
+        <div className="max-h-[32rem] overflow-auto rounded-md border bg-card">
             <table className="w-full border-collapse text-left text-xs">
                 {caption && <caption className="sr-only">{caption}</caption>}
                 {children}

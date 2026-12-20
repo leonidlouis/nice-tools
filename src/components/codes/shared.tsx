@@ -5,6 +5,7 @@ import { CheckCircle2, Download, Loader2, XCircle } from "lucide-react";
 import { useObjectUrl } from "@/components/image/shared";
 import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/download";
+import { stage } from "@/components/workbench";
 
 export type Images = { png: Blob; svg: Blob };
 type Settled<T> = { input: string; value?: T; error?: string };
@@ -43,11 +44,11 @@ export function CodePreview({ images, shown, alt, filename, busy, children }: {
     const url = useObjectUrl(shown?.png);
     return (
         <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex min-h-64 items-center justify-center border bg-white p-4" aria-busy={busy}>
+            <div className={`flex min-h-64 items-center justify-center p-4 sm:p-6 ${stage}`} aria-busy={busy}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-                {url ? <img src={url} alt={alt} className={`max-h-80 max-w-full [image-rendering:pixelated] ${images ? "" : "opacity-40"}`} /> : busy
-                    ? <Loader2 className="size-6 animate-spin text-neutral-400" aria-label="Rendering" />
-                    : <p className="text-xs text-neutral-500">Fill in the fields to see a preview.</p>}
+                {url ? <img src={url} alt={alt} className={`max-h-80 max-w-full rounded-sm bg-white [image-rendering:pixelated] ${images ? "" : "opacity-40"}`} /> : busy
+                    ? <Loader2 className="size-6 animate-spin text-on-chassis-muted" aria-label="Rendering" />
+                    : <p className="text-xs text-on-chassis-muted">Fill in the fields to see a preview.</p>}
             </div>
             {children}
             <div className="flex flex-wrap gap-2">
@@ -60,8 +61,8 @@ export function CodePreview({ images, shown, alt, filename, busy, children }: {
 
 export function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
     return (
-        <p role="status" className={`flex items-start gap-2 border p-2 text-xs ${ok ? "" : "text-destructive"}`}>
-            {ok ? <CheckCircle2 className="size-4 shrink-0 text-primary" /> : <XCircle className="size-4 shrink-0" />}
+        <p role="status" className={`flex items-start gap-2 rounded-md border p-2 text-xs ${ok ? "bg-card" : "border-destructive/40 bg-destructive/5 text-destructive"}`}>
+            {ok ? <CheckCircle2 className="size-4 shrink-0 text-success" /> : <XCircle className="size-4 shrink-0" />}
             <span>{children}</span>
         </p>
     );

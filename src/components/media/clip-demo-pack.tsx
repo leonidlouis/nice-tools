@@ -26,6 +26,7 @@ import {
   useJob,
 } from './clip-controls';
 import { formatClock } from './media-details';
+import { panel } from '@/components/workbench';
 
 type Poster = { status: 'idle' | 'loading' } | { status: 'ready'; blob: Blob; frameTime: number } | { status: 'error'; error: string };
 type VariantState = { status: 'waiting' | 'working' } | PackOutcome;
@@ -71,7 +72,7 @@ function usePosterPreview(file: File | null, enabled: boolean, time: number) {
 
 function StatusIcon({ state }: { state: VariantState }) {
   if (state.status === 'working') return <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />;
-  if (state.status === 'done') return <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden />;
+  if (state.status === 'done') return <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />;
   if (state.status === 'failed') return <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden />;
   return <Circle className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
 }
@@ -147,7 +148,7 @@ export function DemoClipPack() {
           </Alert>
         )}
       </SourcePanel>
-      <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <form className={`flex min-w-0 flex-col gap-4 self-start ${panel}`} onSubmit={event => { event.preventDefault(); void run(); }}>
         <fieldset disabled={job.busy || !source.duration} className="grid gap-4">
           <RangeField label="Clip range" range={range} duration={source.duration || 1} maxLength={CLIP_LIMITS.animatedSeconds} onRange={changeRange} playerRef={player} />
           <fieldset className="grid gap-3">
@@ -169,7 +170,7 @@ export function DemoClipPack() {
             {poster.status === 'ready' && posterUrl && (
               <figure className="grid gap-1.5">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-                <img src={posterUrl} alt={`Poster frame at ${formatClock(posterTime)}`} className="max-h-48 justify-self-start border" />
+                <img src={posterUrl} alt={`Poster frame at ${formatClock(posterTime)}`} className="max-h-48 justify-self-start rounded-sm border border-frame" />
                 <figcaption className="text-xs text-muted-foreground">Decoded source frame starting at {poster.frameTime.toFixed(3)} s</figcaption>
               </figure>
             )}
@@ -196,7 +197,7 @@ export function DemoClipPack() {
         <section aria-label="Result" aria-live="polite" className="grid gap-3">
           <JobStatus job={job} support={support} />
           {states && (
-            <ul className="divide-y border" aria-label="Pack exports">
+            <ul className="divide-y rounded-md border" aria-label="Pack exports">
               {PACK_VARIANTS.map(variant => {
                 const state = states[variant];
                 return (

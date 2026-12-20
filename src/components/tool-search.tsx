@@ -58,7 +58,7 @@ export function ToolSearchProvider({ children }: { children: React.ReactNode }) 
         <SearchContext.Provider value={search}>
             {children}
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="top-1/3 translate-y-0 overflow-hidden rounded-none p-0" showCloseButton={false}>
+                <DialogContent className="top-[15vh] translate-y-0 overflow-hidden rounded-lg p-0 sm:max-w-2xl" showCloseButton={false}>
                     <DialogHeader className="sr-only">
                         <DialogTitle>Search tools</DialogTitle>
                         <DialogDescription>Find a tool by name, format or task</DialogDescription>
@@ -75,10 +75,10 @@ export function ToolSearchProvider({ children }: { children: React.ReactNode }) 
 /** Same look as the cmdk input; holds keystrokes typed while the panel chunk loads. */
 function PendingInput({ value, change }: { value: string; change: (value: string) => void }) {
     return (
-        <div className="flex h-8 items-center gap-2 border-b bg-input/30 pl-2 text-popover-foreground">
+        <div className="flex h-11 items-center gap-2 border-b bg-muted/60 pl-2 text-popover-foreground">
             <Search className="size-4 shrink-0 text-muted-foreground opacity-50" />
             <input autoFocus aria-label="Search tools" placeholder="Search tools… e.g. jpeg to webp" value={value}
-                onChange={e => change(e.target.value)} className="w-full text-xs outline-hidden" />
+                onChange={e => change(e.target.value)} className="w-full text-sm outline-hidden" />
         </div>
     );
 }
@@ -96,10 +96,10 @@ export function SearchButton({ className }: { className?: string }) {
             onClick={() => search?.open()}
             onPointerEnter={search?.preload}
             onFocus={search?.preload}
-            className={cn("justify-start gap-2 text-muted-foreground", className)}
+            className={cn("justify-start gap-2.5 bg-card px-3 text-sm font-normal text-muted-foreground shadow-none active:translate-0", className)}
         >
             <Search />
-            <span className="min-w-0 flex-1 truncate text-left">Search tools…</span>
+            <span className="min-w-0 flex-1 truncate text-left">Search all tools…</span>
             <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
         </Button>
     );

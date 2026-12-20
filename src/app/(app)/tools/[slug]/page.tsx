@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { TOOL_REFERENCES } from "@/lib/catalog-wave-5";
-import { CATEGORY_ICONS } from "@/components/category-icon";
 import { ToolWorkspace, type WorkspaceEngine } from "@/components/tool-workspace";
 import { getActionFields, getActionModule } from "@/lib/tool-actions";
 import { JsonLd } from "@/components/json-ld";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
+import { familyClasses } from "@/lib/category-family";
+import { ToolHeader } from "@/components/tool-header";
 
 /** Engines served by this route; ToolWorkspace code-splits each one. */
 const workspaceEngines: Record<WorkspaceEngine, true> = {
@@ -66,51 +67,60 @@ export default async function ToolPage({ params }: Props) {
     if (tool.engine === "action" && !actionModule) notFound();
 
     const category = CATEGORIES.find((c) => c.id === tool.category)!;
-    const Icon = CATEGORY_ICONS[tool.category];
-    const choices = printTools.includes(tool.slug)
-        ? printTools.flatMap(slug => getTool(slug) ?? [])
-        : TOOLS.filter(t => t.category === tool.category);
-    const related = choices.filter(t => t.slug !== tool.slug).slice(0, 8);
+    const inCategory = TOOLS.filter((t) => t.category === tool.category);
+    const choices = printTools.includes(tool.slug) ? printTools.flatMap((slug) => getTool(slug) ?? []) : inCategory;
+    const related = choices.filter((t) => t.slug !== tool.slug).slice(0, 8);
     const reference = TOOL_REFERENCES[tool.slug];
 
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+        <>
             <JsonLd data={toolJsonLd(tool.slug)} />
-            <header className="space-y-1">
-                <Link
-                    href={`/#${category.id}`}
-                    prefetch={false}
-                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-                >
-                    <Icon className="size-3.5 text-primary" />
-                    {category.label}
-                </Link>
-                <h1 className="font-heading text-2xl font-bold tracking-tight">{tool.title}</h1>
-                <p className="text-sm text-muted-foreground">{tool.description} Runs locally — nothing is uploaded.</p>
-            </header>
-
-            <ToolWorkspace
-                engine={tool.engine}
-                slug={tool.slug}
-                action={actionModule && { fields: getActionFields(tool.slug), module: actionModule }}
+            <ToolHeader
+                crumb={
+                    <Link href={`/#${category.id}`} prefetch={false} className="group inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                        <span aria-hidden className={`size-2 rounded-[2px] ${familyClasses(tool.category).swatch}`} />
+                        <span className="group-hover:underline group-hover:underline-offset-2">{category.label}</span>
+                        <span aria-hidden>·</span>
+                        {inCategory.length} tools
+                    </Link>
+                }
+                title={tool.title}
+                description={`${tool.description} Runs locally — nothing is uploaded.`}
             />
 
-            {reference && (
-                <a href={reference.href} target="_blank" rel="noreferrer" className="inline-block text-xs text-primary underline underline-offset-2">
-                    {reference.label}
-                </a>
-            )}
+            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-5 sm:py-6">
+                <ToolWorkspace
+                    engine={tool.engine}
+                    slug={tool.slug}
+                    action={actionModule && { fields: getActionFields(tool.slug), module: actionModule }}
+                />
 
-            <nav aria-label="Related tools" className="space-y-2 border-t pt-6">
-                <h2 className="text-xs font-medium text-muted-foreground">More {category.label.toLowerCase()} tools</h2>
-                <div className="flex flex-wrap gap-2">
-                    {related.map((t) => (
-                        <Link key={t.slug} href={t.href} prefetch={false} className="border px-2.5 py-1 text-xs hover:bg-muted">
-                            {t.title}
-                        </Link>
-                    ))}
-                </div>
-            </nav>
-        </div>
+                {reference && (
+                    <a href={reference.href} target="_blank" rel="noreferrer" className="inline-block text-xs font-medium text-accent-text underline underline-offset-2">
+                        {reference.label}
+                    </a>
+                )}
+            </div>
+
+            {related.length > 0 && (
+                <nav aria-label="Related tools" className="border-t-[1.5px] border-frame">
+                    <div className="mx-auto w-full max-w-6xl space-y-3 px-4 py-6">
+                        <h2 className="font-heading text-base font-bold">More {category.label.toLowerCase()} tools</h2>
+                        <div className="flex flex-wrap gap-2">
+                            {related.map((t) => (
+                                <Link
+                                    key={t.slug}
+                                    href={t.href}
+                                    prefetch={false}
+                                    className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-frame hover:bg-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    {t.title}
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </nav>
+            )}
+        </>
     );
 }

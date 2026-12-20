@@ -6,7 +6,7 @@ import { SettingsPanel } from '@/components/settings-panel';
 import { FileList } from '@/components/file-list';
 import { DownloadButton } from '@/components/download-button';
 import { Button } from '@/components/ui/button';
-import { Play, RefreshCw, Loader2, ImageDown } from 'lucide-react';
+import { Play, RefreshCw, Loader2 } from 'lucide-react';
 import {
     generateId,
     compressFiles,
@@ -132,16 +132,8 @@ export default function ImageCompressorPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <ImageDown className="size-5" />
-                            Image Compressor
-                        </h1>
-                        <p className="text-xs text-muted-foreground">Instant batch image compression — 100% in your browser</p>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="flex flex-wrap items-center justify-end gap-3 empty:hidden">
                     {files.length > 0 && (
                         <DownloadButton files={files} disabled={isProcessing} />
                     )}
@@ -169,7 +161,7 @@ export default function ImageCompressorPage() {
                                 size="lg"
                                 onClick={handleStartCompression}
                                 disabled={(!pendingCount && !showRecompress) || isProcessing}
-                                className="w-full gap-2 hidden lg:flex shadow-lg shadow-primary/10"
+                                className="w-full gap-2 hidden lg:flex"
                             >
                                 {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : showRecompress ? <RefreshCw className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                                 {isProcessing

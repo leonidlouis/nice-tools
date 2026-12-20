@@ -37,6 +37,7 @@ import {
 } from "@/lib/pdf/editor-pages";
 import { PageImage } from "./page-image";
 import type { PdfSource } from "./sources";
+import { panel, stage } from "@/components/workbench";
 
 export type Tool = "select" | "text" | "note" | "highlight" | "rect" | "ellipse" | "line" | "ink" | "image";
 
@@ -361,7 +362,7 @@ export function PageEditor({ source, item, overlays, onChange, tools, images, on
 
     if (readOnly) {
         return (
-            <div ref={wrap} className="min-w-0 overflow-auto bg-muted/40 p-3">
+            <div ref={wrap} className={cn(stage, "min-w-0 overflow-auto p-3")}>
                 <PageImage source={source} index={item.index} rotation={item.rotation} width={width - 24} renderSize={Math.min(1600, Math.max(900, width))} lazy={false}>
                     <svg aria-label="Page preview" viewBox={`0 0 ${view.width} ${view.height}`} className="pointer-events-none absolute inset-0 size-full">
                         {overlays.map((o) => renderOverlay(o))}
@@ -377,7 +378,7 @@ export function PageEditor({ source, item, overlays, onChange, tools, images, on
     return (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
             <div ref={wrap} className="min-w-0">
-                <div className="overflow-auto bg-muted/40 p-3">
+                <div className={cn(stage, "overflow-auto p-3")}>
                     <PageImage source={source} index={item.index} rotation={item.rotation} width={width - 24} renderSize={Math.min(1600, Math.max(900, width))} lazy={false}>
                         <svg
                             ref={svg}
@@ -397,8 +398,8 @@ export function PageEditor({ source, item, overlays, onChange, tools, images, on
                 </div>
             </div>
 
-            <aside className="flex flex-col gap-4 text-sm" aria-label="Drawing tools">
-                <div role="toolbar" aria-label="Tools" className="flex flex-wrap gap-0.5 border p-0.5">
+            <aside className={cn(panel, "flex flex-col gap-4 self-start text-sm sm:p-4")} aria-label="Drawing tools">
+                <div role="toolbar" aria-label="Tools" className="flex flex-wrap gap-0.5 rounded-md border p-0.5">
                     {TOOLS.filter((t) => tools.includes(t.tool)).map((t) => (
                         <Tooltip key={t.tool}>
                             <TooltipTrigger asChild>

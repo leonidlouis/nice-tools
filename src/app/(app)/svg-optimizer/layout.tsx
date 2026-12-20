@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Aggressively minify SVGs while keeping visual quality. Fast, browser-based, and private.";
@@ -20,6 +21,7 @@ export default function SvgOptimizerLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="svg-optimizer" />
             {children}
         </>
     );
