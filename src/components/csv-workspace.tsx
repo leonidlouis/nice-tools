@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { chartCsv, csvCharacterLimit, delimiterNames, exportCsv, headerIssues, parseCsv, studioCsv, tableSize, type CsvTable } from "@/lib/csv-table";
 import { downloadBlob } from "@/lib/download";
 import { useToolFile } from "@/lib/tool-file-input";
+import { onChassisButton, panel, stage, stageBar } from "@/components/workbench";
 
 const example = 'Product,Units,Region\n"Cold brew, 250 ml",12,North\nOolong,8,West\nEspresso,19,South';
 const tableRowLimit = 40;
@@ -186,8 +187,8 @@ export function CsvWorkspace({ slug }: { slug: string }) {
     }
 
     return (
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-4">
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            <div className={`flex min-w-0 flex-col gap-4 ${panel}`}>
                 <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
                         <Label htmlFor={`${id}-data`}>CSV data</Label>
@@ -246,16 +247,17 @@ export function CsvWorkspace({ slug }: { slug: string }) {
                 )}
             </div>
 
-            <section aria-label={chartMode ? "Chart and table preview" : "CSV preview"} className="flex min-w-0 flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold">{chartMode ? "Chart preview" : "Table preview"}</h2>
+            <section aria-label={chartMode ? "Chart and table preview" : "CSV preview"} className={`flex min-w-0 flex-col overflow-hidden ${stage}`}>
+                <div className={stageBar}>
+                    <h2 className="text-sm font-bold">{chartMode ? "Chart preview" : "Table preview"}</h2>
                     {!chartMode && (
-                        <div className="flex gap-1">
-                            <Button type="button" variant="outline" size="sm" onClick={() => void copy()} disabled={!output}><Copy />{copyStatus === "Copied" ? "Copied" : "Copy"}</Button>
+                        <div className="flex gap-2">
+                            <Button type="button" variant="outline" size="sm" className={onChassisButton} onClick={() => void copy()} disabled={!output}><Copy />{copyStatus === "Copied" ? "Copied" : "Copy"}</Button>
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
+                                className={onChassisButton}
                                 disabled={!output}
                                 onClick={() => output && downloadBlob(new Blob([output.text], { type: "text/plain;charset=utf-8" }), `csv-studio.${output.extension}`)}
                             >
@@ -264,6 +266,7 @@ export function CsvWorkspace({ slug }: { slug: string }) {
                         </div>
                     )}
                 </div>
+                <div className="dark flex min-h-40 flex-col gap-3 p-4 text-foreground">
                 <p aria-live="polite" className="text-xs text-muted-foreground">
                     {copyStatus && <span className={copyStatus === "Copied" ? "sr-only" : undefined}>{copyStatus} </span>}
                     {!current ? "Updating preview…" : output?.summary ?? (result && tableSize(result.table))}
@@ -273,6 +276,7 @@ export function CsvWorkspace({ slug }: { slug: string }) {
                 {issues.length > 0 && <p className="whitespace-pre-line text-xs text-muted-foreground">{issues.join("\n")}</p>}
                 {current && result?.chart && <CsvBars chart={result.chart} />}
                 {current && result && <TablePreview table={result.table} />}
+                </div>
             </section>
         </div>
     );
@@ -286,7 +290,7 @@ function TablePreview({ table }: { table: CsvTable }) {
     return (
         <>
             {truncated && <p className="text-xs text-muted-foreground">Showing {rows.length} of {table.rows.length} rows and {columns.length} of {table.headers.length} columns.</p>}
-            <div tabIndex={0} role="region" aria-label="Scrollable CSV table" className="max-h-[34rem] overflow-auto border border-border focus-visible:outline-ring">
+            <div tabIndex={0} role="region" aria-label="Scrollable CSV table" className="max-h-[34rem] overflow-auto rounded-md border border-border focus-visible:outline-ring">
                 <table className="w-full border-collapse text-left text-xs">
                     <caption className="sr-only">CSV table preview</caption>
                     <thead className="sticky top-0 bg-muted">
@@ -321,7 +325,7 @@ function CsvBars({ chart }: { chart: ReturnType<typeof chartCsv> }) {
     const visible = chart.points.slice(0, barLimit);
 
     return (
-        <figure className="space-y-3 border border-border bg-card p-4">
+        <figure className="space-y-3 rounded-md border border-border bg-card p-4">
             <figcaption className="text-sm font-medium">{chart.valueColumn || "Value"} by {chart.labelColumn || "label"}</figcaption>
             <ul aria-label="Chart values" className="space-y-2">
                 {visible.map(({ row, label, value }) => {

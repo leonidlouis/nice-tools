@@ -8,5 +8,5 @@ export const panel = "rounded-lg border-[1.5px] border-frame bg-card p-4 shadow-
 export const stage = "rounded-lg border-[1.5px] border-frame bg-chassis text-on-chassis shadow-plate";
 /** Header strip across the top of a stage. */
 export const stageBar = "flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-chassis-border bg-chassis-2 px-4 py-2";
-/** Keeps a disabled outline button readable on a stage. */
-export const onChassisButton = "disabled:border-chassis-border disabled:bg-chassis-2 disabled:text-on-chassis-muted disabled:opacity-100 disabled:shadow-none";
+/** Gives an outline button on a stage the dark tokens and keeps it readable when disabled. */
+export const onChassisButton = "dark disabled:border-chassis-border disabled:bg-chassis-2 disabled:text-on-chassis-muted disabled:opacity-100 disabled:shadow-none";

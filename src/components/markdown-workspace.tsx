@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { downloadBlob } from "@/lib/download";
+import { panel, stage } from "@/components/workbench";
 
 const SAMPLE = `# Project notes
 
@@ -43,8 +44,8 @@ Write **Markdown** on the left and the preview updates as you type.
 
 /** Content styles for the sanitized preview; no external stylesheet or font is involved. */
 const PROSE =
-    "min-w-0 text-sm leading-relaxed break-words [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 " +
-    "[&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-xs " +
+    "min-w-0 text-sm leading-relaxed break-words [&_a]:text-accent-text [&_a]:underline [&_a]:underline-offset-2 " +
+    "[&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:rounded-sm [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-xs " +
     "[&_h1]:mt-6 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold " +
     "[&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h4]:mt-3 [&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold " +
     "[&_hr]:my-4 [&_hr]:border-border [&_img]:max-w-full [&_img]:text-muted-foreground [&_img]:italic [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 " +
@@ -142,10 +143,10 @@ export function MarkdownWorkspace({ slug }: { slug: string }) {
 
     return (
         <div className="grid gap-6 lg:grid-cols-2">
-            <section aria-label="Input" className="flex min-w-0 flex-col gap-3">
+            <section aria-label="Input" className={`flex min-w-0 flex-col gap-3 ${panel}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <Label htmlFor={inputId}>Markdown</Label>
-                    <div className="flex gap-1">
+                    <div className="flex gap-2">
                         <input
                             ref={fileInput}
                             type="file"
@@ -179,7 +180,7 @@ export function MarkdownWorkspace({ slug }: { slug: string }) {
                     </div>
                 </div>
                 {editor && (
-                    <div role="toolbar" aria-label="Formatting" aria-controls={inputId} className="flex flex-wrap gap-0.5 border p-0.5">
+                    <div role="toolbar" aria-label="Formatting" aria-controls={inputId} className="flex flex-wrap gap-0.5 rounded-md border p-0.5">
                         {TOOLBAR.map((item) => (
                             <Tooltip key={item.label}>
                                 <TooltipTrigger asChild>
@@ -214,14 +215,14 @@ export function MarkdownWorkspace({ slug }: { slug: string }) {
                 />
             </section>
 
-            <section aria-label="Result" className="flex min-w-0 flex-col gap-3">
-                <Tabs defaultValue="preview" className="flex-1">
+            <section aria-label="Result" className={`flex min-w-0 flex-col p-4 sm:p-5 ${stage}`}>
+                <Tabs defaultValue="preview" className="dark flex-1 text-foreground">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <TabsList>
                             <TabsTrigger value="preview">Preview</TabsTrigger>
                             <TabsTrigger value="html">HTML</TabsTrigger>
                         </TabsList>
-                        <div className="flex gap-1">
+                        <div className="flex gap-2">
                             <Button variant="outline" size="sm" onClick={() => void copy("html", html)} disabled={!html}>
                                 {copied === "html" ? <Check /> : <Copy />}
                                 {copied === "html" ? "Copied" : "Copy HTML"}
@@ -249,7 +250,7 @@ export function MarkdownWorkspace({ slug }: { slug: string }) {
                         </Alert>
                     ) : (
                         <>
-                            <TabsContent value="preview" className="min-h-80 border p-4 lg:min-h-[32rem]">
+                            <TabsContent value="preview" className="min-h-80 rounded-md border bg-chassis-2 p-4 lg:min-h-[32rem]">
                                 {html ? (
                                     <div className={PROSE} dangerouslySetInnerHTML={{ __html: html }} />
                                 ) : (
