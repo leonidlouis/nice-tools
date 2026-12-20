@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Build and understand crontab expressions visually. Human-readable descriptions and next execution times.";
@@ -20,6 +21,7 @@ export default function CronVisualizerLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="cron-visualizer" />
             {children}
         </>
     );

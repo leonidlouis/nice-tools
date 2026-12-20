@@ -120,18 +120,8 @@ export default function ExifStripperPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div className="space-y-1">
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <ShieldOff className="size-5 text-primary" />
-                            EXIF Stripper
-                        </h1>
-                        <p className="text-xs text-muted-foreground">
-                            Remove GPS, camera details, and other embedded metadata. Reopen and verify each exported image on this device.
-                        </p>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="flex flex-wrap items-center justify-end gap-3 empty:hidden">
                     {files.length > 0 && !isProcessing && (
                         <div className="flex items-center gap-2">
                             <Button variant="outline" size="sm" onClick={handleClearAll} className="h-8 gap-1.5">
@@ -157,7 +147,7 @@ export default function ExifStripperPage() {
                 />
 
                 {files.length > 0 && (
-                    <div className="grid  lg:grid-cols-[1fr_350px]">
+                    <div className="grid gap-6 lg:grid-cols-[1fr_350px]">
                         {/* File List */}
                         <div className="space-y-4">
                             <Card>
@@ -185,13 +175,13 @@ export default function ExifStripperPage() {
                                                     {file.status === 'processing' && (
                                                         <div className="flex flex-col items-end gap-1.5">
                                                             <Loader2 className="size-3.5 animate-spin text-primary" />
-                                                            <span className="text-[9px] font-bold text-primary uppercase">Stripping...</span>
+                                                            <span className="text-[9px] font-bold text-accent-text uppercase">Stripping...</span>
                                                         </div>
                                                     )}
                                                     {file.status === 'done' && (
                                                         <div className="flex items-center gap-2">
                                                             <div className="flex flex-col items-end">
-                                                                <Badge variant="outline" className="text-[9px] h-4 bg-green-500/5 text-green-600 border-green-500/20">
+                                                                <Badge variant="outline" className="text-[9px] h-4 bg-success/5 text-success border-success/20">
                                                                     SCRUBBED
                                                                 </Badge>
                                                                 <span className="text-[9px] text-muted-foreground font-medium text-right">
@@ -233,12 +223,12 @@ export default function ExifStripperPage() {
                                         </div>
                                         <div className="flex items-center justify-between text-[11px]">
                                             <span className="text-muted-foreground">Privacy Protection</span>
-                                            <Badge variant="outline" className="text-[9px] uppercase tracking-wider bg-primary/5 text-primary border-primary/20">Active</Badge>
+                                            <Badge variant="outline" className="text-[9px] uppercase tracking-wider bg-primary/5 text-accent-text border-primary/20">Active</Badge>
                                         </div>
                                     </div>
 
                                     <Button
-                                        className="w-full gap-2 shadow-lg shadow-primary/10"
+                                        className="w-full gap-2"
                                         size="lg"
                                         disabled={isProcessing || pendingCount === 0}
                                         onClick={handleStartStripping}

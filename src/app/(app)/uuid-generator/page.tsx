@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { v4 as uuidv4, v7 as uuidv7 } from "uuid";
-import { Fingerprint, Copy, Check, RefreshCw, Settings2, Download } from "lucide-react";
+import { Copy, Check, RefreshCw, Settings2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -71,16 +71,7 @@ export default function UuidGeneratorPage() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-            <div>
-                <h1 className="text-xl font-bold tracking-tight mb-1 flex items-center gap-2">
-                    <Fingerprint className="size-5" />
-                    UUID Generator
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                    Generate universally unique identifiers (v4 & v7). Fast, secure, and completely local.
-                </p>
-            </div>
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
 
             <Card className="max-w-2xl border-border/60 shadow-sm">
                 <CardHeader className="pb-4">

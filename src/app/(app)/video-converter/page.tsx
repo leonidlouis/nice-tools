@@ -7,7 +7,7 @@ import { VideoFileList } from '@/components/video/video-file-list';
 import { VideoPreview } from '@/components/video/video-preview';
 import { Button } from '@/components/ui/button';
 
-import { Play, RefreshCw, Loader2, AlertTriangle, Smartphone, Download, Video } from 'lucide-react';
+import { Play, RefreshCw, Loader2, AlertTriangle, Smartphone, Download } from 'lucide-react';
 import {
     generateId,
     convertVideoFiles,
@@ -265,16 +265,8 @@ export default function VideoConverterPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <Video className="size-5" />
-                            Video Converter
-                        </h1>
-                        <p className="text-xs text-muted-foreground">Convert to WebM, MP4, WebP (Animated), GIFV, GIF — 100% in your browser</p>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="flex flex-wrap items-center justify-end gap-3 empty:hidden">
                     {completedCount > 0 && !isProcessing && (
                         <Button
                             variant="outline"
@@ -368,7 +360,7 @@ export default function VideoConverterPage() {
                                 size="lg"
                                 onClick={handleStartConversion}
                                 disabled={(!pendingCount && !showReconvert && !cancelledCount) || isProcessing}
-                                className="w-full gap-2 hidden lg:flex shadow-lg shadow-primary/10"
+                                className="w-full gap-2 hidden lg:flex"
                             >
                                 {isProcessing ? (
                                     <Loader2 className="w-5 h-5 animate-spin" />

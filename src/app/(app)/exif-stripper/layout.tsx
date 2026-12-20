@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Remove sensitive EXIF data, GPS coordinates, and camera info from your images directly in your browser. 100% private, no uploads.";
@@ -20,6 +21,7 @@ export default function ExifStripperLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="exif-stripper" />
             {children}
         </>
     );

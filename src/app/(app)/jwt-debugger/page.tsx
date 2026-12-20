@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { decodeJwt, decodeProtectedHeader, JWTPayload } from "jose";
-import { ShieldCheck, Clock, Copy, Check, AlertCircle, Info, FileCode, Search } from "lucide-react";
+import { Clock, Copy, Check, AlertCircle, Info, FileCode, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -69,21 +69,8 @@ export default function JwtDebuggerPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <ShieldCheck className="size-5 text-primary" />
-                            JWT Debugger
-                        </h1>
-                        <p className="text-xs text-muted-foreground">
-                            Decode and inspect JSON Web Tokens locally. <strong>No data is sent to any server.</strong>
-                        </p>
-                    </div>
-                </div>
-
-                <div className="grid lg:grid-cols-[1fr_1.5fr]">
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
                     {/* Input Section */}
                     <div className="space-y-6">
                         <Card>
@@ -101,8 +88,8 @@ export default function JwtDebuggerPage() {
                                     onChange={(e) => setToken(e.target.value.trim())}
                                 />
                                 <Alert className="bg-amber-500/5 border-amber-500/20 py-2">
-                                    <AlertCircle className="size-4 text-amber-600" />
-                                    <AlertDescription className="text-[10px] text-amber-700 font-medium">
+                                    <AlertCircle className="size-4 text-fam-sec" />
+                                    <AlertDescription className="text-xs text-fam-sec font-medium">
                                         NEVER paste production secrets or private keys into any online tool.
                                     </AlertDescription>
                                 </Alert>
@@ -127,11 +114,11 @@ export default function JwtDebuggerPage() {
                                 {decoded.isValid ? (
                                     <Alert className={cn(
                                         "py-2",
-                                        isExpired ? "bg-destructive/5 border-destructive/20" : "bg-green-500/5 border-green-500/20"
+                                        isExpired ? "bg-destructive/5 border-destructive/20" : "bg-success/5 border-success/20"
                                     )}>
                                         <AlertTitle className={cn(
                                             "text-xs font-bold flex items-center gap-2",
-                                            isExpired ? "text-destructive" : "text-green-600"
+                                            isExpired ? "text-destructive" : "text-success"
                                         )}>
                                             {isExpired ? "Token Expired" : "Valid Structure"}
                                             <Badge variant={isExpired ? "destructive" : "outline"} className="text-[9px] h-4">
@@ -155,7 +142,7 @@ export default function JwtDebuggerPage() {
                                         </Button>
                                     </CardHeader>
                                     <CardContent className="p-4 bg-muted/5">
-                                        <pre className="text-xs font-mono overflow-auto whitespace-pre-wrap text-blue-600 dark:text-blue-400">
+                                        <pre className="text-xs font-mono overflow-auto whitespace-pre-wrap text-fam-docs">
                                             {JSON.stringify(decoded.header, null, 2)}
                                         </pre>
                                     </CardContent>

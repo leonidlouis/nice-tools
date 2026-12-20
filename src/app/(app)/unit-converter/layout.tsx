@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Fast conversion for PX, REM, EM, VW, Colors, and Data Sizes. Private and local.";
@@ -20,6 +21,7 @@ export default function UnitConverterLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="unit-converter" />
             {children}
         </>
     );

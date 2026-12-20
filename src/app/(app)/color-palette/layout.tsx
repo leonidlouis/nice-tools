@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Generate accessible color palettes with WCAG AA/AAA contrast checks. Hex, RGB, and Tailwind export.";
@@ -20,6 +21,7 @@ export default function ColorPaletteLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="color-palette" />
             {children}
         </>
     );

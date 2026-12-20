@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import chroma from "chroma-js";
-import { Palette, Copy, Check, RefreshCw, AlertCircle, Info, Download, LayoutGrid } from "lucide-react";
+import { Copy, Check, RefreshCw, AlertCircle, Info, Download, LayoutGrid } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -86,25 +86,15 @@ export default function ColorPalettePage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <Palette className="size-5 text-primary" />
-                            Color Palette Generator
-                        </h1>
-                        <p className="text-xs text-muted-foreground">
-                            Create accessible color schemes with WCAG contrast checks.
-                        </p>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="flex justify-end">
                     <Button variant="outline" size="sm" onClick={generateRandom} className="h-8 gap-2">
                         <RefreshCw className="size-3.5" />
                         Random Color
                     </Button>
                 </div>
 
-                <div className="grid  lg:grid-cols-[320px_1fr]">
+                <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
                     {/* Controls Sidebar */}
                     <div className="space-y-6">
                         <Card>

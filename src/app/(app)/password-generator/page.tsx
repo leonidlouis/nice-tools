@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { KeyRound, Copy, Check, RefreshCw, AlertCircle, Settings2 } from "lucide-react";
+import { Copy, Check, RefreshCw, AlertCircle, Settings2 } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ const SYMBOL_CHARS = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
 const SIMILAR_CHARS = /[il1Lo0O]/g;
 
 function calculateStrength(password: string): { score: number; label: string; color: string } {
-    if (!password) return { score: 0, label: "Too Weak", color: "bg-red-500" };
+    if (!password) return { score: 0, label: "Too Weak", color: "bg-destructive" };
     
     // Entropy-based calculation
     let poolSize = 0;
@@ -38,11 +38,11 @@ function calculateStrength(password: string): { score: number; label: string; co
     // Normalize to 100 for the progress bar (cap at 128 bits for "Full")
     const score = Math.min(100, (entropy / 128) * 100);
 
-    if (entropy < 36) return { score, label: "Weak", color: "bg-red-500" };
-    if (entropy < 60) return { score, label: "Fair", color: "bg-yellow-500" };
-    if (entropy < 120) return { score, label: "Good", color: "bg-blue-500" };
-    if (entropy < 128) return { score, label: "Strong", color: "bg-emerald-500" };
-    return { score: 100, label: "Excellent", color: "bg-green-500" };
+    if (entropy < 36) return { score, label: "Weak", color: "bg-destructive" };
+    if (entropy < 60) return { score, label: "Fair", color: "bg-fam-sec" };
+    if (entropy < 120) return { score, label: "Good", color: "bg-fam-docs" };
+    if (entropy < 128) return { score, label: "Strong", color: "bg-success" };
+    return { score: 100, label: "Excellent", color: "bg-success" };
 }
 
 export default function PasswordGeneratorPage() {
@@ -130,16 +130,7 @@ export default function PasswordGeneratorPage() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-            <div>
-                <h1 className="text-xl font-bold tracking-tight mb-1 flex items-center gap-2">
-                    <KeyRound className="size-5" />
-                    Password Generator
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                    Generate secure, high-entropy passwords directly in your browser. No data leaves your device.
-                </p>
-            </div>
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
 
             <Card className="max-w-2xl border-border/60 shadow-sm">
                 <CardHeader className="pb-4">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { RouteToolHeader } from "@/components/route-tool-header";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
 
 const description = "Convert videos to WebM, WebP, GIF, or GIFV in your browser. Fast, private, and no file uploads required.";
@@ -20,6 +21,7 @@ export default function VideoConverterLayout({
     return (
         <>
             <JsonLd data={jsonLd} />
+            <RouteToolHeader slug="video-converter" />
             {children}
         </>
     );

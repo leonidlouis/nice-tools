@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import {
     Download,
-    Zap,
     FileCode,
     Settings2,
     ArrowRightLeft,
@@ -151,16 +150,8 @@ export default function SVGOptimizerPage() {
 
     return (
         <div className="flex flex-col flex-1">
-            <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
-                {/* Tool Header */}
-                <div className="flex items-center justify-between gap-3">
-                    <div className="space-y-1">
-                        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-                            <Zap className="size-5 text-primary" />
-                            SVG Nano-Optimizer
-                        </h1>
-                        <p className="text-xs text-muted-foreground">Aggressive SVG minification — 100% local processing</p>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 space-y-6 flex-1 w-full pb-28 lg:pb-6 animate-in fade-in duration-500">
+                <div className="flex flex-wrap items-center justify-end gap-3 empty:hidden">
                     {originalSvg && (
                         <div className="flex items-center gap-2">
                             <Button variant="outline" size="sm" onClick={handleClear} className="h-8 gap-1.5">
@@ -188,7 +179,7 @@ export default function SVGOptimizerPage() {
                         descriptionText="Supports SVG files • 100% local processing"
                     />
                 ) : (
-                    <div className="grid  lg:grid-cols-[1fr_320px]">
+                    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
                         <div className="space-y-6">
                             {/* Comparison View */}
                             <Card className="overflow-hidden">
@@ -201,13 +192,13 @@ export default function SVGOptimizerPage() {
                                                     {formatBytes(stats?.originalSize || 0)}
                                                 </Badge>
                                                 <ArrowRightLeft className="size-3 text-muted-foreground" />
-                                                <Badge variant="secondary" className="text-[10px] font-mono px-1.5 h-5 bg-primary/10 text-primary border-primary/20">
+                                                <Badge variant="secondary" className="text-[10px] font-mono px-1.5 h-5 bg-primary/10 text-accent-text border-primary/20">
                                                     {formatBytes(stats?.optimizedSize || 0)}
                                                 </Badge>
                                             </div>
                                         </div>
                                         {stats && (
-                                            <Badge variant="outline" className="text-[10px] font-bold text-green-600 border-green-500/20 bg-green-500/5">
+                                            <Badge variant="outline" className="text-[10px] font-bold text-success border-success/20 bg-success/5">
                                                 {savingsPercent.toFixed(1)}% SAVED
                                             </Badge>
                                         )}
@@ -275,7 +266,7 @@ export default function SVGOptimizerPage() {
                                     <div>
                                         <h4 className="text-sm font-semibold">Pro Tip: Local Only Processing</h4>
                                         <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                                            Your SVG stays in your browser. We use <code className="bg-primary/10 px-1 rounded text-primary">svgo</code> running in a Web Worker to ensure privacy and keep the interface snappy.
+                                            Your SVG stays in your browser. We use <code className="bg-primary/10 px-1 rounded text-accent-text">svgo</code> running in a Web Worker to ensure privacy and keep the interface snappy.
                                         </p>
                                     </div>
                                 </CardContent>

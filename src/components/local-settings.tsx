@@ -8,6 +8,7 @@ import { SCREENSHOT_SLUGS, storageKey } from '@/lib/screenshot-kit';
 import { RELEASE_PACK_STORAGE_KEY } from '@/lib/release-pack';
 import { clearToolLibrary } from '@/lib/tool-library';
 import { clearOffline } from '@/lib/tool-offline';
+import { panel } from '@/components/workbench';
 
 export function LocalSettings() {
   const [status, setStatus] = useState('');
@@ -38,7 +39,7 @@ export function LocalSettings() {
   }
 
   return (
-    <div className="space-y-4 border p-4">
+    <div className={`space-y-4 ${panel}`}>
       <p className="text-sm text-muted-foreground">Run a tool while online, then use its offline button in the header to keep a copy with the assets it loaded.</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={() => setStatus(clearToolLibrary() ? 'Pinned and recent tools cleared.' : 'The browser did not allow the tool library to be cleared.')}>
