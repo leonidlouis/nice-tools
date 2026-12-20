@@ -9,6 +9,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import {
   emptyLibrarySnapshot, librarySnapshot, onLibraryChange, recordToolVisit, togglePinnedTool, toolAtPath,
 } from '@/lib/tool-library';
+import { familyClasses } from '@/lib/category-family';
+import { cn } from '@/lib/utils';
 
 const useToolLibrary = () => useSyncExternalStore(onLibraryChange, librarySnapshot, emptyLibrarySnapshot);
 
@@ -37,21 +39,32 @@ export function ToolLibrary() {
   const { pinned, recent } = useToolLibrary();
   if (!pinned.length && !recent.length) return null;
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {[
-        { heading: 'Pinned tools', paths: pinned },
-        { heading: 'Recently used', paths: recent.filter(path => !pinned.includes(path)) },
-      ].map(({ heading, paths }) => paths.length > 0 && (
-        <section key={heading} aria-label={heading} className="space-y-2">
-          <h2 className="text-sm font-semibold">{heading}</h2>
-          <div className="flex flex-wrap gap-1.5">
-            {paths.map(path => {
-              const tool = toolAtPath(path);
-              return tool && <Link key={path} href={path} prefetch={false} className="border px-2.5 py-1 text-xs hover:bg-muted">{tool.title}</Link>;
-            })}
+    <section aria-label="Your tools" className="border-b-[1.5px] border-frame bg-card py-6.5">
+      <div className="mx-auto grid w-full max-w-[1320px] items-start gap-6 px-4 sm:px-6 md:grid-cols-2 lg:px-10">
+        {[
+          { heading: 'Pinned tools', note: 'Stored in this browser · limit 20', paths: pinned },
+          { heading: 'Recently used', note: 'Stored in this browser', paths: recent.filter(path => !pinned.includes(path)) },
+        ].map(({ heading, note, paths }) => paths.length > 0 && (
+          <div key={heading} className="min-w-0">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-2.5">
+              <h2 className="font-heading text-[17px] font-bold">{heading}</h2>
+              <span className="font-mono text-[11.5px] text-muted-foreground">{note}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {paths.map(path => {
+                const tool = toolAtPath(path);
+                return tool && (
+                  <Link key={path} href={path} prefetch={false}
+                    className="inline-flex items-center gap-2 rounded-md border-[1.5px] border-border bg-background px-3 py-1.5 text-[13.5px] font-semibold transition-colors hover:border-frame hover:bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    <span className={cn('size-2 shrink-0 rounded-[2px]', familyClasses(tool.category).swatch)} aria-hidden="true" />
+                    {tool.title}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </section>
-      ))}
-    </div>
+        ))}
+      </div>
+    </section>
   );
 }
