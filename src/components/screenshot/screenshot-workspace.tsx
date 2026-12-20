@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 import { ImageDrop } from "@/components/image/shared";
 import { FormatControls, StitchControls, StyleControls, TargetControls } from "./screenshot-controls";
 import { KitPreview, StitchPreview } from "./screenshot-preview";
+import { panel, stage } from "@/components/workbench";
 
 type Loaded = { image: DecodedImage; fileName: string };
 type Result = { blob: Blob; name: string; files: { name: string; width: number; height: number; size: number }[] };
@@ -244,7 +245,7 @@ function Workspace({ slug }: { slug: ScreenshotSlug }) {
                 )}
 
                 {selected && measure && isKit && (
-                    <div className="flex flex-col gap-3">
+                    <div className={cn(stage, "p-4")}><div className="dark flex flex-col gap-3">
                         <div className="flex flex-wrap items-start justify-center gap-4">
                             {(settings.targets.length ? settings.targets : [null]).map((target) => (
                                 <KitPreview
@@ -260,9 +261,10 @@ function Workspace({ slug }: { slug: ScreenshotSlug }) {
                             ))}
                         </div>
                         <p className="text-center text-xs text-muted-foreground">Previewing {selected.name}. Select another screenshot below to preview it.</p>
-                    </div>
+                    </div></div>
                 )}
                 {!isKit && mode.kind === "stitch" && ready.length > 0 && (
+                    <div className={cn(stage, "p-4")}><div className="dark">
                     <StitchPreview
                         images={ready.map((s) => ({ image: sources[s.id].image.source, width: sources[s.id].image.width, height: sources[s.id].image.height }))}
                         direction={mode.direction}
@@ -270,10 +272,11 @@ function Workspace({ slug }: { slug: ScreenshotSlug }) {
                         match={settings.stitch.match}
                         background={settings.style.background}
                     />
+                    </div></div>
                 )}
 
                 {slots.length > 0 && (
-                    <ol className="flex flex-col divide-y border" aria-label="Screenshots in export order">
+                    <ol className="flex flex-col divide-y rounded-md border bg-card" aria-label="Screenshots in export order">
                         {slots.map((slot, index) => (
                             <SlotRow
                                 key={slot.id}
@@ -296,14 +299,14 @@ function Workspace({ slug }: { slug: ScreenshotSlug }) {
                 )}
 
                 {(planned.length > 0 || result) && (
-                    <section className="flex flex-col gap-2 border p-3" aria-label="Exports">
+                    <section className="flex flex-col gap-2 rounded-md border bg-card p-3" aria-label="Exports">
                         <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             {result ? `Exported and verified · ${result.files.length} file${result.files.length === 1 ? "" : "s"}` : `Will export ${planned.length} file${planned.length === 1 ? "" : "s"}`}
                         </h3>
                         <ul className="flex flex-col gap-1 font-mono text-xs">
                             {(result?.files ?? planned.map((p) => ({ name: p.name, width: p.plan.width, height: p.plan.height, size: 0 }))).map((f) => (
                                 <li key={f.name} className="flex items-center gap-2">
-                                    {result && <CheckCircle2 className="size-3.5 shrink-0 text-primary" aria-label="Verified" />}
+                                    {result && <CheckCircle2 className="size-3.5 shrink-0 text-success" aria-label="Verified" />}
                                     <span className="min-w-0 flex-1 truncate">{f.name}</span>
                                     <span>
                                         {f.width}×{f.height}
@@ -316,7 +319,7 @@ function Workspace({ slug }: { slug: ScreenshotSlug }) {
                 )}
             </div>
 
-            <aside className="flex flex-col gap-5 border p-4 lg:sticky lg:top-16 lg:self-start">
+            <aside className={cn(panel, "flex flex-col gap-5 lg:sticky lg:top-16 lg:self-start")}>
                 {isKit ? (
                     <>
                         <StyleControls settings={settings} onChange={change} />
@@ -407,7 +410,7 @@ function SlotRow({
                         Name for screenshot {index + 1}
                     </Label>
                     <Input id={`${id}-name`} value={slot.name} maxLength={KIT_LIMITS.maxSlotName} onChange={(e) => onChange({ name: e.target.value })} className="h-7 text-xs" />
-                    <span className={cn("truncate", source ? "text-muted-foreground" : "text-amber-600 dark:text-amber-400")}>
+                    <span className={cn("truncate", source ? "text-muted-foreground" : "text-fam-sec")}>
                         {source ? `${source.fileName} · ${source.image.width}×${source.image.height}` : "Empty slot · drop or attach a screenshot"}
                     </span>
                     {error && (

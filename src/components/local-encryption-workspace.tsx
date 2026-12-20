@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { downloadBlob } from '@/lib/download';
 import { ENCRYPTION_LIMIT } from '@/lib/local-encryption';
+import { onChassisButton, panel, stage, stageBar } from '@/components/workbench';
 
 type Output = { name: string; blob: Blob; text?: string };
 const textLimit = 1_000_000;
@@ -65,8 +66,8 @@ export function LocalEncryptionWorkspace({ slug }: { slug: string }) {
   }
 
   return (
-    <form autoComplete="off" className="grid min-w-0 gap-6 lg:grid-cols-2" onSubmit={event => { event.preventDefault(); void run(); }}>
-      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+    <form autoComplete="off" className="grid min-w-0 items-start gap-6 lg:grid-cols-2" onSubmit={event => { event.preventDefault(); void run(); }}>
+      <fieldset disabled={busy} className={`flex min-w-0 flex-col gap-4 ${panel}`}>
         {isFile ? (
           <>
             <DropZone inputId={`${id}-file`} accept={decrypt ? '.ntenc,application/octet-stream' : '*/*'} validator={() => true} multiple={false}
@@ -89,21 +90,23 @@ export function LocalEncryptionWorkspace({ slug }: { slug: string }) {
         </Button>
         <p className="text-xs text-muted-foreground">AES-256-GCM · {decrypt ? 'Opens NTENC1 exports created in Nice Tools.' : 'Keep the password to reopen this NTENC1 export.'}</p>
       </fieldset>
-      <section aria-label="Result" className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">Result</h2>
-          <div className="flex gap-1">
-            {!isFile && <Button variant="outline" size="sm" disabled={result?.text === undefined} onClick={async () => {
+      <section aria-label="Result" className={`flex min-w-0 flex-col overflow-hidden ${stage}`}>
+        <div className={stageBar}>
+          <h2 className="text-sm font-bold">Result</h2>
+          <div className="flex gap-2">
+            {!isFile && <Button variant="outline" size="sm" className={onChassisButton} disabled={result?.text === undefined} onClick={async () => {
               if (result?.text === undefined) return;
               try { await navigator.clipboard.writeText(result.text); setCopied(true); }
               catch { setError('Clipboard access is unavailable. Download the result to save a copy.'); }
             }}>{copied ? <Check /> : <Copy />}{copied ? 'Copied' : 'Copy'}</Button>}
-            <Button variant="outline" size="sm" disabled={!result} onClick={() => { if (result) downloadBlob(result.blob, result.name); }}><Download />Download</Button>
+            <Button variant="outline" size="sm" className={onChassisButton} disabled={!result} onClick={() => { if (result) downloadBlob(result.blob, result.name); }}><Download />Download</Button>
           </div>
         </div>
+        <div className="dark flex min-h-40 flex-1 flex-col gap-3 p-4 text-foreground">
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
         {!isFile && <Textarea readOnly aria-label="Output" placeholder="Output appears here." value={result?.text ?? ''} className="min-h-64 flex-1 font-mono" />}
         {isFile && <p className="break-all text-sm text-muted-foreground" aria-live="polite">{busy ? 'Processing…' : result ? result.name : 'Your export will appear here.'}</p>}
+        </div>
       </section>
     </form>
   );

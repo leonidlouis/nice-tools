@@ -13,6 +13,7 @@ import {
   calculateDocument, createBusinessPdf, CURRENCIES, DOCUMENT_KINDS, formatMoney, isBusinessKind,
   type BusinessDocument, type BusinessKind, type Currency, type LineItem,
 } from '@/lib/business-document';
+import { panel } from '@/components/workbench';
 
 type Item = LineItem & { id: string };
 type Details = Omit<BusinessDocument, 'kind' | 'items'>;
@@ -78,8 +79,8 @@ function DocumentWorkspace({ kind }: { kind: BusinessKind }) {
   }
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <form className="min-w-0" onSubmit={event => { event.preventDefault(); void create(); }}>
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <form className={`min-w-0 ${panel}`} onSubmit={event => { event.preventDefault(); void create(); }}>
         <fieldset disabled={busy} className="flex min-w-0 flex-col gap-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={config.from} field={id => <Textarea id={id} required maxLength={700} value={details.from} onChange={event => changeDetails({ from: event.target.value })} placeholder="Name and contact details" />} />
@@ -102,7 +103,7 @@ function DocumentWorkspace({ kind }: { kind: BusinessKind }) {
             </div>
             <ul className="space-y-3">
               {items.map((item, index) => (
-                <li className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 border p-3 sm:grid-cols-[minmax(0,1fr)_5rem_6rem_auto]" key={item.id}>
+                <li className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 rounded-md border bg-surface-alt p-3 sm:grid-cols-[minmax(0,1fr)_5rem_6rem_auto]" key={item.id}>
                   <div className="col-span-full sm:col-span-1">
                     <Field label={`Item ${index + 1}`} field={id => (
                       <Input id={id} maxLength={500} value={item.description} placeholder="Description"
@@ -129,10 +130,10 @@ function DocumentWorkspace({ kind }: { kind: BusinessKind }) {
         </fieldset>
       </form>
 
-      <section aria-label="Document totals" className="flex min-w-0 flex-col gap-4 self-start border p-4">
+      <section aria-label="Document totals" className={`flex min-w-0 flex-col gap-4 lg:sticky lg:top-16 ${panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold">{config.title}</h2>
+            <h2 className="font-heading text-lg font-bold">{config.title}</h2>
             {details.number && <p className="break-all text-xs text-muted-foreground">{details.number}</p>}
           </div>
           <Button variant="outline" size="sm" disabled={!output} onClick={() => {

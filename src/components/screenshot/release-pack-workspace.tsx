@@ -23,6 +23,7 @@ import {
     RELEASE_TARGETS,
     type ReleasePackSettings,
 } from "@/lib/release-pack";
+import { panel } from "@/components/workbench";
 
 type Shot = { id: string; file: File; url: string; caption: string };
 type Clip = { file: File; url: string; duration: number | null };
@@ -231,7 +232,7 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                 )}
 
                 {shots.length > 0 && (
-                    <ol className="flex flex-col divide-y border" aria-label="Release screenshots in order">
+                    <ol className="flex flex-col divide-y rounded-md border bg-card" aria-label="Release screenshots in order">
                         {shots.map((shot, index) => (
                             <ShotRow
                                 key={shot.id}
@@ -247,7 +248,7 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                     </ol>
                 )}
 
-                <section className="flex flex-col gap-3 border p-3" aria-labelledby="release-pack-clip-heading">
+                <section className="flex flex-col gap-3 rounded-md border bg-card p-3" aria-labelledby="release-pack-clip-heading">
                     <h3 id="release-pack-clip-heading" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Demo clip (optional)
                     </h3>
@@ -297,14 +298,14 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                 </section>
 
                 {result && (
-                    <section className="flex flex-col gap-2 border p-3" aria-label="Release pack contents">
+                    <section className="flex flex-col gap-2 rounded-md border bg-card p-3" aria-label="Release pack contents">
                         <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             {result.name} · {plural(result.files.length, "file")} · {formatBytes(result.blob.size)}
                         </h3>
                         <ul className="flex flex-col gap-1 font-mono text-xs">
                             {result.files.map((f) => (
                                 <li key={f} className="flex items-center gap-2">
-                                    <CheckCircle2 className="size-3.5 shrink-0 text-primary" aria-hidden />
+                                    <CheckCircle2 className="size-3.5 shrink-0 text-success" aria-hidden />
                                     <span className="min-w-0 flex-1 truncate">{f}</span>
                                 </li>
                             ))}
@@ -313,7 +314,7 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                 )}
             </div>
 
-            <aside className="flex flex-col gap-5 border p-4 lg:sticky lg:top-16 lg:self-start" aria-label="Release pack settings">
+            <aside className={`flex flex-col gap-5 lg:sticky lg:top-16 lg:self-start ${panel}`} aria-label="Release pack settings">
                 <fieldset className="flex flex-col gap-4" disabled={busy}>
                     <legend className="mb-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Release</legend>
                     <div className="flex flex-col gap-1.5">
@@ -345,7 +346,7 @@ export function ReleasePackWorkspace({ slug }: { slug: string }) {
                             }
                         />
                     ))}
-                    {settings.targets.length === 0 && <p className="text-xs text-amber-600 dark:text-amber-400">Choose at least one asset size.</p>}
+                    {settings.targets.length === 0 && <p className="text-xs text-fam-sec">Choose at least one asset size.</p>}
                 </fieldset>
 
                 <div className="flex flex-col gap-2 border-t pt-4">

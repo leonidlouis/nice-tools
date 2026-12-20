@@ -90,7 +90,7 @@ function HexView({ file, start = 0, highlight }: { file: File; start?: number; h
             </form>
             <ErrorNote message={error} />
             {page && (
-                <pre aria-label={`Bytes from offset ${page.offset}`} className="overflow-x-auto border bg-muted/30 p-2 font-mono text-[11px] leading-5">
+                <pre aria-label={`Bytes from offset ${page.offset}`} className="overflow-x-auto rounded-md border-[1.5px] border-frame bg-chassis p-3 font-mono text-[11px] leading-5 text-on-chassis">
                     {page.rows.length === 0 ? "No bytes at this offset." : page.rows.map((row) => {
                         const marked = highlight !== undefined && highlight >= row.offset && highlight < row.offset + 16;
                         return (
@@ -299,7 +299,7 @@ export function FileCompare() {
             <ErrorNote message={error} />
             {result && first && second && (
                 <>
-                    <p role="status" className="border p-3 text-sm">
+                    <p role="status" className="rounded-md border bg-card p-3 text-sm">
                         {result.equal
                             ? <><Badge variant="secondary">Identical</Badge> Both files contain the same {first.size.toLocaleString()} bytes.</>
                             : <><Badge variant="destructive">Different</Badge> First difference at byte {diff!.toLocaleString()} (0x{diff!.toString(16).toUpperCase()}){first.size !== second.size && ` · sizes ${first.size.toLocaleString()} vs ${second.size.toLocaleString()} bytes`}.</>}
@@ -356,7 +356,7 @@ export function DuplicateFiles() {
                     {groups.length === 0 ? <p role="status" className="text-sm text-muted-foreground">No duplicate contents found.</p> : (
                         <ol className="flex flex-col gap-3">
                             {groups.map((group) => (
-                                <li key={group.digest} className="flex flex-col gap-1.5 border p-3 text-xs">
+                                <li key={group.digest} className="flex flex-col gap-1.5 rounded-md border bg-card p-3 text-xs">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <Badge variant="secondary">{group.files.length} copies</Badge>
                                         <span>{formatBytes(group.files[0].size)} each · {formatBytes(group.reclaimableBytes)} reclaimable</span>
@@ -383,7 +383,7 @@ export function FolderInspector() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex flex-col items-center justify-center gap-3 border-2 border-dashed p-8 text-center">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed p-8 text-center">
                 <FolderOpen className="size-8 text-muted-foreground" aria-hidden />
                 <p className="text-sm text-muted-foreground">Pick a folder to list its files and folder sizes. Nothing leaves this device.</p>
                 <Button asChild>
