@@ -40,7 +40,6 @@ export function SiteRail() {
 
 const support = [
     { href: "https://www.buymeacoffee.com/louvre_", label: "Buy me a coffee" },
-    { href: "https://saweria.co/louvre325", label: "Saweria (ID)" },
 ];
 
 export function SiteFooter() {
