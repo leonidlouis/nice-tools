@@ -22,17 +22,23 @@ export function PageImage({ source, index, rotation, width, renderSize, lazy = t
     rotation: Rotation;
     /** Displayed width in CSS pixels. */
     width: number;
-    /** Longest side of the render in CSS pixels. */
-    renderSize: number;
+    /** Longest side of the render in CSS pixels. Defaults to the displayed size. */
+    renderSize?: number;
     lazy?: boolean;
     children?: ReactNode;
 }) {
     const ref = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(!lazy);
-    const [loaded, setLoaded] = useState<{ key: string; url: string } | null>(null);
+    const [loaded, setLoaded] = useState<{ page: string; size: number; url: string } | null>(null);
     const [failed, setFailed] = useState(false);
-    const key = `${source.key}:${index}:${renderSize}`;
-    const url = loaded?.key === key ? loaded.url : null;
+    const own = source.pages[index];
+    const base = viewSize(own.box, own.rotate);
+    const shown = viewSize(own.box, own.rotate + rotation);
+    const k = width / shown.width;
+    const height = shown.height * k;
+    const size = renderSize ?? Math.round(Math.max(width, height));
+    const page = `${source.key}:${index}`;
+    const current = loaded?.page === page ? loaded : null;
 
     useEffect(() => {
         if (visible || !ref.current) return;
@@ -44,29 +50,27 @@ export function PageImage({ source, index, rotation, width, renderSize, lazy = t
     }, [visible]);
 
     useEffect(() => {
-        if (!visible) return;
+        if (!visible || current?.size === size) return;
         let live = true;
-        pageImage(source, index, renderSize).then(
-            (u) => live && setLoaded({ key, url: u }),
-            () => live && setFailed(true),
-        );
+        // While the window is resized, keep the current render and only redraw at the final size.
+        const timer = setTimeout(() => {
+            pageImage(source, index, size).then(
+                (u) => live && setLoaded({ page, size, url: u }),
+                () => live && setFailed(true),
+            );
+        }, current ? 200 : 0);
         return () => {
             live = false;
+            clearTimeout(timer);
         };
-    }, [visible, source, index, renderSize, key]);
-
-    const own = source.pages[index];
-    const base = viewSize(own.box, own.rotate);
-    const shown = viewSize(own.box, own.rotate + rotation);
-    const k = width / shown.width;
-    const height = shown.height * k;
+    }, [visible, source, index, size, page, current]);
 
     return (
-        <div ref={ref} className="relative overflow-hidden bg-white shadow-sm ring-1 ring-border" style={{ width, height }}>
-            {url ? (
+        <div ref={ref} className="relative overflow-clip bg-white shadow-sm ring-1 ring-border" style={{ width, height }}>
+            {current ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                    src={url}
+                    src={current.url}
                     alt=""
                     draggable={false}
                     className="pointer-events-none absolute top-1/2 left-1/2 max-w-none select-none"
