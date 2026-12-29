@@ -17,12 +17,14 @@ export function useObjectUrl(blob: Blob | null | undefined) {
     return state && state.blob === blob ? state.url : null;
 }
 
+export const IMAGE_ACCEPT = "image/*,.svg,.heic,.heif,.avif,.bmp";
+
 /** Image file picker. Accepts any file so unreadable inputs get a clear per-file error. */
 export function ImageDrop({
     id,
     onFiles,
     multiple = true,
-    accept = "image/*,.svg,.heic,.heif,.avif,.bmp",
+    accept = IMAGE_ACCEPT,
     label = multiple ? "Drop images" : "Drop an image",
     hint = "JPEG, PNG, WebP, GIF, BMP, AVIF, HEIC and SVG · processed on this device",
     compact = false,

@@ -14,6 +14,7 @@ import { downloadBlob } from "@/lib/download";
 import {
     applyEffect,
     checkInputSize,
+    circleSquare,
     drawSheetItem,
     effectFormats,
     effectSize,
@@ -28,6 +29,7 @@ import {
     splitImage,
     startSheetPage,
     WATERMARK_POSITIONS,
+    type Circle,
     type CombineOptions,
     type CompositionMode,
     type Effect,
@@ -49,7 +51,7 @@ import {
     type RasterFormat,
 } from "@/lib/image-engine";
 import { cn } from "@/lib/utils";
-import { checkerboard, ImageDrop, useObjectUrl } from "./shared";
+import { checkerboard, IMAGE_ACCEPT, ImageDrop, useObjectUrl } from "./shared";
 import { panel } from "@/components/workbench";
 
 // ------------------------------------------------------------------ model
@@ -68,7 +70,7 @@ const MODES: Record<CompositionMode, { kind: Kind; suffix: string; action: strin
     "image-pixelate": { kind: "region", suffix: "pixelated", action: "Pixelate areas" },
 };
 
-type Item = { id: number; file: File; info?: { width: number; height: number; preview: Blob }; error?: string };
+type Item = { id: number; file: File; info?: { width: number; height: number; preview: Blob }; error?: string; circle?: Circle };
 type Output = { name: string; blob: Blob; width: number; height: number; source?: string };
 type Failure = { name: string; error: string };
 
@@ -126,12 +128,15 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
     const [outputs, setOutputs] = useState<Output[]>([]);
     const [failures, setFailures] = useState<Failure[]>([]);
     const [selected, setSelected] = useState(0);
+    const [stageId, setStageId] = useState<number | null>(null);
     const [busy, setBusy] = useState(false);
     const [progress, setProgress] = useState("");
     const [notice, setNotice] = useState("");
 
     const ready = items.filter((it) => it.info);
     const first = ready[0];
+    const circleCrop = mode === "circle-crop";
+    const staged = ready.find((it) => it.id === stageId) ?? first;
 
     const clearResults = () => {
         setOutputs([]);
@@ -173,6 +178,10 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
 
     const removeItem = (id: number) => {
         setItems((list) => list.filter((it) => it.id !== id));
+        clearResults();
+    };
+    const moveCircle = (id: number, circle: Circle) => {
+        setItems((list) => list.map((it) => (it.id === id ? { ...it, circle } : it)));
         clearResults();
     };
     const moveItem = (index: number, by: number) => {
@@ -242,14 +251,13 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
                     done.push({ ...out, name: names.take(layout.pages > 1 ? `contact-sheet-page-${page + 1}` : "contact-sheet", ext) });
                 }
             } else {
-                const effect = effectFor(mode, settings, regions);
                 const targets = kind === "region" ? ready.slice(0, 1) : ready;
                 for (const [i, it] of targets.entries()) {
                     setProgress(`Processing ${i + 1} of ${targets.length}`);
                     try {
                         const img = await decodeImage(it.file);
                         try {
-                            const out = await applyEffect(img, effect, settings.format, settings.quality);
+                            const out = await applyEffect(img, effectFor(mode, settings, regions, it.circle), settings.format, settings.quality);
                             done.push({ ...out, source: it.file.name, name: names.take(`${baseName(it.file.name)}-${MODES[mode].suffix}`, FORMAT_INFO[out.format].ext) });
                         } finally {
                             img.close();
@@ -287,19 +295,44 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
 
     const formats = formatsFor(mode);
     const errors = items.filter((it) => it.error);
+    const actions = items.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void run()} disabled={busy || ready.length === 0 || (kind === "region" && regions.length === 0) || (kind === "combine" && ready.length < 2)}>
+                {busy ? <Loader2 className="animate-spin" /> : <Play />}
+                {action}
+            </Button>
+            <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                    setItems([]);
+                    setRegions([]);
+                    clearResults();
+                    setNotice("");
+                }}
+            >
+                <Trash2 />
+                Clear
+            </Button>
+        </div>
+    );
     const current = outputs[Math.min(selected, outputs.length - 1)];
 
     return (
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
             <div className="flex min-w-0 flex-col gap-5">
-                <ImageDrop
-                    id={dropId}
-                    compact={items.length > 0}
-                    multiple={multipleFor(kind)}
-                    onFiles={(files) => void addFiles(files)}
-                    label={multipleFor(kind) ? "Drop images" : items.length ? "Drop another image to replace it" : "Drop an image"}
-                    hint={`Processed on this device · up to ${maxFilesFor(kind)} ${maxFilesFor(kind) === 1 ? "image" : "images"}, ${LIMITS.maxInputPixels / 1e6} MP each`}
-                />
+                {circleCrop && items.length > 0 ? (
+                    <AddImages busy={busy} onFiles={(files) => void addFiles(files)} />
+                ) : (
+                    <ImageDrop
+                        id={dropId}
+                        compact={items.length > 0}
+                        multiple={multipleFor(kind)}
+                        onFiles={(files) => void addFiles(files)}
+                        label={multipleFor(kind) ? "Drop images" : items.length ? "Drop another image to replace it" : "Drop an image"}
+                        hint={`Processed on this device · up to ${maxFilesFor(kind)} ${maxFilesFor(kind) === 1 ? "image" : "images"}, ${LIMITS.maxInputPixels / 1e6} MP each`}
+                    />
+                )}
                 {notice && (
                     <Alert>
                         <AlertDescription>{notice}</AlertDescription>
@@ -307,38 +340,22 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
                 )}
 
                 {multipleFor(kind) && items.length > 0 && (
-                    <FileList items={items} reorder={kind === "combine" || kind === "sheet"} busy={busy} onRemove={removeItem} onMove={moveItem} />
+                    <FileList items={items} reorder={kind === "combine" || kind === "sheet"} busy={busy} onRemove={removeItem} onMove={moveItem} current={circleCrop ? staged?.id : undefined} onSelect={circleCrop ? setStageId : undefined} />
                 )}
                 {!multipleFor(kind) && errors.length > 0 && <p className="text-sm text-destructive">{errors[0].error}</p>}
 
-                {items.length > 0 && (
+                {(circleCrop ? staged : items.length > 0) && (
                     <div className={cn(panel, "flex flex-col gap-5")}>
-                        <ModeControls mode={mode} settings={settings} change={change} source={first?.info} />
+                        {circleCrop ? (
+                            staged?.info && <CircleControls info={staged.info} circle={staged.circle} busy={busy} onChange={(circle) => moveCircle(staged.id, circle)} />
+                        ) : (
+                            <ModeControls mode={mode} settings={settings} change={change} source={first?.info} />
+                        )}
                         <FormatControls formats={formats} settings={settings} change={change} />
                     </div>
                 )}
 
-                {items.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                        <Button onClick={() => void run()} disabled={busy || ready.length === 0 || (kind === "region" && regions.length === 0) || (kind === "combine" && ready.length < 2)}>
-                            {busy ? <Loader2 className="animate-spin" /> : <Play />}
-                            {action}
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            disabled={busy}
-                            onClick={() => {
-                                setItems([]);
-                                setRegions([]);
-                                clearResults();
-                                setNotice("");
-                            }}
-                        >
-                            <Trash2 />
-                            Clear
-                        </Button>
-                    </div>
-                )}
+                {!circleCrop && actions}
                 {kind === "region" && first && regions.length === 0 && <p className="text-xs text-muted-foreground">Drag on the image or use “Add area” to choose what to {mode === "image-redact" ? "cover" : "pixelate"}.</p>}
                 {kind === "combine" && ready.length === 1 && <p className="text-xs text-muted-foreground">Add at least one more image to combine.</p>}
             </div>
@@ -360,8 +377,12 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
                         }}
                     />
                 )}
+                {circleCrop && staged?.info && (
+                    <CircleStage key={staged.id} name={staged.file.name} info={staged.info} circle={staged.circle} busy={busy} onChange={(circle) => moveCircle(staged.id, circle)} />
+                )}
+                {circleCrop && actions}
                 {kind === "split" && first?.info && outputs.length === 0 && <SplitPreview info={first.info} rows={settings.rows} columns={settings.columns} />}
-                {kind !== "split" && kind !== "region" && outputs.length === 0 && first?.info && (
+                {kind !== "split" && kind !== "region" && !circleCrop && outputs.length === 0 && first?.info && (
                     <SourcePreview item={first} note={kind === "effect" ? effectNote(mode, settings, first.info) : undefined} />
                 )}
                 {items.length === 0 && <p className="text-sm text-muted-foreground">Choose {multipleFor(kind) ? "images" : "an image"} to start.</p>}
@@ -419,7 +440,7 @@ export function ImageCompositionWorkspace({ slug }: { slug: string }) {
     );
 }
 
-function effectFor(mode: CompositionMode, s: Settings, regions: Rect[]): Effect {
+function effectFor(mode: CompositionMode, s: Settings, regions: Rect[], circle?: Circle): Effect {
     switch (mode) {
         case "image-watermark":
             return { mode, watermark: s.watermark };
@@ -428,7 +449,7 @@ function effectFor(mode: CompositionMode, s: Settings, regions: Rect[]): Effect 
         case "rounded-corners":
             return { mode, radius: s.radius };
         case "circle-crop":
-            return { mode };
+            return { mode, circle };
         case "image-redact":
             return { mode, regions, color: s.redactColor };
         case "image-pixelate":
@@ -471,7 +492,7 @@ function NumberField({ label, value, min, max, onValue, suffix }: { label: strin
     );
 }
 
-function SliderField({ label, value, min, max, step = 1, unit = "", onValue }: { label: string; value: number; min: number; max: number; step?: number; unit?: string; onValue: (v: number) => void }) {
+function SliderField({ label, value, min, max, step = 1, unit = "", disabled, onValue }: { disabled?: boolean; label: string; value: number; min: number; max: number; step?: number; unit?: string; onValue: (v: number) => void }) {
     const id = useId();
     return (
         <div className="flex flex-col gap-2">
@@ -482,7 +503,7 @@ function SliderField({ label, value, min, max, step = 1, unit = "", onValue }: {
                     {unit}
                 </span>
             </div>
-            <Slider aria-labelledby={id} min={min} max={max} step={step} value={[value]} onValueChange={([v]) => onValue(v)} />
+            <Slider aria-labelledby={id} disabled={disabled} min={min} max={max} step={step} value={[value]} onValueChange={([v]) => onValue(v)} />
         </div>
     );
 }
@@ -619,8 +640,6 @@ function ModeControls({ mode, settings: s, change, source }: ChangeProps & { mod
                     <p className="text-xs text-muted-foreground">Saved as PNG so the corners stay transparent. 50% makes a pill or circle.</p>
                 </>
             );
-        case "circle-crop":
-            return <p className="text-xs text-muted-foreground">Crops the largest centered square and keeps a circle inside it. Saved as PNG with a transparent outside.</p>;
         case "image-redact":
             return (
                 <>
@@ -674,14 +693,20 @@ function FormatControls({ formats, settings, change }: ChangeProps & { formats: 
 
 // ------------------------------------------------------------------ lists & previews
 
-function FileList({ items, reorder, busy, onRemove, onMove }: { items: Item[]; reorder: boolean; busy: boolean; onRemove: (id: number) => void; onMove: (index: number, by: number) => void }) {
+function FileList({ items, reorder, busy, onRemove, onMove, current, onSelect }: { current?: number; onSelect?: (id: number) => void; items: Item[]; reorder: boolean; busy: boolean; onRemove: (id: number) => void; onMove: (index: number, by: number) => void }) {
     return (
         <ol className="max-h-72 divide-y overflow-y-auto border" aria-label="Chosen images">
             {items.map((it, i) => (
-                <li key={it.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
+                <li key={it.id} className={cn("flex items-center gap-2 px-3 py-1.5 text-sm", it.id === current && "bg-muted")}>
                     <span className="w-6 shrink-0 font-mono text-xs text-muted-foreground">{i + 1}</span>
                     <span className="min-w-0 flex-1">
-                        <span className="block truncate">{it.file.name}</span>
+                        {onSelect && it.info ? (
+                            <button type="button" className="block max-w-full truncate rounded-sm text-left underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" aria-current={it.id === current} onClick={() => onSelect(it.id)}>
+                                {it.file.name}
+                            </button>
+                        ) : (
+                            <span className="block truncate">{it.file.name}</span>
+                        )}
                         {it.error ? (
                             <span className="block text-xs text-destructive">{it.error}</span>
                         ) : (
@@ -760,6 +785,122 @@ function SplitPreview({ info, rows, columns }: { info: NonNullable<Item["info"]>
                 ))}
             </div>
         </Frame>
+    );
+}
+
+// ------------------------------------------------------------------ circle crop
+
+type CircleProps = { info: NonNullable<Item["info"]>; circle?: Circle; busy: boolean; onChange: (circle: Circle) => void };
+
+/** Replaces the drop zone once images are chosen, so the stage stays close to the top. */
+function AddImages({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) => void }) {
+    return (
+        <label
+            className={cn(
+                "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border-[1.5px] border-dashed border-frame bg-card text-sm font-semibold hover:bg-surface-alt has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                busy && "pointer-events-none opacity-50",
+            )}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+                e.preventDefault();
+                onFiles(Array.from(e.dataTransfer.files));
+            }}
+        >
+            <Plus className="size-4" aria-hidden />
+            Add more images
+            <input
+                type="file"
+                multiple
+                accept={IMAGE_ACCEPT}
+                disabled={busy}
+                className="sr-only"
+                onChange={(e) => {
+                    onFiles(Array.from(e.target.files ?? []));
+                    e.target.value = "";
+                }}
+            />
+        </label>
+    );
+}
+
+function CircleControls({ info, circle, busy, onChange }: CircleProps) {
+    const square = circleSquare(circle, info.width, info.height);
+    const largest = Math.min(info.width, info.height);
+    return (
+        <>
+            <SliderField
+                label="Size"
+                value={Math.round((square.width / largest) * 100)}
+                min={5}
+                max={100}
+                unit="%"
+                disabled={busy}
+                // Resize around the chosen center, not the whole-pixel square, so small steps do not drift.
+                onValue={(percent) => onChange({ cx: circle?.cx ?? info.width / 2, cy: circle?.cy ?? info.height / 2, size: (largest * percent) / 100 })}
+            />
+            <p className="text-xs text-muted-foreground">Drag the circle, or focus it and use the arrow keys. Make it smaller to move it further. Saved as PNG with a transparent outside.</p>
+        </>
+    );
+}
+
+function CircleStage({ name, info, circle, busy, onChange }: CircleProps & { name: string }) {
+    const url = useObjectUrl(info.preview);
+    const drag = useRef<{ x: number; y: number; from: Circle } | null>(null);
+    const square = circleSquare(circle, info.width, info.height);
+    const radius = square.width / 2;
+    const now: Circle = { cx: square.x + radius, cy: square.y + radius, size: square.width };
+    const moveFrom = (from: Circle, dx: number, dy: number) =>
+        onChange({
+            ...from,
+            cx: Math.min(info.width - radius, Math.max(radius, from.cx + dx)),
+            cy: Math.min(info.height - radius, Math.max(radius, from.cy + dy)),
+        });
+    const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+
+    return (
+        <figure className="flex flex-col gap-2">
+            <Frame className="p-0">
+                <div className="relative inline-block max-w-full overflow-hidden select-none">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {url && <img src={url} alt={`Source: ${name}`} draggable={false} className="block max-h-[60vh] max-w-full" />}
+                    <div
+                        role="application"
+                        tabIndex={0}
+                        aria-label="Crop circle. Use the arrow keys to move it, with Shift for larger steps."
+                        aria-disabled={busy}
+                        className="absolute cursor-move touch-none rounded-full border-2 border-white shadow-[0_0_0_9999px_rgb(0_0_0/0.6)] -outline-offset-6 focus-visible:border-primary focus-visible:outline-3 focus-visible:outline-primary"
+                        style={{ left: pct(square.x, info.width), top: pct(square.y, info.height), width: pct(square.width, info.width), height: pct(square.height, info.height) }}
+                        onPointerDown={(e) => {
+                            if (e.button !== 0 || busy) return;
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            drag.current = { x: e.clientX, y: e.clientY, from: now };
+                        }}
+                        onPointerMove={(e) => {
+                            if (!drag.current) return;
+                            const scale = info.width / e.currentTarget.parentElement!.clientWidth;
+                            const { x, y, from } = drag.current;
+                            moveFrom(from, (e.clientX - x) * scale, (e.clientY - y) * scale);
+                        }}
+                        onPointerUp={() => {
+                            drag.current = null;
+                        }}
+                        onPointerCancel={() => {
+                            drag.current = null;
+                        }}
+                        onKeyDown={(e) => {
+                            const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] ?? [0, 0];
+                            if (busy || (!dx && !dy)) return;
+                            e.preventDefault();
+                            const step = Math.max(1, Math.round(Math.min(info.width, info.height) * (e.shiftKey ? 0.1 : 0.01)));
+                            moveFrom(now, dx * step, dy * step);
+                        }}
+                    />
+                </div>
+            </Frame>
+            <figcaption className="text-xs text-muted-foreground">
+                {name} · {info.width}×{info.height} → {square.width}×{square.height} px
+            </figcaption>
+        </figure>
     );
 }
 
