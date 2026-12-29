@@ -57,7 +57,7 @@ export const WAVE_5_CATALOG = [
         ['gcd-lcm', 'GCD and LCM', 'Find the greatest common divisor and least common multiple.'],
         ['exponent-calculator', 'Exponent calculator', 'Raise a base to a power.'],
         ['logarithm-calculator', 'Logarithm calculator', 'Find a logarithm in your chosen base.'],
-        ['modulo-calculator', 'Modulo calculator', 'Calculate a remainder and inspect its sign.'],
+        ['modulo-calculator', 'Modulo calculator', 'Find the remainder of a division, including negative and decimal numbers.', undefined, 'mod, remainder, division, fraction, gcd'],
         ['quadratic-solver', 'Quadratic equation solver', 'Find real or complex roots from the equation coefficients.'],
         ['fraction-calculator', 'Fraction calculator', 'Add, subtract, multiply, or divide fractions.'],
         ['mortgage-calculator', 'Mortgage calculator', 'Estimate mortgage payments with optional recurring costs.'],
