@@ -107,8 +107,10 @@ test('logarithm handles arbitrary and natural bases and rejects invalid domains'
 
 test('modulo and truncated remainder distinguish opposite signs and exact integer quotients', async () => {
   const dividend = '-9007199254740995'
-  assert.match(await run('modulo-calculator', { dividend, divisor: '3' }), /Modulo: 1\nRemainder: -2\nInteger quotient: -3002399751580331/)
-  assert.match(await run('modulo-calculator', { dividend: '5', divisor: '-3' }), /Modulo: -1\nRemainder: 2\nInteger quotient: -1/)
+  assert.match(await run('modulo-calculator', { dividend, divisor: '3' }), /mod 3 = 1\nMath, Python and Excel: 1\nJavaScript, C and Java: -2\nQuotient, rounded down: -3002399751580332/)
+  assert.match(await run('modulo-calculator', { dividend: '5', divisor: '-3' }), /^5 mod -3 = -1\n[^]*JavaScript, C and Java: 2\nQuotient, rounded down: -2\n/)
+  assert.match(await run('modulo-calculator', { dividend: '0.3', divisor: '0.1' }), /^0\.3 mod 0\.1 = 0\nQuotient, rounded down: 3\n/)
+  assert.match(await run('modulo-calculator', { dividend: '1e3', divisor: '7' }), /^1000 mod 7 = 6\n/)
   await assert.rejects(run('modulo-calculator', { dividend, divisor: '0' }), /nonzero divisor/)
 })
 

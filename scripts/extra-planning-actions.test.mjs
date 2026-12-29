@@ -27,9 +27,10 @@ test('recipe scaling accepts decimal and mixed or Unicode fractions', () => {
 })
 
 test('paint coverage subtracts openings, accounts for coats, and rounds cans up', () => {
-  assert.match(run('paint-coverage'), /Paintable area: 42 m²\nPaint including extra: 9\.24 L\nPurchase: 2 × 5 L/)
-  assert.match(run('paint-coverage', { ceiling: 'true' }), /Paintable area: 62 m²/)
-  assert.throws(() => run('paint-coverage', { openings: '50' }), /outside the supported range/)
+  assert.match(run('paint-coverage'), /^Buy: 2 × 5 L cans\nPaint needed: 8\.8 L\nArea to paint: 40 m²\nLeft out for doors and windows: 5 m²\n/)
+  assert.match(run('paint-coverage', { ceiling: 'true' }), /^Buy: 3 × 5 L cans\n[^]*Area to paint: 60 m²/)
+  assert.match(run('paint-coverage', { units: 'us', length: '16', width: '13', height: '8', coverage: '350', can: '1' }), /^Buy: 3 × 1 gal cans\nPaint needed: 2\.6 gal\nArea to paint: 413 ft²/)
+  assert.throws(() => run('paint-coverage', { windows: '50' }), /larger than the walls/)
 })
 
 test('wallpaper repeats round cut length up and count whole strips per roll', () => {

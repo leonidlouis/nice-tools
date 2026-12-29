@@ -343,7 +343,7 @@ function opaqueColor(input: string | undefined, label: string) {
 }
 
 function colorResult(result: Color) {
-  return { text: `HEX ${result.hex()}\nRGB ${result.css('rgb')}`, extension: 'txt' }
+  return { text: `HEX: ${result.hex()}\nRGB: ${result.css('rgb')}`, extension: 'txt' }
 }
 
 const composite: ToolAction = {
