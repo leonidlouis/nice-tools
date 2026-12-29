@@ -63,7 +63,7 @@ export const WAVE_3_CATALOG = [
         ['file-size-analyzer', 'File size analyzer', 'Sort files by size and total their sizes by extension.'],
         ['batch-rename', 'Batch rename files', 'Preview file names from a pattern and export a ZIP.'],
         ['duplicate-files', 'Find duplicate files', 'Group files with identical content.'],
-        ['file-compare', 'Compare two files', 'Compare bytes and find the first difference.'],
+        ['file-compare', 'Compare two files', 'Compare text line by line, or find the first byte that differs in other files.'],
         ['folder-inspector', 'Folder inspector', 'See file counts, sizes, and the structure of a local folder.'],
         ['zip-browser', 'ZIP browser', 'Inspect archive contents and sizes without extracting.'],
         ['hex-viewer', 'Hex viewer', 'Read file bytes as hexadecimal and ASCII.'],

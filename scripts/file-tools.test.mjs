@@ -9,21 +9,63 @@ import JSZip from 'jszip'
 const folder = mkdtempSync(join(tmpdir(), 'nice-tools-file-tools-'))
 const outfile = join(folder, 'entry.cjs')
 after(() => rmSync(folder, { recursive: true, force: true }))
-await build({ entryPoints: ['src/lib/file-tools.ts'], bundle: true, outfile, format: 'cjs', platform: 'node' })
-const { compareFiles, createZip, findDuplicates, inspectFile, inspectFolder, openZip, planRename, planZip, readHex, summarizeFiles } = createRequire(import.meta.url)(outfile)
+await build({ stdin: { contents: "export * from './src/lib/file-tools'; export * from './src/lib/line-diff'", resolveDir: '.' }, bundle: true, outfile, format: 'cjs', platform: 'node' })
+const { compareFiles, compareText, createZip, diffLines, findBytes, findDuplicates, foldDiff, inspectFile, inspectFolder, openZip, parseHexBytes, planRename, planZip, readText, summarizeDiff, summarizeFiles } = createRequire(import.meta.url)(outfile)
 
 const file = (name, contents) => new File([contents], name, { lastModified: 1760000000000 })
 
-test('identifies file content independently of the name and reads a bounded hex page', async () => {
-  const input = file('incorrect.png', '%PDF-1.7\n' + ' '.repeat(5000))
-  const info = await inspectFile(input)
+test('identifies file content independently of the name', async () => {
+  const info = await inspectFile(file('incorrect.png', '%PDF-1.7\n' + ' '.repeat(5000)))
   assert.equal(info.extension, 'png')
   assert.deepEqual(info.detectedType, { label: 'PDF', mime: 'application/pdf' })
-  const preview = await readHex(input, 0)
-  assert.equal(preview.rows[0].ascii, '%PDF-1.7.       ')
-  assert.equal(preview.rows[0].hex, '25 50 44 46 2D 31 2E 37 0A 20 20 20 20 20 20 20')
-  assert.equal(preview.nextOffset, 512)
-  assert.equal((await readHex(file('empty', ''), 0)).nextOffset, null)
+})
+
+test('finds bytes in both directions, including across a chunk boundary', async () => {
+  const edge = 1024 * 1024
+  const bytes = new Uint8Array(edge * 2 + 10)
+  const needle = parseHexBytes('0xFFD8 ff')
+  assert.deepEqual([...needle], [0xff, 0xd8, 0xff])
+  bytes.set(needle, 5)
+  bytes.set(needle, edge - 1)
+  bytes.set(needle, bytes.length - 3)
+  const input = new Blob([bytes])
+  assert.equal(await findBytes(input, needle, 0), 5)
+  assert.equal(await findBytes(input, needle, 6), edge - 1)
+  assert.equal(await findBytes(input, needle, edge), bytes.length - 3)
+  assert.equal(await findBytes(input, needle, bytes.length, { backwards: true }), bytes.length - 3)
+  assert.equal(await findBytes(input, needle, bytes.length - 4, { backwards: true }), edge - 1)
+  assert.equal(await findBytes(input, needle, 4, { backwards: true }), null)
+  await assert.rejects(findBytes(input, needle, 0, { signal: AbortSignal.abort() }), { name: 'AbortError' })
+  assert.equal(parseHexBytes('FFD'), null)
+  assert.equal(parseHexBytes('hello!'), null)
+})
+
+test('diffs only clean UTF-8 text', async () => {
+  assert.equal(await readText(file('a', 'héllo')), 'héllo')
+  assert.equal(await readText(file('a', '')), '')
+  assert.equal(await readText(file('a', 'a\0b')), null)
+  assert.equal(await readText(file('a', new Uint8Array([0xff, 0xd8]))), null)
+  assert.deepEqual(await compareText(file('a', 'text'), file('b', 'a\0b')), { lines: null, note: null })
+  assert.match((await compareText(file('a', 'x\n'.repeat(3e6)), file('b', 'x'))).note, /up to 5 MB/)
+})
+
+test('numbers, summarizes and folds a line diff, and stays quick on long files', () => {
+  assert.deepEqual(diffLines('a\nb\nc', 'a\nx\ny\nc'), [
+    { kind: 'same', text: 'a', before: 1, after: 1 }, { kind: 'removed', text: 'b', before: 2 },
+    { kind: 'added', text: 'x', after: 2 }, { kind: 'added', text: 'y', after: 3 }, { kind: 'same', text: 'c', before: 3, after: 4 },
+  ])
+  const long = Array.from({ length: 50_000 }, (_, index) => `line ${index}`)
+  const lines = diffLines(['old', ...long, 'end'].join('\n'), ['new', ...long, 'end', 'more'].join('\n'))
+  assert.equal(summarizeDiff(lines), '2 lines added, 1 removed')
+  assert.deepEqual(foldDiff(lines), [
+    { start: 0, end: 5, folded: false }, { start: 5, end: 50_000, folded: true }, { start: 50_000, end: 50_004, folded: false },
+  ])
+  // Every diff must rebuild both sides, whichever way the lengths lean.
+  for (const [before, after] of [['', 'a\nb'], ['a\nb', ''], ['a\nb\na\nb\nc', 'b\nc\na'], ['q', long.slice(0, 9000).join('\n')], ['c\na\nb', 'a\nb\na\nb\nc\nc']]) {
+    const result = diffLines(before, after)
+    assert.equal(result.filter(line => line.kind !== 'added').map(line => line.text).join('\n'), before)
+    assert.equal(result.filter(line => line.kind !== 'removed').map(line => line.text).join('\n'), after)
+  }
 })
 
 test('reports the first differing byte, including across chunk boundaries and at EOF', async () => {
