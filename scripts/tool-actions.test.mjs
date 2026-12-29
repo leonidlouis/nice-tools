@@ -167,8 +167,8 @@ test('renders generated formats, verifies HMAC and converts CSS colors', async (
   const digest = await run('hash-generator', { algorithm: 'SHA-256', input: 'The quick brown fox jumps over the lazy dog', key: 'key' })
   assert.equal(digest.text, 'f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8')
   const colors = await run('color-tools', { input: 'hsv(0 100% 100%)' })
-  assert.match(colors.text, /HEX #ff0000/)
-  assert.match(colors.text, /OKLCH oklch\(/)
+  assert.match(colors.text, /HEX: #ff0000/)
+  assert.match(colors.text, /OKLCH: oklch\(/)
 })
 
 test('an early epoch date can round-trip with the converter’s milliseconds label', async () => {

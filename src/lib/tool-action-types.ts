@@ -1,11 +1,19 @@
 export type ToolField = {
   name: string
   label: string
-  kind: 'textarea' | 'text' | 'number' | 'password' | 'checkbox' | 'select' | 'file'
+  /** 'presets' is a row of buttons that fill in other fields; it has no value of its own. */
+  kind: 'textarea' | 'text' | 'number' | 'password' | 'checkbox' | 'select' | 'file' | 'presets'
   initial?: string
   placeholder?: string
   accept?: string
   options?: readonly { value: string; label: string }[]
+  presets?: readonly { label: string; values: Record<string, string> }[]
+  /** Shown inside the end of the input, such as "m" or "%". */
+  unit?: string
+  /** Unit and starting value that depend on another field, such as metric or US units. */
+  variants?: { by: string; options: Record<string, { unit: string; initial: string }> }
+  /** Starts folded away under "More options". */
+  advanced?: boolean
 }
 
 export type ToolInput = { values: Record<string, string>; files: Record<string, File> }

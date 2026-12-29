@@ -25,11 +25,11 @@ export const colorActions: Record<string, ToolAction> = {
       const [hue, saturation, value] = color.hsv()
       return {
         text: [
-          `HEX ${color.hex()}`,
-          `RGB ${color.css('rgb')}`,
-          `HSL ${color.css('hsl')}`,
-          `HSV hsv(${(hue || 0).toFixed(1)} ${(saturation * 100).toFixed(1)}% ${(value * 100).toFixed(1)}%)`,
-          `OKLCH ${color.css('oklch')}`,
+          `HEX: ${color.hex()}`,
+          `RGB: ${color.css('rgb')}`,
+          `HSL: ${color.css('hsl')}`,
+          `HSV: hsv(${(hue || 0).toFixed(1)} ${(saturation * 100).toFixed(1)}% ${(value * 100).toFixed(1)}%)`,
+          `OKLCH: ${color.css('oklch')}`,
         ].join('\n'),
         extension: 'txt',
       }

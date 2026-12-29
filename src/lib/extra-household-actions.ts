@@ -5,6 +5,11 @@ const field = (name: string, label: string, initial: string): ToolField => ({ na
 const lines = (label: string, initial: string): ToolField => ({ name: 'items', label, initial, kind: 'textarea' })
 const text = (...result: string[]) => ({ text: result.join('\n') })
 const value = plainNumber
+/** A measurement with metric and US units, each with its own starting value. */
+const roomField = (name: string, label: string, metric: [string, string], us: [string, string]): ToolField => ({
+  ...field(name, label, metric[1]), unit: metric[0],
+  variants: { by: 'units', options: { metric: { unit: metric[0], initial: metric[1] }, us: { unit: us[0], initial: us[1] } } },
+})
 
 function positive(raw: string | undefined, label: string) {
   return decimal(raw, label, 0.000001, 1_000_000)
@@ -12,6 +17,12 @@ function positive(raw: string | undefined, label: string) {
 
 function whole(raw: string | undefined, label: string, max = 1_000_000) {
   const n = decimal(raw, label, 1, max)
+  if (!Number.isInteger(n)) throw new Error(`Enter a whole number for ${label}.`)
+  return n
+}
+
+function count(raw: string | undefined, label: string) {
+  const n = decimal(raw?.trim() || '0', label, 0, 1000)
   if (!Number.isInteger(n)) throw new Error(`Enter a whole number for ${label}.`)
   return n
 }
@@ -56,24 +67,38 @@ export const extraHouseholdActions = {
     },
   },
   'paint-coverage': {
-    fields: [field('length', 'Room length (m)', '5'), field('width', 'Room width (m)', '4'), field('height', 'Ceiling height (m)', '2.5'),
-      field('openings', 'Doors and windows to deduct (m²)', '3'), field('coats', 'Coats', '2'),
-      field('coverage', 'Paint coverage per coat (m²/L)', '10'), field('waste', 'Extra paint (%)', '10'), field('can', 'Can size (L)', '5'),
-      { name: 'ceiling', label: 'Include the ceiling', kind: 'checkbox' }],
+    fields: [
+      { name: 'units', label: 'Units', kind: 'select', initial: 'metric', options: [{ value: 'metric', label: 'Metric' }, { value: 'us', label: 'US' }] },
+      roomField('length', 'Room length', ['m', '5'], ['ft', '16']),
+      roomField('width', 'Room width', ['m', '4'], ['ft', '13']),
+      roomField('height', 'Wall height', ['m', '2.5'], ['ft', '8']),
+      field('coats', 'Coats', '2'), field('doors', 'Doors', '1'), field('windows', 'Windows', '2'),
+      { name: 'ceiling', label: 'Paint the ceiling too', kind: 'checkbox' },
+      { ...roomField('coverage', 'Paint covers', ['m²/L', '10'], ['ft²/gal', '350']), advanced: true },
+      { ...roomField('can', 'Can size', ['L', '5'], ['gal', '1']), advanced: true },
+      { ...field('waste', 'Spare paint', '10'), unit: '%', advanced: true },
+      { ...roomField('skip', 'Other area to leave out', ['m²', '0'], ['ft²', '0']), advanced: true },
+    ],
     run: ({ values }) => {
+      const us = values.units === 'us'
+      const [areaUnit, volumeUnit, door, window] = us ? ['ft²', 'gal', 21, 15] as const : ['m²', 'L', 2, 1.5] as const
       const length = positive(values.length, 'room length')
       const width = positive(values.width, 'room width')
-      const height = positive(values.height, 'ceiling height')
-      const walls = 2 * (length + width) * height
-      const openings = decimal(values.openings, 'door and window area', 0, walls)
+      const walls = 2 * (length + width) * positive(values.height, 'wall height')
+      const openings = count(values.doors, 'doors') * door + count(values.windows, 'windows') * window
+        + decimal(values.skip, 'area to leave out', 0, 1_000_000)
+      if (openings > walls) throw new Error('The doors, windows and other areas are larger than the walls.')
       const area = walls - openings + (values.ceiling === 'true' ? length * width : 0)
       const coats = whole(values.coats, 'coats', 20)
-      const extra = decimal(values.waste, 'extra percentage', 0, 100)
-      const litres = area * coats / positive(values.coverage, 'paint coverage') * (1 + extra / 100)
+      const extra = decimal(values.waste, 'spare paint', 0, 100)
+      const needed = area * coats / positive(values.coverage, 'what the paint covers') * (1 + extra / 100)
       const can = positive(values.can, 'can size')
-      const cans = ceilCount(litres / can)
-      return text(`Paintable area: ${value(area)} m²`, `Paint including extra: ${value(litres)} L`,
-        `Purchase: ${cans} × ${value(can)} L cans`, `Total purchased: ${value(cans * can)} L`)
+      const cans = ceilCount(needed / can)
+      return text(`Buy: ${cans} × ${value(can)} ${volumeUnit} ${cans === 1 ? 'can' : 'cans'}`,
+        `Paint needed: ${value(Number(needed.toFixed(2)))} ${volumeUnit}`,
+        `Area to paint: ${value(Number(area.toFixed(2)))} ${areaUnit}`,
+        `Left out for doors and windows: ${value(openings)} ${areaUnit}`,
+        `Allows ${door} ${areaUnit} for each door and ${window} ${areaUnit} for each window. Check the coverage printed on your can.`)
     },
   },
   'wallpaper-rolls': {

@@ -39,7 +39,7 @@ export type ToolEngine = "route" | "action" | "image" | "recipe" | "csv" | "mark
 export type CatalogSection = {
     category: CategoryId;
     engine: ToolEngine;
-    entries: readonly (readonly [slug: string, title: string, description: string, covers?: string])[];
+    entries: readonly (readonly [slug: string, title: string, description: string, covers?: string, keywords?: string])[];
 };
 
 export type Tool = {
@@ -222,7 +222,7 @@ export const TOOLS: readonly Tool[] = [
         { slug: "unit-converter", title: "Unit Converter", description: "Convert CSS units and data sizes.", keywords: "px, rem, em, bytes, kb, mb" },
     ]),
     ...[...WAVE_2_CATALOG, ...WAVE_3_CATALOG, ...WAVE_4_CATALOG, ...WAVE_5_CATALOG, ...WAVE_6_CATALOG].flatMap(({ category, engine, entries }) =>
-        group(category, engine, entries.map(([slug, title, description, covers]) => ({ slug, title, description, covers }))),
+        group(category, engine, entries.map(([slug, title, description, covers, keywords]) => ({ slug, title, description, covers, keywords }))),
     ),
     ...group("pdf", "pdf-preflight", [
         { slug: "pdf-preflight", title: "Print Preflight", description: "Check PDF trim size, bleed boxes, font embedding, and output intents before printing.", keywords: "pdf, print readiness, bleed, trim, fonts, icc, preflight", covers: "" },
@@ -231,7 +231,7 @@ export const TOOLS: readonly Tool[] = [
         { slug: "subtitle-editor", title: "Subtitle Editor", description: "Edit and shift SRT or WebVTT captions and preview them over a local video.", keywords: "subtitles, captions, srt, vtt, webvtt, timing, offset, convert", covers: "" },
     ]),
     ...WAVE_8_CATALOG.flatMap(({ category, engine, entries }) =>
-        group(category, engine, entries.map(([slug, title, description, covers = ""]) => ({ slug, title, description, covers }))),
+        group(category, engine, entries.map(([slug, title, description, covers = "", keywords]) => ({ slug, title, description, covers, keywords }))),
     ),
 ];
 

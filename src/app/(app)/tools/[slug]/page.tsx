@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { TOOL_REFERENCES } from "@/lib/catalog-wave-5";
 import { ToolWorkspace, type WorkspaceEngine } from "@/components/tool-workspace";
+import { relatedTools } from "@/lib/related-tools";
 import { getActionFields, getActionModule } from "@/lib/tool-actions";
 import { JsonLd } from "@/components/json-ld";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
@@ -40,8 +41,6 @@ const workspaceEngines: Record<WorkspaceEngine, true> = {
     subtitles: true,
 };
 
-const printTools = ["pdf-preflight", "pdf-booklet", "pdf-n-up", "pdf-margins"];
-
 function isWorkspace(engine: ToolEngine): engine is WorkspaceEngine {
     return Object.hasOwn(workspaceEngines, engine);
 }
@@ -67,9 +66,8 @@ export default async function ToolPage({ params }: Props) {
     if (tool.engine === "action" && !actionModule) notFound();
 
     const category = CATEGORIES.find((c) => c.id === tool.category)!;
-    const inCategory = TOOLS.filter((t) => t.category === tool.category);
-    const choices = printTools.includes(tool.slug) ? printTools.flatMap((slug) => getTool(slug) ?? []) : inCategory;
-    const related = choices.filter((t) => t.slug !== tool.slug).slice(0, 8);
+    const toolCount = TOOLS.filter((t) => t.category === tool.category).length;
+    const related = relatedTools(tool);
     const reference = TOOL_REFERENCES[tool.slug];
 
     return (
@@ -81,11 +79,11 @@ export default async function ToolPage({ params }: Props) {
                         <span aria-hidden className={`size-2 rounded-[2px] ${familyClasses(tool.category).swatch}`} />
                         <span className="group-hover:underline group-hover:underline-offset-2">{category.label}</span>
                         <span aria-hidden>·</span>
-                        {inCategory.length} tools
+                        {toolCount} tools
                     </Link>
                 }
                 title={tool.title}
-                description={`${tool.description} Runs locally — nothing is uploaded.`}
+                description={tool.description}
             />
 
             <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-5 sm:py-6">
@@ -105,7 +103,7 @@ export default async function ToolPage({ params }: Props) {
             {related.length > 0 && (
                 <nav aria-label="Related tools" className="border-t-[1.5px] border-frame">
                     <div className="mx-auto w-full max-w-6xl space-y-3 px-4 py-6">
-                        <h2 className="font-heading text-base font-bold">More {category.label.toLowerCase()} tools</h2>
+                        <h2 className="font-heading text-base font-bold">Related tools</h2>
                         <div className="flex flex-wrap gap-2">
                             {related.map((t) => (
                                 <Link

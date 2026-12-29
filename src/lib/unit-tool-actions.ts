@@ -79,6 +79,17 @@ export function decimal(text: string | undefined, label: string, min = -Infinity
   return value
 }
 
+/** A typed decimal as an exact whole number over a power of ten, for math that must not round. */
+export function exactDecimal(text: string | undefined, label: string): { top: bigint; bottom: bigint } {
+  decimal(text, label)
+  const [, sign, whole, part = '', exponent = '0'] = /^([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d+))?$/iu.exec(text!.trim())!
+  const places = part.length - Number(exponent)
+  if (Math.abs(places) > 400) throw new Error(`${label} is outside the supported range.`)
+  const digits = BigInt(`${whole}${part}`) * BigInt(sign === '-' ? -1 : 1)
+  const power = BigInt(`1${'0'.repeat(Math.abs(places))}`)
+  return places > 0 ? { top: digits, bottom: power } : { top: digits * power, bottom: BigInt(1) }
+}
+
 export function plainNumber(value: number) {
   if (!Number.isFinite(value)) throw new Error('The result is outside the supported range.')
   return String(Number(value.toPrecision(12)))

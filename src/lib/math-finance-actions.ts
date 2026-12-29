@@ -1,5 +1,5 @@
 import { choices, type ToolAction, type ToolField, type ToolInput } from './tool-action-types'
-import { decimal, plainNumber } from './unit-tool-actions'
+import { decimal, exactDecimal, plainNumber } from './unit-tool-actions'
 
 type Values = ToolInput['values']
 const number = (name: string, label: string, initial: string): ToolField => ({ name, label, kind: 'number', initial })
@@ -50,6 +50,14 @@ function integer(value: string | undefined, label: string) {
   const input = value?.trim() ?? ''
   if (!/^[+-]?\d{1,256}$/u.test(input)) throw new Error(`Enter an integer of up to 256 digits for ${label}.`)
   return BigInt(input)
+}
+
+/** Writes a whole count of tenths, hundredths and so on as a decimal, without rounding. */
+function decimalText(scaled: bigint, places: bigint) {
+  const digits = String(places).length - 1
+  const text = String(absolute(scaled)).padStart(digits + 1, '0')
+  const part = digits ? text.slice(-digits).replace(/0+$/u, '') : ''
+  return `${scaled < zero ? '-' : ''}${text.slice(0, text.length - digits)}${part && `.${part}`}`
 }
 
 function gcd(a: bigint, b: bigint) {
@@ -533,15 +541,24 @@ export const mathFinanceActions: Record<string, ToolAction> = {
     return [`Result: ${plainNumber(Math.log(value) / Math.log(base))}`]
   }),
   'modulo-calculator': calculation([
-    text('dividend', 'Integer dividend', '-17'),
-    text('divisor', 'Integer divisor', '5'),
-  ], 'modulo = a − b × floor(a/b). Remainder = a − b × trunc(a/b).', values => {
-    const dividend = integer(values.dividend, 'dividend')
-    const divisor = integer(values.divisor, 'divisor')
-    if (divisor === zero) throw new Error('Enter a nonzero divisor.')
+    number('dividend', 'Number (a)', '-17'),
+    number('divisor', 'Divide by (n)', '5'),
+  ], 'a mod n = a − n × floor(a ÷ n). In JavaScript, C and Java, a % n = a − n × trunc(a ÷ n), so the sign follows a.', values => {
+    const a = exactDecimal(values.dividend, 'the number')
+    const n = exactDecimal(values.divisor, 'the divisor')
+    if (n.top === zero) throw new Error('Enter a nonzero divisor.')
+    // Both numbers as whole counts of the smaller decimal place, so decimals stay exact.
+    const places = a.bottom > n.bottom ? a.bottom : n.bottom
+    const [dividend, divisor] = [a.top * (places / a.bottom), n.top * (places / n.bottom)]
     const remainder = dividend % divisor
     const modulo = (remainder + divisor) % divisor
-    return [`Modulo: ${modulo}`, `Remainder: ${remainder}`, `Integer quotient: ${dividend / divisor}`]
+    const text = (scaled: bigint) => decimalText(scaled, places)
+    return [
+      `${text(dividend)} mod ${text(divisor)} = ${text(modulo)}`,
+      ...(modulo === remainder ? [] : [`Math, Python and Excel: ${text(modulo)}`, `JavaScript, C and Java: ${text(remainder)}`]),
+      `Quotient, rounded down: ${(dividend - modulo) / divisor}`,
+      `Check: ${text(divisor)} × ${(dividend - modulo) / divisor} + ${text(modulo)} = ${text(dividend)}`,
+    ]
   }),
   'quadratic-solver': calculation([
     number('a', 'a (quadratic coefficient)', '1'),

@@ -182,9 +182,9 @@ test('SVG output uses source coordinates and reports how they map into the displ
 })
 
 test('source-over color compositing accounts for foreground alpha and requires an opaque backdrop', async () => {
-  assert.match((await run('color-composite', { foreground: 'rgba(255, 0, 0, 0.5)', background: '#00f' })).text, /^HEX #800080\b/)
-  assert.match((await run('color-composite', { foreground: 'transparent', background: '#123456' })).text, /^HEX #123456\b/)
-  assert.match((await run('color-composite', { foreground: '#abc', background: '#123456' })).text, /^HEX #aabbcc\b/)
+  assert.match((await run('color-composite', { foreground: 'rgba(255, 0, 0, 0.5)', background: '#00f' })).text, /^HEX: #800080\b/)
+  assert.match((await run('color-composite', { foreground: 'transparent', background: '#123456' })).text, /^HEX: #123456\b/)
+  assert.match((await run('color-composite', { foreground: '#abc', background: '#123456' })).text, /^HEX: #aabbcc\b/)
   await assert.rejects(run('color-composite', { background: '#fff8' }), /opaque/i)
   await assert.rejects(run('color-composite', { foreground: 'no such color' }), /foreground/i)
 })

@@ -47,7 +47,7 @@ export const WAVE_8_CATALOG = [
   ] },
   { category: 'utilities', engine: 'action', entries: [
     ['recipe-scaler', 'Recipe scaler', 'Scale an ingredient list to a different number of servings.'],
-    ['paint-coverage', 'Paint coverage calculator', 'Estimate paint and can count from room size, coverage, and coats.'],
+    ['paint-coverage', 'Paint coverage calculator', 'Find how many cans of paint a room needs, in metric or US units.', '', 'wall, room, how much paint, area, tile, wallpaper'],
     ['wallpaper-rolls', 'Wallpaper roll calculator', 'Estimate rolls using wall dimensions, trimming, and a straight pattern repeat.'],
     ['tile-layout', 'Tile layout calculator', 'Estimate tiles and boxes for a straight grid with grout and waste.'],
     ['soil-volume', 'Soil volume calculator', 'Calculate litres and bags for rectangular beds or planters.'],
