@@ -1,20 +1,60 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, FileIcon } from "lucide-react";
 import { DropZone } from "@/components/drop-zone";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { formatBytes } from "@/lib/image-engine";
 
-export { formatBytes } from "@/lib/image-engine";
+export { formatBytes };
 
-/** Any-file picker: the engines report unsupported content themselves. */
-export function FileDrop({ id, onFiles, multiple = false, accept, label, hint }: {
+/** Any-file picker: the engines report unsupported content themselves. Given a `file`, it shrinks to a row that names it. */
+export function FileDrop({ id, file, onFiles, multiple = false, accept, label, hint }: {
     id: string;
+    file?: File | null;
     onFiles: (files: File[]) => void;
     multiple?: boolean;
     accept?: string;
     label: string;
     hint: string;
 }) {
+    if (file) {
+        return (
+            <div
+                role="group"
+                aria-label={`Selected file: ${file.name}`}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                    event.preventDefault();
+                    if (event.dataTransfer.files.length) onFiles(Array.from(event.dataTransfer.files));
+                }}
+                className="flex min-w-0 items-center gap-3 rounded-lg border-[1.5px] border-frame bg-card py-2 pr-2 pl-3 shadow-plate-sm"
+            >
+                <FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 flex-1 truncate font-mono text-xs" title={file.name}>{file.name}</span>
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatBytes(file.size)}</span>
+                <Button asChild variant="outline" size="sm" className="cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-ring">
+                    <label>
+                        Change
+                        {/* Takes over the focus that the drop zone's input held. */}
+                        <input
+                            id={id}
+                            type="file"
+                            autoFocus
+                            accept={accept}
+                            aria-label={`Change ${file.name}`}
+                            className="sr-only"
+                            onChange={(event) => {
+                                const files = Array.from(event.target.files ?? []);
+                                event.target.value = "";
+                                if (files.length) onFiles(files);
+                            }}
+                        />
+                    </label>
+                </Button>
+            </div>
+        );
+    }
     return (
         <DropZone
             inputId={id}
