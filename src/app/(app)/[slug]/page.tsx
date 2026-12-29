@@ -5,6 +5,7 @@ import { CATEGORIES, TOOLS, getTool, type ToolEngine } from "@/lib/catalog";
 import { TOOL_REFERENCES } from "@/lib/catalog-wave-5";
 import { ToolWorkspace, type WorkspaceEngine } from "@/components/tool-workspace";
 import { relatedTools } from "@/lib/related-tools";
+import { TOOL_GUIDES } from "@/lib/tool-guides";
 import { getActionFields, getActionModule } from "@/lib/tool-actions";
 import { JsonLd } from "@/components/json-ld";
 import { toolJsonLd, toolMetadata } from "@/lib/seo";
@@ -69,6 +70,7 @@ export default async function ToolPage({ params }: Props) {
     const toolCount = TOOLS.filter((t) => t.category === tool.category).length;
     const related = relatedTools(tool);
     const reference = TOOL_REFERENCES[tool.slug];
+    const guide = TOOL_GUIDES[tool.slug];
 
     return (
         <>
@@ -99,6 +101,19 @@ export default async function ToolPage({ params }: Props) {
                     </a>
                 )}
             </div>
+
+            {guide && (
+                <section aria-label="Guide" className="border-t-[1.5px] border-frame bg-card">
+                    <div className="mx-auto grid w-full max-w-6xl gap-x-10 gap-y-5 px-4 py-6 md:auto-cols-fr md:grid-flow-col">
+                        {guide.sections.map(([heading, body]) => (
+                            <div key={heading} className="space-y-1.5">
+                                <h2 className="font-heading text-base font-bold">{heading}</h2>
+                                <p className="text-sm text-pretty text-muted-foreground">{body.replace(/ ([=×÷]) /g, "\u00a0$1\u00a0")}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
 
             {related.length > 0 && (
                 <nav aria-label="Related tools" className="border-t-[1.5px] border-frame">

@@ -1,4 +1,4 @@
-// Single public catalog: home, sidebar, sitemap, command search and /tools/[slug]
+// Single public catalog: home, sidebar, sitemap, command search and /[slug]
 // all read from here. Slugs for Wave 1 actions match the feature matrix rows.
 
 import { WAVE_2_CATALOG } from "./catalog-wave-2";
@@ -70,11 +70,7 @@ function group(category: CategoryId, engine: ToolEngine, defs: Def[]): Tool[] {
         category,
         engine,
         href:
-            engine === "route"
-                ? `/${d.slug}`
-                : engine === "recipe"
-                    ? `/recipes/${d.slug}`
-                    : `/tools/${d.slug}`,
+            engine === "recipe" ? `/recipes/${d.slug}` : `/${d.slug}`,
         keywords: d.keywords ? d.keywords.split(",").map((k) => k.trim()) : [],
         covers: d.covers !== undefined ? d.covers.split(",").map((k) => k.trim()).filter(Boolean) : engine === "route" ? [] : [d.slug],
     }));
@@ -243,6 +239,11 @@ export function toolsByCategory(): { id: CategoryId; label: string; tools: Tool[
     return CATEGORIES.map((c) => ({ ...c, tools: TOOLS.filter((t) => t.category === c.id) })).filter(
         (c) => c.tools.length > 0,
     );
+}
+
+/** Tools used to live under /tools/. Saved pins, offline copies and open tabs may still use that form. */
+export function currentPath(path: string) {
+    return path.replace(/^\/tools(?=\/)/, "");
 }
 
 /** Unique public URLs (an href appears once even if several entries share it). */

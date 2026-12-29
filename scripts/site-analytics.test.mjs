@@ -54,17 +54,17 @@ test('each public tool path and settings forwards an anonymous pageview', async 
 
 test('only sends allowed analytics fields and keeps the local summary identifier-free', async () => {
   const filename = 'fixture-sensitive-document.pdf'
-  await send({ path: '/tools/pdf-preflight', filename, query: '?input=private', referrer: 'https://example.com/secret' })
+  await send({ path: '/pdf-preflight', filename, query: '?input=private', referrer: 'https://example.com/secret' })
   const forwarded = requests.at(-1)
   assert.equal(forwarded.url, 'https://eu.i.posthog.com/i/v0/e/')
   assert.deepEqual(forwarded.data, {
     api_key: 'fixture-token', event: '$pageview', distinct_id: visitId,
     properties: {
-      $pathname: '/tools/pdf-preflight', $current_url: origin + '/tools/pdf-preflight',
+      $pathname: '/pdf-preflight', $current_url: origin + '/pdf-preflight',
       $process_person_profile: false, $geoip_disable: true,
     },
   })
-  assert.deepEqual(logs.at(-1), { source: 'site-analytics', event: '$pageview', path: '/tools/pdf-preflight' })
+  assert.deepEqual(logs.at(-1), { source: 'site-analytics', event: '$pageview', path: '/pdf-preflight' })
 
   await send({ path: '/invalid/' + filename + '?data=private' })
   assert.equal(requests.at(-1).data.properties.$pathname, '/404')
@@ -73,7 +73,7 @@ test('only sends allowed analytics fields and keeps the local summary identifier
 })
 
 test('collects numeric vitals and rejects opt-outs, oversized bodies, unknown events and cross-site posts', async () => {
-  const path = '/tools/json-formatter'
+  const path = '/json-formatter'
   const response = await send({ event: 'web_vital', path, vital: { name: 'INP', value: 17.125, element: 'private-user-data' } })
   assert.equal(response.status, 204)
   assert.equal(requests.at(-1).data.properties.metric, 'INP')

@@ -1,4 +1,4 @@
-import { TOOLS } from './catalog';
+import { TOOLS, currentPath } from './catalog';
 
 type Library = { pinned: string[]; recent: string[] };
 const key = 'nice-tools.library.v1';
@@ -10,7 +10,8 @@ let snapshot = empty;
 
 function toolPaths(value: unknown, limit: number) {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((path): path is string => typeof path === 'string' && tools.has(path)))].slice(0, limit);
+  const paths = value.flatMap(path => typeof path === 'string' ? currentPath(path) : []);
+  return [...new Set(paths.filter(path => tools.has(path)))].slice(0, limit);
 }
 
 export function librarySnapshot() {

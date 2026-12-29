@@ -102,7 +102,7 @@ export function SvgView({ slug, optimize }: { slug: string; optimize: boolean })
                                 <Download /> Download {optimized ? "optimized" : "sanitized"} SVG
                             </Button>
                             <Button variant="ghost" asChild>
-                                <Link href="/tools/svg-to-png">Export PNG…</Link>
+                                <Link href="/svg-to-png">Export PNG…</Link>
                             </Button>
                         </div>
                         {optimized && (

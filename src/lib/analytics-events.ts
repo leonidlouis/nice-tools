@@ -1,9 +1,10 @@
-import { publicHrefs } from './catalog'
+import { currentPath, publicHrefs } from './catalog'
 
 const analyticsPaths = new Set(['/', '/settings', ...publicHrefs()])
 
 export function analyticsPath(path: string) {
-  return analyticsPaths.has(path) ? path : '/404'
+  const current = currentPath(path)
+  return analyticsPaths.has(current) ? current : '/404'
 }
 
 export const analyticsEvents = [

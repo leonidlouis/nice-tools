@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   }),
   title: {
     default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
+    template: "%s | bylouis.io",
   },
   keywords: ['tools', 'browser tools', 'privacy', 'free', 'image compression', 'bylouis'],
   metadataBase: new URL(SITE_URL),
