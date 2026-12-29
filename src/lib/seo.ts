@@ -4,6 +4,7 @@
 
 import type { Metadata } from "next";
 import { getTool, type Tool } from "./catalog";
+import { TOOL_GUIDES } from "./tool-guides";
 
 export const SITE_URL = "https://tools.bylouis.io";
 export const SITE_NAME = "Tools | bylouis.io";
@@ -47,9 +48,10 @@ function toolDescription(tool: Tool) {
 
 export function toolMetadata(slug: string, seo: ToolSeo = {}): Metadata {
     const tool = requireTool(slug);
+    const guide = TOOL_GUIDES[slug];
     return pageMetadata({
-        title: seo.title ?? tool.title,
-        description: seo.description ?? toolDescription(tool),
+        title: seo.title ?? guide?.title ?? tool.title,
+        description: seo.description ?? guide?.description ?? toolDescription(tool),
         path: tool.href,
         keywords: seo.keywords,
     });

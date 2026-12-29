@@ -28,7 +28,11 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () => {
       const cached = await caches.match(url.pathname, { cacheName });
-      return cached ?? new Response(
+      if (cached) return cached;
+      // Copies prepared before tools moved from /tools/x to /x, and bookmarks to the old address, still open.
+      const other = url.pathname.startsWith('/tools/') ? url.pathname.slice(6) : `/tools${url.pathname}`;
+      if (await caches.match(other, { cacheName })) return Response.redirect(other);
+      return new Response(
         '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Connection needed · Nice Tools</title><main><h1>Connection needed</h1><p>Open this tool online and prepare it to use it offline.</p><a href="/">Nice Tools</a></main></html>',
         { status: 503, headers: { 'Content-Type': 'text/html;charset=utf-8' } },
       );

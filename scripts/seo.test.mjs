@@ -67,7 +67,7 @@ test('tool breadcrumbs follow the canonical URLs and JSON-LD cannot close its sc
   const data = toolJsonLd('json-formatter')
   assert.equal(data['@type'], 'BreadcrumbList')
   assert.deepEqual(data.itemListElement.map(item => [item.position, item.item]), [
-    [1, SITE_URL], [2, `${SITE_URL}/tools/json-formatter`],
+    [1, SITE_URL], [2, `${SITE_URL}/json-formatter`],
   ])
   assert.ok(!jsonLdHtml({ x: '</script><script>' }).includes('<'))
 })
