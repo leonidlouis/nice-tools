@@ -1,9 +1,10 @@
 import type JSZip from 'jszip'
+import { diffLines, type DiffLine } from './line-diff'
 
 const MiB = 1024 * 1024
 export const ZIP_INPUT_LIMIT = 100 * MiB
 export const ZIP_OUTPUT_LIMIT = 200 * MiB
-export const HEX_PAGE_SIZE = 512
+const TEXT_DIFF_LIMIT = 5 * MiB
 const ZIP_ENTRY_LIMIT = 5000
 const encoder = new TextEncoder()
 
@@ -89,20 +90,58 @@ export async function inspectFile(file: File) {
   }
 }
 
-export async function readHex(file: Blob, offset: number) {
-  if (!Number.isSafeInteger(offset) || offset < 0 || offset > file.size) throw new Error('Choose a byte offset within the file.')
-  const bytes = new Uint8Array(await file.slice(offset, offset + HEX_PAGE_SIZE).arrayBuffer())
-  const rows = []
-  for (let index = 0; index < bytes.length; index += 16) {
-    const chunk = Array.from(bytes.subarray(index, index + 16))
-    rows.push({
-      offset: offset + index,
-      hex: chunk.map(byte => byte.toString(16).toUpperCase().padStart(2, '0')).join(' '),
-      ascii: chunk.map(byte => byte >= 32 && byte <= 126 ? String.fromCharCode(byte) : '.').join(''),
-    })
+export function parseHexBytes(text: string) {
+  const digits = text.replace(/0x|[\s,]/gi, '')
+  if (!digits || digits.length % 2 || /[^0-9a-f]/i.test(digits)) return null
+  return Uint8Array.from(digits.match(/../g)!, pair => parseInt(pair, 16))
+}
+
+/** Finds the nearest match starting at or after `from`, or at or before it when searching backwards. */
+export async function findBytes(file: Blob, needle: Uint8Array, from: number, { backwards = false, signal }: { backwards?: boolean; signal?: AbortSignal } = {}) {
+  const last = file.size - needle.length
+  if (!needle.length || last < 0) return null
+  let position = backwards ? Math.min(from, last) : from
+  while (position >= 0 && position <= last) {
+    signal?.throwIfAborted()
+    const start = backwards ? Math.max(0, position - MiB + 1) : position
+    const count = backwards ? position - start + 1 : MiB
+    // Read past the edge so a match that crosses into the next chunk is still whole here.
+    const bytes = new Uint8Array(await file.slice(start, start + count + needle.length - 1).arrayBuffer())
+    signal?.throwIfAborted()
+    const next = (index: number) => backwards ? (index < 0 ? -1 : bytes.lastIndexOf(needle[0], index)) : bytes.indexOf(needle[0], index)
+    for (let index = next(backwards ? count - 1 : 0); index >= 0; index = next(backwards ? index - 1 : index + 1)) {
+      if (needle.every((byte, offset) => bytes[index + offset] === byte)) return start + index
+    }
+    position = backwards ? start - 1 : start + count
   }
-  const end = offset + bytes.length
-  return { offset, rows, nextOffset: end < file.size ? end : null }
+  return null
+}
+
+/** The file as text, or null when it is not clean UTF-8. */
+export async function readText(file: Blob) {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (bytes.includes(0)) return null
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return null
+  }
+}
+
+/** Line diff for two text files. Both fields are null when either file is not text. */
+export async function compareText(first: Blob, second: Blob): Promise<{ lines: DiffLine[] | null; note: string | null }> {
+  if (Math.max(first.size, second.size) > TEXT_DIFF_LIMIT) {
+    const types = await Promise.all([detectFileType(first), detectFileType(second)])
+    const isText = types.every(type => type?.mime === 'text/plain' || type?.mime === IMAGE_TYPES.SVG)
+    return { lines: null, note: isText ? 'Line-by-line comparison works for text files up to 5 MB, so these are compared as bytes.' : null }
+  }
+  const [before, after] = await Promise.all([readText(first), readText(second)])
+  if (before === null || after === null) return { lines: null, note: null }
+  try {
+    return { lines: diffLines(before, after), note: null }
+  } catch {
+    return { lines: null, note: 'These files have too many changed lines to compare line by line, so they are compared as bytes.' }
+  }
 }
 
 export async function compareFiles(first: Blob, second: Blob) {

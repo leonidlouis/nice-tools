@@ -77,6 +77,14 @@ test('watermark anchors and corner radius', () => {
   assert.deepEqual(lib.effectFormats('circle-crop'), ['png'])
 })
 
+test('circle crop turns a position and size into a square inside the image', () => {
+  assert.deepEqual(lib.circleSquare(undefined, 301, 200), { x: 50, y: 0, width: 200, height: 200 })
+  assert.deepEqual(lib.circleSquare({ cx: 60, cy: 90, size: 50 }, 301, 200), { x: 35, y: 65, width: 50, height: 50 })
+  assert.deepEqual(lib.circleSquare({ cx: -40, cy: 999, size: 80 }, 301, 200), { x: 0, y: 120, width: 80, height: 80 })
+  assert.deepEqual(lib.circleSquare({ cx: 290, cy: 10, size: 900 }, 301, 200), { x: 101, y: 0, width: 200, height: 200 })
+  assert.deepEqual(lib.effectSize({ mode: 'circle-crop', circle: { cx: 60, cy: 90, size: 50 } }, 301, 200), { width: 50, height: 50 })
+})
+
 test('pixelate averages alpha-weighted blocks inside the rectangle only', () => {
   const width = 4
   const height = 2
@@ -237,6 +245,7 @@ test('every mode exports verified files in Chrome', { timeout: 120_000 }, async 
   assert.equal(r.rounded.center[3], 255)
   assert.deepEqual([r.circle.width, r.circle.height, r.circle.corner[3], r.circle.center[3]], [200, 200, 0, 255])
   assert.ok(r.circle.rim[3] > 0)
+  assert.deepEqual([r.circleMoved.width, r.circleMoved.corner[3], r.circleMoved.center], [60, 0, [255, 255, 0, 255]], 'a moved circle exports the pixels under it')
 
   assert.deepEqual(r.redact.inTransparent, [0, 0, 0, 255], 'redaction covers transparent pixels too')
   assert.deepEqual(r.redact.clamped, [0, 0, 0, 255])

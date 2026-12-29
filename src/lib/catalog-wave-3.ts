@@ -8,7 +8,7 @@ export const WAVE_3_CATALOG = [
         ['image-watermark', 'Watermark an image', 'Add a text watermark with adjustable size and opacity.'],
         ['image-border', 'Image border', 'Add a border in the color and thickness you choose.'],
         ['rounded-corners', 'Round image corners', 'Export an image with rounded transparent corners.'],
-        ['circle-crop', 'Circle crop', 'Center crop an image to a circle on a transparent background.'],
+        ['circle-crop', 'Circle crop', 'Position a circle on an image and export it with a transparent background.'],
     ] },
     { category: 'pdf', engine: 'pdf-editor', entries: [
         ['pdf-studio', 'PDF Studio', 'Reorder, annotate, sign, and stamp PDFs in one session.'],
@@ -63,7 +63,7 @@ export const WAVE_3_CATALOG = [
         ['file-size-analyzer', 'File size analyzer', 'Sort files by size and total their sizes by extension.'],
         ['batch-rename', 'Batch rename files', 'Preview file names from a pattern and export a ZIP.'],
         ['duplicate-files', 'Find duplicate files', 'Group files with identical content.'],
-        ['file-compare', 'Compare two files', 'Compare bytes and find the first difference.'],
+        ['file-compare', 'Compare two files', 'Compare text line by line, or find the first byte that differs in other files.'],
         ['folder-inspector', 'Folder inspector', 'See file counts, sizes, and the structure of a local folder.'],
         ['zip-browser', 'ZIP browser', 'Inspect archive contents and sizes without extracting.'],
         ['hex-viewer', 'Hex viewer', 'Read file bytes as hexadecimal and ASCII.'],

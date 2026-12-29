@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, FolderOpen } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { ArrowLeftRight, CircleCheck, FolderOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { stage, stageBar } from "@/components/workbench";
 import {
-    compareFiles, detectFileType, findDuplicates, HEX_PAGE_SIZE, inspectFile, inspectFolder, readHex, summarizeFiles,
+    compareFiles, compareText, detectFileType, findDuplicates, inspectFile, inspectFolder, summarizeFiles,
 } from "@/lib/file-tools";
+import { summarizeDiff } from "@/lib/line-diff";
+import { cn } from "@/lib/utils";
+import { HexView } from "./hex-view";
+import { LineDiffView } from "./line-diff-view";
 import { ErrorNote, errorText, FileDrop, formatBytes, formatDate, Stats, TableFrame, td, th } from "./shared";
 
-type HexPage = Awaited<ReturnType<typeof readHex>>;
 type FileType = Awaited<ReturnType<typeof detectFileType>>;
 const ROW_LIMIT = 1000;
 
@@ -41,71 +44,6 @@ function typeLabel(type: FileType) {
     return type ? `${type.label} (${type.mime})` : "Unknown binary";
 }
 
-function HexView({ file, start = 0, highlight }: { file: File; start?: number; highlight?: number }) {
-    const id = useId();
-    const [offset, setOffset] = useState(start);
-    const [draft, setDraft] = useState(String(start));
-    const [page, setPage] = useState<HexPage | null>(null);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        let live = true;
-        readHex(file, offset).then(
-            (result) => { if (live) { setPage(result); setError(""); } },
-            (cause) => { if (live) setError(errorText(cause, "The bytes could not be read.")); },
-        );
-        return () => { live = false; };
-    }, [file, offset]);
-
-    function go(next: number) {
-        setOffset(next);
-        setDraft(String(next));
-    }
-
-    function jump(event: React.FormEvent) {
-        event.preventDefault();
-        const text = draft.trim();
-        const value = /^0x[0-9a-f]+$/i.test(text) ? parseInt(text, 16) : /^\d+$/.test(text) ? Number(text) : NaN;
-        if (!Number.isSafeInteger(value) || value < 0 || value > file.size) {
-            setError(`Enter a byte offset from 0 to ${file.size}, in decimal or 0x hex.`);
-            return;
-        }
-        go(value - (value % 16));
-    }
-
-    return (
-        <div className="flex min-w-0 flex-col gap-2">
-            <form onSubmit={jump} className="flex flex-wrap items-end gap-2">
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={`${id}-offset`}>Byte offset</Label>
-                    <Input id={`${id}-offset`} value={draft} onChange={(e) => setDraft(e.target.value)} className="w-36 font-mono" spellCheck={false} />
-                </div>
-                <Button type="submit" variant="outline">Go</Button>
-                <Button type="button" variant="outline" size="icon" aria-label="Previous page" disabled={offset === 0} onClick={() => go(Math.max(0, offset - HEX_PAGE_SIZE))}>
-                    <ChevronLeft />
-                </Button>
-                <Button type="button" variant="outline" size="icon" aria-label="Next page" disabled={page?.nextOffset == null} onClick={() => page?.nextOffset != null && go(page.nextOffset)}>
-                    <ChevronRight />
-                </Button>
-            </form>
-            <ErrorNote message={error} />
-            {page && (
-                <pre aria-label={`Bytes from offset ${page.offset}`} className="overflow-x-auto rounded-md border-[1.5px] border-frame bg-chassis p-3 font-mono text-[11px] leading-5 text-on-chassis">
-                    {page.rows.length === 0 ? "No bytes at this offset." : page.rows.map((row) => {
-                        const marked = highlight !== undefined && highlight >= row.offset && highlight < row.offset + 16;
-                        return (
-                            <div key={row.offset} className={marked ? "bg-destructive/15" : undefined}>
-                                <span className="text-muted-foreground">{row.offset.toString(16).toUpperCase().padStart(8, "0")}</span>
-                                {"  "}{row.hex.padEnd(47, " ")}{"  "}{row.ascii}
-                            </div>
-                        );
-                    })}
-                </pre>
-            )}
-        </div>
-    );
-}
-
 function SingleFile({ id, file, onFile, label, children }: {
     id: string;
     file: File | null;
@@ -115,8 +53,7 @@ function SingleFile({ id, file, onFile, label, children }: {
 }) {
     return (
         <div className="flex flex-col gap-4">
-            <FileDrop id={id} label={label} hint="Any file type · read on this device" onFiles={([first]) => first && onFile(first)} />
-            {file && <p className="truncate text-xs text-muted-foreground">Selected: <span className="font-mono text-foreground">{file.name}</span></p>}
+            <FileDrop id={id} file={file} label={label} hint="Any file type · read on this device" onFiles={([first]) => first && onFile(first)} />
             {children}
         </div>
     );
@@ -157,7 +94,7 @@ export function FileInspector() {
                         ["Detected content", typeLabel(info.detectedType)],
                     ]} />
                     {declaredMismatch && <Badge variant="destructive" className="h-auto whitespace-normal">The browser type differs from the detected content.</Badge>}
-                    <h2 className="text-sm font-medium">First bytes</h2>
+                    <h2 className="text-sm font-medium">Bytes</h2>
                     <HexView key={`${file.name}-${file.size}-${file.lastModified}`} file={file} />
                 </>
             )}
@@ -170,12 +107,7 @@ export function HexViewer() {
     const [file, setFile] = useState<File | null>(null);
     return (
         <SingleFile id={id} file={file} onFile={setFile} label="Drop a file to view as hex">
-            {file && (
-                <>
-                    <p className="text-xs text-muted-foreground">{file.size.toLocaleString()} bytes · {HEX_PAGE_SIZE} bytes per page</p>
-                    <HexView key={`${file.name}-${file.size}-${file.lastModified}`} file={file} />
-                </>
-            )}
+            {file && <HexView key={`${file.name}-${file.size}-${file.lastModified}`} file={file} />}
         </SingleFile>
     );
 }
@@ -261,12 +193,21 @@ export function FileSizeAnalyzer() {
     );
 }
 
+type Comparison = Awaited<ReturnType<typeof compareFiles>> & Awaited<ReturnType<typeof compareText>>;
+
+function describeDifference(first: File, second: File, offset: number) {
+    if (offset < Math.min(first.size, second.size)) return `First difference at byte ${offset.toLocaleString()} (0x${offset.toString(16).toUpperCase()})`;
+    const [shorter, longer] = first.size < second.size ? [first, second] : [second, first];
+    return `Same up to byte ${offset.toLocaleString()}, where ${shorter.name} ends. ${longer.name} has ${(longer.size - shorter.size).toLocaleString()} more bytes`;
+}
+
 export function FileCompare() {
     const id = useId();
     const latest = useLatest();
     const [first, setFirst] = useState<File | null>(null);
     const [second, setSecond] = useState<File | null>(null);
-    const [result, setResult] = useState<Awaited<ReturnType<typeof compareFiles>> | null>(null);
+    const [result, setResult] = useState<Comparison | null>(null);
+    const [view, setView] = useState<"text" | "bytes">("text");
     const [error, setError] = useState("");
 
     async function choose(nextFirst: File | null, nextSecond: File | null) {
@@ -277,39 +218,57 @@ export function FileCompare() {
         setError("");
         if (!nextFirst || !nextSecond) return;
         try {
-            const outcome = await compareFiles(nextFirst, nextSecond);
-            if (current()) setResult(outcome);
+            const bytes = await compareFiles(nextFirst, nextSecond);
+            const text = bytes.equal ? { lines: null, note: null } : await compareText(nextFirst, nextSecond);
+            if (current()) setResult({ ...bytes, ...text });
         } catch (cause) {
             if (current()) setError(errorText(cause, "The files could not be compared."));
         }
     }
 
-    const diff = result?.firstDifference ?? null;
-    const start = diff === null ? 0 : Math.max(0, diff - (diff % 16) - 64);
+    const lines = view === "text" ? result?.lines : null;
+    const difference = result?.firstDifference ?? null;
+    const sameText = lines?.every((line) => line.kind === "same");
     return (
         <div className="flex flex-col gap-4">
-            <div className="grid gap-4 md:grid-cols-2">
-                {([["first", first, (f: File) => choose(f, second)], ["second", second, (f: File) => choose(first, f)]] as const).map(([name, file, onFile]) => (
-                    <div key={name} className="flex min-w-0 flex-col gap-2">
-                        <FileDrop id={`${id}-${name}`} label={`Drop the ${name} file`} hint="Compared byte by byte" onFiles={([f]) => f && onFile(f)} />
-                        <p className="truncate text-xs text-muted-foreground">{file ? <><span className="font-mono text-foreground">{file.name}</span> · {formatBytes(file.size)}</> : "No file yet"}</p>
-                    </div>
-                ))}
+            <div className="grid items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
+                <FileDrop id={`${id}-first`} file={first} label="Drop the first file" hint="Text or any other file" onFiles={([file]) => file && choose(file, second)} />
+                {first || second
+                    ? <Button variant="outline" size="sm" className="justify-self-center" onClick={() => choose(second, first)}><ArrowLeftRight className="max-md:rotate-90" /> Swap</Button>
+                    : <span className="max-md:hidden" />}
+                <FileDrop id={`${id}-second`} file={second} label="Drop the second file" hint="Text or any other file" onFiles={([file]) => file && choose(first, file)} />
             </div>
             <ErrorNote message={error} />
-            {result && first && second && (
+            {first && second && !result && !error && <p role="status" className="text-xs text-muted-foreground">Comparing…</p>}
+            {result?.equal && first && (
+                <p role="status" className="flex items-center gap-3 rounded-lg border-[1.5px] border-frame bg-card p-4 text-sm shadow-plate-sm">
+                    <CircleCheck className="size-6 shrink-0 text-success" aria-hidden />
+                    <span><strong className="block font-heading text-base">These files are identical</strong> All {first.size.toLocaleString()} bytes match.</span>
+                </p>
+            )}
+            {result && difference !== null && first && second && (
                 <>
-                    <p role="status" className="rounded-md border bg-card p-3 text-sm">
-                        {result.equal
-                            ? <><Badge variant="secondary">Identical</Badge> Both files contain the same {first.size.toLocaleString()} bytes.</>
-                            : <><Badge variant="destructive">Different</Badge> First difference at byte {diff!.toLocaleString()} (0x{diff!.toString(16).toUpperCase()}){first.size !== second.size && ` · sizes ${first.size.toLocaleString()} vs ${second.size.toLocaleString()} bytes`}.</>}
-                    </p>
-                    {!result.equal && (
-                        <div className="grid gap-4 xl:grid-cols-2">
+                    <div className={cn(stage, "dark overflow-hidden")}>
+                        <div className={cn(stageBar, !lines && "border-b-0")}>
+                            <p role="status" className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{lines ? summarizeDiff(lines) : describeDifference(first, second, difference)}</p>
+                            {result.lines && (
+                                <ToggleGroup type="single" value={view} onValueChange={(next) => { if (next) setView(next as typeof view); }} variant="outline" spacing={1} aria-label="Compare as">
+                                    <ToggleGroupItem value="text">Text</ToggleGroupItem>
+                                    <ToggleGroupItem value="bytes">Bytes</ToggleGroupItem>
+                                </ToggleGroup>
+                            )}
+                        </div>
+                        {lines && (sameText
+                            ? <p className="p-4 text-sm">The text is the same. Only invisible bytes differ, such as line endings (Windows or Unix) or a byte order mark. Switch to Bytes to see where.</p>
+                            : <LineDiffView lines={lines} />)}
+                    </div>
+                    {result.note && <p className="text-xs text-muted-foreground">{result.note}</p>}
+                    {!lines && (
+                        <div className="grid gap-4 lg:grid-cols-2">
                             {[first, second].map((file, index) => (
                                 <div key={index} className="flex min-w-0 flex-col gap-2">
                                     <h2 className="truncate text-sm font-medium">{file.name}</h2>
-                                    <HexView key={`${diff}-${file.name}-${file.size}-${file.lastModified}`} file={file} start={start} highlight={diff ?? undefined} />
+                                    <HexView key={`${difference}-${file.name}-${file.size}-${file.lastModified}`} file={file} highlight={difference} />
                                 </div>
                             ))}
                         </div>

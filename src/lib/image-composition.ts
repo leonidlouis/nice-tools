@@ -508,7 +508,7 @@ export type Effect =
     | { mode: "image-watermark"; watermark: WatermarkOptions }
     | { mode: "image-border"; width: number; color: string }
     | { mode: "rounded-corners"; radius: number }
-    | { mode: "circle-crop" }
+    | { mode: "circle-crop"; circle?: Circle }
     | { mode: "image-redact"; regions: Rect[]; color: string }
     | { mode: "image-pixelate"; regions: Rect[]; block: number };
 
@@ -520,14 +520,26 @@ export function effectFormats(mode: CompositionMode): RasterFormat[] {
 }
 
 /** Output size of a single-image effect. */
+/** Circle on the source image: center and diameter in source pixels. */
+export type Circle = { cx: number; cy: number; size: number };
+
+/** Whole-pixel square around the circle, kept inside the image. Without a circle: the largest centered one. */
+export function circleSquare(circle: Circle | undefined, width: number, height: number): Rect {
+    const largest = Math.min(width, height);
+    const { cx, cy, size } = circle ?? { cx: width / 2, cy: height / 2, size: largest };
+    const side = Math.min(largest, Math.max(1, Math.round(size)));
+    const place = (center: number, length: number) => Math.min(length - side, Math.max(0, Math.floor(center - side / 2)));
+    return { x: place(cx, width), y: place(cy, height), width: side, height: side };
+}
+
 export function effectSize(effect: Effect, width: number, height: number) {
     if (effect.mode === "image-border") {
         const b = borderWidth(effect.width);
         return { width: width + 2 * b, height: height + 2 * b };
     }
     if (effect.mode === "circle-crop") {
-        const side = Math.min(width, height);
-        return { width: side, height: side };
+        const square = circleSquare(effect.circle, width, height);
+        return { width: square.width, height: square.height };
     }
     return { width, height };
 }
@@ -585,10 +597,9 @@ export async function applyEffect(image: DecodedImage, effect: Effect, format: R
         case "rounded-corners":
         case "circle-crop": {
             const circle = effect.mode === "circle-crop";
-            const side = Math.min(W, H);
-            const sx = circle ? Math.floor((W - side) / 2) : 0;
-            const sy = circle ? Math.floor((H - side) / 2) : 0;
-            ctx.drawImage(image.source, sx, sy, size.width, size.height, 0, 0, size.width, size.height);
+            const from = circle ? circleSquare(effect.circle, W, H) : { x: 0, y: 0 };
+            const side = size.width;
+            ctx.drawImage(image.source, from.x, from.y, size.width, size.height, 0, 0, size.width, size.height);
             const radius = circle ? side / 2 : cornerRadius(effect.radius, W, H);
             if (radius > 0) {
                 // Keep only the pixels inside the shape; the anti-aliased edge scales existing alpha.
