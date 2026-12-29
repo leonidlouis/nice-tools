@@ -60,6 +60,9 @@ function enqueue<T>(job: () => Promise<T>): Promise<T> {
     return next;
 }
 
+/** iOS Safari does not draw canvases above this many pixels. */
+const MAX_RENDER_PIXELS = 4096 * 4096;
+
 const thumbs = new WeakMap<PDFDocumentProxy, Map<string, Promise<string>>>();
 
 /** PNG data URL of a page at its own rotation, fitted to `size` CSS pixels. */
@@ -73,7 +76,12 @@ export function pageImage(source: PdfSource, index: number, size: number): Promi
             const page = await source.doc.getPage(index + 1);
             const base = page.getViewport({ scale: 1 });
             const dpr = typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-            const canvas = await renderPdfPage(page, (size * dpr) / Math.max(base.width, base.height));
+            const scale = Math.min(
+                (size * dpr) / Math.max(base.width, base.height),
+                8192 / Math.max(base.width, base.height) - 0.001,
+                Math.sqrt(MAX_RENDER_PIXELS / (base.width * base.height)),
+            );
+            const canvas = await renderPdfPage(page, scale);
             const url = canvas.toDataURL("image/png");
             canvas.width = canvas.height = 0;
             return url;

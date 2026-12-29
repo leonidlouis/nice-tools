@@ -8,7 +8,7 @@ export const WAVE_3_CATALOG = [
         ['image-watermark', 'Watermark an image', 'Add a text watermark with adjustable size and opacity.'],
         ['image-border', 'Image border', 'Add a border in the color and thickness you choose.'],
         ['rounded-corners', 'Round image corners', 'Export an image with rounded transparent corners.'],
-        ['circle-crop', 'Circle crop', 'Center crop an image to a circle on a transparent background.'],
+        ['circle-crop', 'Circle crop', 'Position a circle on an image and export it with a transparent background.'],
     ] },
     { category: 'pdf', engine: 'pdf-editor', entries: [
         ['pdf-studio', 'PDF Studio', 'Reorder, annotate, sign, and stamp PDFs in one session.'],

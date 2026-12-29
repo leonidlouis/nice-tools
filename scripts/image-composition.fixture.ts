@@ -103,6 +103,10 @@ async function run() {
         const circlePixels = await readPixels(circle.blob);
         out.circle = { ...(await summary(circle)), corner: at(circlePixels, 0, 0), center: at(circlePixels, 100, 100), rim: at(circlePixels, 100, 1) };
 
+        const moved = await applyEffect(photo, { mode: "circle-crop", circle: { cx: 260, cy: 160, size: 60 } }, "png", 90);
+        const movedPixels = await readPixels(moved.blob);
+        out.circleMoved = { width: moved.width, corner: at(movedPixels, 0, 0), center: at(movedPixels, 30, 30) };
+
         const redact = await applyEffect(alpha, { mode: "image-redact", regions: [{ x: 10, y: 60, width: 30, height: 20 }, { x: 100, y: 0, width: 999, height: 5 }], color: "#000000" }, "png", 90);
         const redactPixels = await readPixels(redact.blob);
         out.redact = { ...(await summary(redact)), inTransparent: at(redactPixels, 20, 75), clamped: at(redactPixels, 119, 4), outside: at(redactPixels, 50, 75) };
