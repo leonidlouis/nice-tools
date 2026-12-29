@@ -222,7 +222,7 @@ export function HexView({ file, highlight }: { file: File; highlight?: number })
                         )}
                     </form>
                     <form onSubmit={jump} className="flex items-center gap-1.5">
-                        <Input aria-label="Go to byte offset, decimal or 0x hex" placeholder="Offset or 0x…" value={draft} onChange={(event) => setDraft(event.target.value)} className="w-32 font-mono text-foreground" spellCheck={false} autoComplete="off" />
+                        <Input aria-label="Go to byte offset, decimal or 0x hex" placeholder="Offset or 0x…" value={draft} onChange={(event) => setDraft(event.target.value)} className="w-32 font-mono text-foreground pointer-coarse:w-40" spellCheck={false} autoComplete="off" />
                         <Button type="submit" variant="outline">Go</Button>
                     </form>
                 </div>
