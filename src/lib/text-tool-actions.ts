@@ -1,3 +1,4 @@
+import { diffLines, splitLines as lines } from './line-diff'
 import { randomIndex, type ToolAction, type ToolField, type ToolOutput } from './tool-action-types'
 
 const inputField = { name: 'input', label: 'Text', kind: 'textarea' } satisfies ToolField
@@ -14,10 +15,6 @@ function action(run: (text: string, values: Record<string, string>) => string | 
       return typeof result === 'string' ? { text: result, extension: 'txt' } : result
     },
   }
-}
-
-function lines(text: string) {
-  return text ? text.split(/\r\n|\r|\n/u) : []
 }
 
 function lineEnd(text: string) {
@@ -64,40 +61,10 @@ function repetitions(items: string[]) {
     : 'No repetitions found.'
 }
 
+const diffMarks = { same: ' ', added: '+', removed: '-' }
+
 export function lineDiff(original: string, changed: string) {
-  const before = lines(original)
-  const after = lines(changed)
-  if (before.length + after.length > 20_000 || (before.length + 1) * (after.length + 1) > 4_000_000) {
-    throw new Error('Compare smaller inputs for a line-by-line diff.')
-  }
-
-  const stride = after.length + 1
-  const lengths = new Uint16Array((before.length + 1) * stride)
-  for (let i = before.length - 1; i >= 0; i--) {
-    for (let j = after.length - 1; j >= 0; j--) {
-      lengths[i * stride + j] = before[i] === after[j]
-        ? 1 + lengths[(i + 1) * stride + j + 1]
-        : Math.max(lengths[(i + 1) * stride + j], lengths[i * stride + j + 1])
-    }
-  }
-
-  const output: string[] = []
-  let i = 0
-  let j = 0
-  while (i < before.length && j < after.length) {
-    if (before[i] === after[j]) {
-      output.push(`  ${before[i]}`)
-      i++
-      j++
-    } else if (lengths[(i + 1) * stride + j] >= lengths[i * stride + j + 1]) {
-      output.push(`- ${before[i++]}`)
-    } else {
-      output.push(`+ ${after[j++]}`)
-    }
-  }
-  output.push(...before.slice(i).map(line => `- ${line}`))
-  output.push(...after.slice(j).map(line => `+ ${line}`))
-  return output.join('\n')
+  return diffLines(original, changed).map(line => `${diffMarks[line.kind]} ${line.text}`).join('\n')
 }
 
 const diff = action((text, values) => lineDiff(text, values.comparison ?? ''), [
